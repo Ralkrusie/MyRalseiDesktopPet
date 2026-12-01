@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9915fb301fd70baae9a6b70724ce7e55e9437fed12d9b05dd002941dec2f140e",
+  "kind": "sprite",
+  "name": "spr_kris_lightemup1",
+  "width": 32,
+  "height": 44,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    4,
+    31,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/31/3120fd2eba4bca92c8268f26d38e14ace49d220763f793e08ef0138a82b0fdbb.png",
+      "pixel_sha256": "3120fd2eba4bca92c8268f26d38e14ace49d220763f793e08ef0138a82b0fdbb",
+      "width": 32,
+      "height": 44,
+      "target": [
+        0,
+        4,
+        32,
+        39
+      ],
+      "source": [
+        1152,
+        416,
+        32,
+        39
+      ],
+      "texture_page": 20
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4898
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

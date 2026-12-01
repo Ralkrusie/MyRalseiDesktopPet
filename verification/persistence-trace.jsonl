@@ -1,0 +1,12 @@
+{"type":"action-start","at":0.0809761,"data":{"action":"blackIdle","loops":0,"cycleSeconds":1,"startedAt":0.08063229999999999}}
+{"type":"frame","at":0.094083099999999989,"data":{"action":"blackIdle","frame":0,"sequence":0,"loop":0,"elapsed":0.0134499,"scheduled":0}}
+{"type":"idle-scheduled","at":0.0943059,"data":{"nextWind":23.414199956805103,"form":"black"}}
+{"type":"window","at":0.096350899999999989,"data":{"x":568,"y":510,"width":202,"height":288,"scale":6,"form":"black","extendedStyle":851976,"style":369164288}}
+{"type":"menu-open","at":105.9386408,"data":{"form":"black"}}
+{"type":"action-start","at":119.54883459999999,"data":{"action":"whiteIdle","loops":0,"cycleSeconds":1,"startedAt":119.5488328}}
+{"type":"frame","at":119.5578417,"data":{"action":"whiteIdle","frame":0,"sequence":0,"loop":0,"elapsed":0.0090086000000013655,"scheduled":0}}
+{"type":"idle-scheduled","at":119.55791649999999,"data":{"nextWind":146.16379431300871,"form":"white"}}
+{"type":"form","at":119.5588374,"data":{"form":"white"}}
+{"type":"drag-end","at":138.1187541,"data":{"x":568,"y":480,"form":"white"}}
+{"type":"menu-open","at":146.1340294,"data":{"form":"white"}}
+{"type":"exit","at":176.55839029999999,"data":{"form":"white"}}

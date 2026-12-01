@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:02447d98d14bdc36a5aaa86bed7622e6394e816a188b59fe489894324a431d7f",
+  "kind": "sprite",
+  "name": "spr_ralseid_pleased",
+  "width": 23,
+  "height": 44,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    2,
+    31,
+    20,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/ab/abb5bb2583ef20ae73b2067f5f143109e61fd40a0a6ceb2ff0810a2ae2fcd281.png",
+      "pixel_sha256": "abb5bb2583ef20ae73b2067f5f143109e61fd40a0a6ceb2ff0810a2ae2fcd281",
+      "width": 23,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        23,
+        44
+      ],
+      "source": [
+        622,
+        2001,
+        23,
+        44
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1
+  ],
+  "resource_indices": {
+    "1": 783
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

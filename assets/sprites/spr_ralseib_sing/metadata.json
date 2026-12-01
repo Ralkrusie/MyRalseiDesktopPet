@@ -1,0 +1,90 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b3b15ee2806e7315578d1cb40d1b206eb3e14231a639b6a3bc369c5c2b77d375",
+  "kind": "sprite",
+  "name": "spr_ralseib_sing",
+  "width": 40,
+  "height": 47,
+  "origin": [
+    4,
+    0
+  ],
+  "bbox": [
+    6,
+    2,
+    37,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/56/56f7d97fcf5fb8cfdbb1b700a373d7dac47d047d7e33075297da949aad8da32f.png",
+      "pixel_sha256": "56f7d97fcf5fb8cfdbb1b700a373d7dac47d047d7e33075297da949aad8da32f",
+      "width": 40,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        40,
+        47
+      ],
+      "source": [
+        1282,
+        1274,
+        40,
+        47
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/6e/6ecb78b350289f051625d66365d018051b38bc1645b7184a658f6abe6bd1924b.png",
+      "pixel_sha256": "6ecb78b350289f051625d66365d018051b38bc1645b7184a658f6abe6bd1924b",
+      "width": 40,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        40,
+        47
+      ],
+      "source": [
+        777,
+        1274,
+        40,
+        47
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/08/08dae4b49da2483497325d3ab9ad743abf1a023c05aed78bc6b3ae01e32b6b71.png",
+      "pixel_sha256": "08dae4b49da2483497325d3ab9ad743abf1a023c05aed78bc6b3ae01e32b6b71",
+      "width": 40,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        40,
+        47
+      ],
+      "source": [
+        1847,
+        1273,
+        40,
+        47
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 489,
+    "2": 1490,
+    "5": 2360
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

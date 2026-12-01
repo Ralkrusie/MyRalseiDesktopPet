@@ -1,0 +1,7 @@
+data/
+*.pdb
+__pycache__/
+verification/**/*.bak
+/.*-build*/
+/.fleet-tools-trial/
+/pet.config.json.bak

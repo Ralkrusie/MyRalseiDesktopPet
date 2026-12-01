@@ -1,0 +1,109 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:863f1abc6b612ace0a24f2bf20029dd37d3a4bf10613ff07138342e2a28defbe",
+  "kind": "sprite",
+  "name": "spr_shine_white",
+  "width": 5,
+  "height": 5,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    4,
+    4
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0d/0d7a5358f99407399bfa9a17f5df1ca0504d1a85f225a1ff96b55b76cffc40c4.png",
+      "pixel_sha256": "0d7a5358f99407399bfa9a17f5df1ca0504d1a85f225a1ff96b55b76cffc40c4",
+      "width": 5,
+      "height": 5,
+      "target": [
+        0,
+        0,
+        5,
+        5
+      ],
+      "source": [
+        2040,
+        597,
+        5,
+        5
+      ],
+      "texture_page": 2
+    },
+    {
+      "image": "images/6b/6bb619577318d2f4b0a81fce6b8e8f8d49a15313085b4b379880a9b937f4c923.png",
+      "pixel_sha256": "6bb619577318d2f4b0a81fce6b8e8f8d49a15313085b4b379880a9b937f4c923",
+      "width": 5,
+      "height": 5,
+      "target": [
+        0,
+        0,
+        5,
+        5
+      ],
+      "source": [
+        2040,
+        606,
+        5,
+        5
+      ],
+      "texture_page": 2
+    },
+    {
+      "image": "images/72/7298230b3ddd1b849db37506c287c167664ce6736241d9a81482470c97a8ff38.png",
+      "pixel_sha256": "7298230b3ddd1b849db37506c287c167664ce6736241d9a81482470c97a8ff38",
+      "width": 5,
+      "height": 5,
+      "target": [
+        0,
+        0,
+        5,
+        5
+      ],
+      "source": [
+        2040,
+        579,
+        5,
+        5
+      ],
+      "texture_page": 2
+    },
+    {
+      "image": "images/31/316268e9520023583881420609266b3205a47f4363688b2984a57c2c4d700e4d.png",
+      "pixel_sha256": "316268e9520023583881420609266b3205a47f4363688b2984a57c2c4d700e4d",
+      "width": 5,
+      "height": 5,
+      "target": [
+        0,
+        0,
+        5,
+        5
+      ],
+      "source": [
+        2040,
+        588,
+        5,
+        5
+      ],
+      "texture_page": 2
+    }
+  ],
+  "chapters": [
+    2,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 2447,
+    "4": 3522,
+    "5": 4635
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

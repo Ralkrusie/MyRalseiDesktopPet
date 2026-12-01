@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "original_pngs_sha256_verified": 14,
+  "wind_loops": 3,
+  "source_sequence": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+  ],
+  "expected_frame_seconds": 0.26666666666666666,
+  "observed_frame_hold_seconds": [
+    0.2808765000000015,
+    0.26144860000000136,
+    0.26419959999999776,
+    0.2594266999999988,
+    0.2665639000000013,
+    0.27912859999999995,
+    0.2618134999999988,
+    0.26309300000000135,
+    0.26400930000000145,
+    0.2753280999999994,
+    0.26121440000000007,
+    0.2611270999999995
+  ],
+  "expected_cycle_seconds": 1.0666666666666667,
+  "observed_cycle_seconds": [
+    1.0659513999999994,
+    1.0705990000000014
+  ],
+  "expected_total_seconds": 3.2,
+  "observed_total_seconds": 3.202604000000001,
+  "maximum_frame_presentation_lateness_ms": 18.584533333334484,
+  "returned_to_white_idle_after_full_loops": true
+}

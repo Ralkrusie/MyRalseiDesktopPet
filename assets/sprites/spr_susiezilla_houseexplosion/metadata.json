@@ -1,0 +1,126 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:0201fa82525655f1aefae73f23b6a598dc1aa7b294b367772c4ac6f5bc241d00",
+  "kind": "sprite",
+  "name": "spr_susiezilla_houseexplosion",
+  "width": 30,
+  "height": 21,
+  "origin": [
+    3,
+    4
+  ],
+  "bbox": [
+    0,
+    0,
+    29,
+    20
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/07/079f1b8433b29beb26c30fa72d4e7c9092410c4a29cd44b1cb34aa085f694f3b.png",
+      "pixel_sha256": "079f1b8433b29beb26c30fa72d4e7c9092410c4a29cd44b1cb34aa085f694f3b",
+      "width": 30,
+      "height": 21,
+      "target": [
+        5,
+        3,
+        20,
+        13
+      ],
+      "source": [
+        1196,
+        615,
+        20,
+        13
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/3b/3b89b3ac0ffa0a87710de348640fb38eeffccaf4c8ce2ded3b148aaff826b0de.png",
+      "pixel_sha256": "3b89b3ac0ffa0a87710de348640fb38eeffccaf4c8ce2ded3b148aaff826b0de",
+      "width": 30,
+      "height": 21,
+      "target": [
+        2,
+        1,
+        26,
+        18
+      ],
+      "source": [
+        1939,
+        975,
+        26,
+        18
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/1f/1fa13d9897eece6c8c8d85f1144ccb7ab2ef37b7dd196a792adedebefa4dc031.png",
+      "pixel_sha256": "1fa13d9897eece6c8c8d85f1144ccb7ab2ef37b7dd196a792adedebefa4dc031",
+      "width": 30,
+      "height": 21,
+      "target": [
+        0,
+        1,
+        29,
+        20
+      ],
+      "source": [
+        1877,
+        808,
+        29,
+        20
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/5a/5a9e20e241da44f287c42d8516ee8ac359ddaf8cecc780d86e282919f69267a0.png",
+      "pixel_sha256": "5a9e20e241da44f287c42d8516ee8ac359ddaf8cecc780d86e282919f69267a0",
+      "width": 30,
+      "height": 21,
+      "target": [
+        0,
+        0,
+        30,
+        21
+      ],
+      "source": [
+        1896,
+        758,
+        30,
+        21
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/fc/fcda1348f75112a6b9ef13797b6a48e4deca7bbc43518620880df64d20c0a980.png",
+      "pixel_sha256": "fcda1348f75112a6b9ef13797b6a48e4deca7bbc43518620880df64d20c0a980",
+      "width": 30,
+      "height": 21,
+      "target": [
+        0,
+        1,
+        30,
+        20
+      ],
+      "source": [
+        1163,
+        1882,
+        30,
+        20
+      ],
+      "texture_page": 27
+    }
+  ],
+  "chapters": [
+    3,
+    5
+  ],
+  "resource_indices": {
+    "3": 3842,
+    "5": 4494
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

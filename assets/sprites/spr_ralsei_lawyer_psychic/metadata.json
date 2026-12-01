@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:431840216b460e7bb0e6bce69cfe761ff751bf0a51a6518a6b36ccdf17137cc4",
+  "kind": "sprite",
+  "name": "spr_ralsei_lawyer_psychic",
+  "width": 38,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    3,
+    7,
+    37,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/51/516661e9858d3a847b1402578a33e4da8916645907cad80c198ab7240fdb1354.png",
+      "pixel_sha256": "516661e9858d3a847b1402578a33e4da8916645907cad80c198ab7240fdb1354",
+      "width": 38,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        38,
+        47
+      ],
+      "source": [
+        1239,
+        1947,
+        38,
+        47
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 895
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

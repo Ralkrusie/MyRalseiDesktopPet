@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:48e757ca6e8a6bcecd661951241b7f3ba99f62ec09049bfee4988bc6b7e4c796",
+  "kind": "sprite",
+  "name": "spr_ralsei_nohat_impressionist_painting",
+  "width": 29,
+  "height": 60,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    59
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/85/858e4bf5168d59a6eebcbd52e23d037d465e563fd8fd6ec54be147ee31a314fc.png",
+      "pixel_sha256": "858e4bf5168d59a6eebcbd52e23d037d465e563fd8fd6ec54be147ee31a314fc",
+      "width": 29,
+      "height": 60,
+      "target": [
+        0,
+        0,
+        29,
+        60
+      ],
+      "source": [
+        1295,
+        1056,
+        29,
+        60
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 8008
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

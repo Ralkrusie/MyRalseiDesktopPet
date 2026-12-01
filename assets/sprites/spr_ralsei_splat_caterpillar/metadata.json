@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7ffc41a058d882aa75939075a2783330ae0fe65e172855cc315eac74871c22f8",
+  "kind": "sprite",
+  "name": "spr_ralsei_splat_caterpillar",
+  "width": 47,
+  "height": 41,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    11,
+    46,
+    40
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/6d/6df80c8c810871628d8a2083e1014b4308728721a1bca6472fe0772ef23f8083.png",
+      "pixel_sha256": "6df80c8c810871628d8a2083e1014b4308728721a1bca6472fe0772ef23f8083",
+      "width": 47,
+      "height": 41,
+      "target": [
+        0,
+        11,
+        47,
+        30
+      ],
+      "source": [
+        1643,
+        257,
+        47,
+        30
+      ],
+      "texture_page": 37
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 4966
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

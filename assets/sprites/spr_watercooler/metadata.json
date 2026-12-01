@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7b3d1ea06af509cc4dd5502be27cd135111f874227b1368f8fa97950916a73df",
+  "kind": "sprite",
+  "name": "spr_watercooler",
+  "width": 27,
+  "height": 43,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    26,
+    26,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/af/afe1f4b218818401acc5a46f36396370bcbe79f9d8b58b1293d8760da2366a20.png",
+      "pixel_sha256": "afe1f4b218818401acc5a46f36396370bcbe79f9d8b58b1293d8760da2366a20",
+      "width": 27,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        27,
+        43
+      ],
+      "source": [
+        743,
+        361,
+        27,
+        43
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "3": 822,
+    "4": 2134,
+    "5": 153
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

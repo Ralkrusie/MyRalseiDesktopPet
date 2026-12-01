@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:fdd6130b8b8760ea070eea7d4b1b830a3068ac9c7d2dcafc86ada0b6a2f9914d",
+  "kind": "sprite",
+  "name": "spr_cutscene_09_susie_exasperated",
+  "width": 31,
+  "height": 43,
+  "origin": [
+    5,
+    -2
+  ],
+  "bbox": [
+    3,
+    32,
+    21,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/28/28b09ea71defaa080a452639869ffd21c31107a320b04ef24312b5f60441b6fc.png",
+      "pixel_sha256": "28b09ea71defaa080a452639869ffd21c31107a320b04ef24312b5f60441b6fc",
+      "width": 31,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        31,
+        43
+      ],
+      "source": [
+        1708,
+        1207,
+        31,
+        43
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 45
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

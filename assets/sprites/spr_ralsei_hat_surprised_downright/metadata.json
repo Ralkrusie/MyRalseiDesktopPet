@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:aea755af9621ec27d3e5511013bd329ae7e726d76ab47e0889bb0ffac4069d0e",
+  "kind": "sprite",
+  "name": "spr_ralsei_hat_surprised_downright",
+  "width": 23,
+  "height": 43,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    21,
+    42
+  ],
+  "speed": 2.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/ff/ffbf2736d5f78735382e8a91456239580e301bd9a09733820177290194f56e0a.png",
+      "pixel_sha256": "ffbf2736d5f78735382e8a91456239580e301bd9a09733820177290194f56e0a",
+      "width": 23,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        23,
+        43
+      ],
+      "source": [
+        592,
+        296,
+        23,
+        43
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 2544
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:cfcd81690500d539624db6dc946287b082770aaaa97fff6163cb5b24ff6d0066",
+  "kind": "sprite",
+  "name": "spr_ralsei_pullhat",
+  "width": 25,
+  "height": 45,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    6,
+    24,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/41/4105a55faffad7863e07f7141a96b9a972c8abd7903ad2e2f25a417a85e1087a.png",
+      "pixel_sha256": "4105a55faffad7863e07f7141a96b9a972c8abd7903ad2e2f25a417a85e1087a",
+      "width": 25,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        25,
+        45
+      ],
+      "source": [
+        358,
+        2001,
+        25,
+        45
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/af/af469e00ed36fd005dfcc8f2f57812d5feaca1489fb3ae7273d5e0efa8cdb483.png",
+      "pixel_sha256": "af469e00ed36fd005dfcc8f2f57812d5feaca1489fb3ae7273d5e0efa8cdb483",
+      "width": 25,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        25,
+        45
+      ],
+      "source": [
+        1044,
+        1125,
+        25,
+        45
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1
+  ],
+  "resource_indices": {
+    "1": 781
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

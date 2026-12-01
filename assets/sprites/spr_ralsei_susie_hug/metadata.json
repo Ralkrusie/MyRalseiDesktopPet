@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:cff2dfa8bf42f0058c69dc28aff7b0d237cfad13d9d07db6fe2c6f268546a9b8",
+  "kind": "sprite",
+  "name": "spr_ralsei_susie_hug",
+  "width": 49,
+  "height": 48,
+  "origin": [
+    2,
+    5
+  ],
+  "bbox": [
+    2,
+    2,
+    48,
+    47
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/a2/a2f2d4b764cee31e1c9488401ee76dbc68edb7b423d113129de905b10294d59d.png",
+      "pixel_sha256": "a2f2d4b764cee31e1c9488401ee76dbc68edb7b423d113129de905b10294d59d",
+      "width": 49,
+      "height": 48,
+      "target": [
+        2,
+        2,
+        46,
+        46
+      ],
+      "source": [
+        1741,
+        478,
+        46,
+        46
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/4c/4c965193543ba2ff187c7ae8b36387179e55cb76cac1ee8b660715c1204a3ee6.png",
+      "pixel_sha256": "4c965193543ba2ff187c7ae8b36387179e55cb76cac1ee8b660715c1204a3ee6",
+      "width": 49,
+      "height": 48,
+      "target": [
+        12,
+        2,
+        36,
+        46
+      ],
+      "source": [
+        460,
+        233,
+        36,
+        46
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/39/39ddddb96c2a8768857e2632d100e09b6fcac32b3505d408d761280deb813990.png",
+      "pixel_sha256": "39ddddb96c2a8768857e2632d100e09b6fcac32b3505d408d761280deb813990",
+      "width": 49,
+      "height": 48,
+      "target": [
+        12,
+        2,
+        37,
+        46
+      ],
+      "source": [
+        312,
+        1981,
+        37,
+        46
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/7f/7f4b0d132820d56a5636f1a5c768281bc11c3d85459297afe1605376689da01f.png",
+      "pixel_sha256": "7f4b0d132820d56a5636f1a5c768281bc11c3d85459297afe1605376689da01f",
+      "width": 49,
+      "height": 48,
+      "target": [
+        12,
+        2,
+        36,
+        46
+      ],
+      "source": [
+        461,
+        1802,
+        36,
+        46
+      ],
+      "texture_page": 37
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 2715
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9f590e533e1bba835f5d6d2b6381111a0815180516207caf4b037ebe61e0a268",
+  "kind": "sprite",
+  "name": "spr_ralsei_zoosuit_cup",
+  "width": 34,
+  "height": 47,
+  "origin": [
+    -7,
+    0
+  ],
+  "bbox": [
+    1,
+    3,
+    30,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/9d/9d59078fb807bd88094f316089b7b27904f5374af5dd2831d26dc219af55292e.png",
+      "pixel_sha256": "9d59078fb807bd88094f316089b7b27904f5374af5dd2831d26dc219af55292e",
+      "width": 34,
+      "height": 47,
+      "target": [
+        1,
+        3,
+        30,
+        43
+      ],
+      "source": [
+        554,
+        2,
+        30,
+        43
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4830
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

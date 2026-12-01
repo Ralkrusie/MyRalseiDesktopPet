@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:17335689d85a6aa48a1448818dd1de392766343d4da286c3f105c20f5012eb9e",
+  "kind": "sprite",
+  "name": "spr_susie_digging_right",
+  "width": 34,
+  "height": 30,
+  "origin": [
+    2,
+    -15
+  ],
+  "bbox": [
+    0,
+    0,
+    33,
+    29
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/52/52a140866e21e9e2e0af905fa5adc6f79e2cdf7db1b7190ccdaa1eaa4a4cdede.png",
+      "pixel_sha256": "52a140866e21e9e2e0af905fa5adc6f79e2cdf7db1b7190ccdaa1eaa4a4cdede",
+      "width": 34,
+      "height": 30,
+      "target": [
+        0,
+        0,
+        34,
+        30
+      ],
+      "source": [
+        1488,
+        202,
+        34,
+        30
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/35/353e3b70a2b5de05128143a1601b508ac338d217e213590da4cd84eb7e7f8e27.png",
+      "pixel_sha256": "353e3b70a2b5de05128143a1601b508ac338d217e213590da4cd84eb7e7f8e27",
+      "width": 34,
+      "height": 30,
+      "target": [
+        0,
+        0,
+        34,
+        30
+      ],
+      "source": [
+        1564,
+        202,
+        34,
+        30
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3180
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

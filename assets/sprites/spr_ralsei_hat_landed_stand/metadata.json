@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b564c38490aa83b944bf11366e7536f649d0e1b95964d46a9357f904410b3c6b",
+  "kind": "sprite",
+  "name": "spr_ralsei_hat_landed_stand",
+  "width": 30,
+  "height": 50,
+  "origin": [
+    3,
+    6
+  ],
+  "bbox": [
+    3,
+    6,
+    25,
+    49
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/b4/b4a22e96ae6fad2979cceede313a5d26575ffe4aeb4908a3cd8945b6b623d9ba.png",
+      "pixel_sha256": "b4a22e96ae6fad2979cceede313a5d26575ffe4aeb4908a3cd8945b6b623d9ba",
+      "width": 30,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        30,
+        50
+      ],
+      "source": [
+        768,
+        446,
+        30,
+        50
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/7f/7f3f8956afa1f7ace8b823557dc86abf3518fa488548e60233568c0dbf4d31c5.png",
+      "pixel_sha256": "7f3f8956afa1f7ace8b823557dc86abf3518fa488548e60233568c0dbf4d31c5",
+      "width": 30,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        30,
+        50
+      ],
+      "source": [
+        1319,
+        446,
+        30,
+        50
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/dd/dd3fcd68f36180b816f0687f384d96a41289e374197ebdbe3a9e915b06bbe4d0.png",
+      "pixel_sha256": "dd3fcd68f36180b816f0687f384d96a41289e374197ebdbe3a9e915b06bbe4d0",
+      "width": 30,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        30,
+        50
+      ],
+      "source": [
+        1939,
+        445,
+        30,
+        50
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6472
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

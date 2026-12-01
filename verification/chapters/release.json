@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "time": "2026-11-19T00:52:12.6422041+08:00",
+  "executable": "E:\\Code\\DesktopPets\\Ralsei.exe",
+  "sha256": "1BFD7295332D292A9E2524212714712A91359CEE38BA65613E8FEECB3F1C6EE0",
+  "pid": 93548,
+  "instances": 1,
+  "visible": true,
+  "layered": true,
+  "topmost": true,
+  "responding": true,
+  "width": 256,
+  "height": 192,
+  "form": "black",
+  "scale": 4,
+  "savedStateByteIdentical": true
+}

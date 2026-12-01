@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2f99f0975ba38ae5c5c0e571f31dc70fa08914e4db76bc94a67c8a0082f3b912",
+  "kind": "sprite",
+  "name": "spr_tenna_popularboy_spotlight",
+  "width": 96,
+  "height": 96,
+  "origin": [
+    49,
+    0
+  ],
+  "bbox": [
+    24,
+    0,
+    72,
+    94
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/18/183452891f3519bf4ffcefffff6aabaa5b59e570fa1b5ab898f71a87a4d85d8f.png",
+      "pixel_sha256": "183452891f3519bf4ffcefffff6aabaa5b59e570fa1b5ab898f71a87a4d85d8f",
+      "width": 96,
+      "height": 96,
+      "target": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "source": [
+        816,
+        415,
+        96,
+        96
+      ],
+      "texture_page": 53
+    },
+    {
+      "image": "images/70/70f14f83b2489b37da6ee6b7a21674d02c57363199039c3f89f951ce953cfa99.png",
+      "pixel_sha256": "70f14f83b2489b37da6ee6b7a21674d02c57363199039c3f89f951ce953cfa99",
+      "width": 96,
+      "height": 96,
+      "target": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "source": [
+        813,
+        950,
+        96,
+        96
+      ],
+      "texture_page": 53
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7812
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

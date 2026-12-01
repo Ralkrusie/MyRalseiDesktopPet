@@ -1,0 +1,111 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:e464d875c750d06af7cb933cbb50cb0d03f6d3925d93242df56ce7cfbf639e88",
+  "kind": "sprite",
+  "name": "spr_ralsei_walk_down",
+  "width": 21,
+  "height": 41,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    2,
+    31,
+    18,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/8d/8db08f231a18f384761098fe64a5d14a9f2d30fd179d62a4885fd50b30845cec.png",
+      "pixel_sha256": "8db08f231a18f384761098fe64a5d14a9f2d30fd179d62a4885fd50b30845cec",
+      "width": 21,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        21,
+        41
+      ],
+      "source": [
+        517,
+        2,
+        21,
+        41
+      ],
+      "texture_page": 26
+    },
+    {
+      "image": "images/a2/a2bd18d8b45ad06d8893215246dd05ddc5d0cd376fa758523b009c68760641ff.png",
+      "pixel_sha256": "a2bd18d8b45ad06d8893215246dd05ddc5d0cd376fa758523b009c68760641ff",
+      "width": 21,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        21,
+        41
+      ],
+      "source": [
+        642,
+        2,
+        21,
+        41
+      ],
+      "texture_page": 26
+    },
+    {
+      "image": "images/8d/8db08f231a18f384761098fe64a5d14a9f2d30fd179d62a4885fd50b30845cec.png",
+      "pixel_sha256": "8db08f231a18f384761098fe64a5d14a9f2d30fd179d62a4885fd50b30845cec",
+      "width": 21,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        21,
+        41
+      ],
+      "source": [
+        517,
+        2,
+        21,
+        41
+      ],
+      "texture_page": 26
+    },
+    {
+      "image": "images/b6/b6f7e848f05661317a89ca7a7eb08674f4b164926a4b4f4c281771627ff8ce7b.png",
+      "pixel_sha256": "b6f7e848f05661317a89ca7a7eb08674f4b164926a4b4f4c281771627ff8ce7b",
+      "width": 21,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        21,
+        41
+      ],
+      "source": [
+        492,
+        2,
+        21,
+        41
+      ],
+      "texture_page": 26
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 790,
+    "3": 329,
+    "4": 358,
+    "5": 487
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

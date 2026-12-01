@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:1200417e3452e88696d5e2721b5056bdcd77efc83a39fb2bb170612fe93a3e38",
+  "kind": "sprite",
+  "name": "spr_seth_walk_left",
+  "width": 33,
+  "height": 41,
+  "origin": [
+    -3,
+    0
+  ],
+  "bbox": [
+    4,
+    0,
+    26,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/cd/cd6cbf6858d397419f22ec3cf3343f3bb5ca356ebd0cbb10a6d69acbceb5a3fc.png",
+      "pixel_sha256": "cd6cbf6858d397419f22ec3cf3343f3bb5ca356ebd0cbb10a6d69acbceb5a3fc",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        275,
+        1032,
+        33,
+        41
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/85/856fc6eaa116fd84b6f5dee4a57b103605c27d51b56f388f86de93bb504e8309.png",
+      "pixel_sha256": "856fc6eaa116fd84b6f5dee4a57b103605c27d51b56f388f86de93bb504e8309",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        531,
+        1032,
+        33,
+        41
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 4554
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

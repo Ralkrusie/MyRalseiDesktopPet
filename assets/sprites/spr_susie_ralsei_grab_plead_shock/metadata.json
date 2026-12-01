@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:3756379e519ef4acc3fa6a8a4f89a9759bd4377f549b3563d85d2b569e2cf94d",
+  "kind": "sprite",
+  "name": "spr_susie_ralsei_grab_plead_shock",
+  "width": 41,
+  "height": 44,
+  "origin": [
+    -31,
+    0
+  ],
+  "bbox": [
+    1,
+    1,
+    38,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/69/699ea6628036abeda789465c287e168d6f8e3c2ab108b7623768e6cccbb0f688.png",
+      "pixel_sha256": "699ea6628036abeda789465c287e168d6f8e3c2ab108b7623768e6cccbb0f688",
+      "width": 41,
+      "height": 44,
+      "target": [
+        1,
+        1,
+        38,
+        42
+      ],
+      "source": [
+        176,
+        468,
+        38,
+        42
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 530
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

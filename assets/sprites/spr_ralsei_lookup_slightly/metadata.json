@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:631ecf927ce893a4caddbc96097e4da87eb31274be428374a66cfe0e5cdc8134",
+  "kind": "sprite",
+  "name": "spr_ralsei_lookup_slightly",
+  "width": 19,
+  "height": 41,
+  "origin": [
+    0,
+    -2
+  ],
+  "bbox": [
+    0,
+    1,
+    18,
+    40
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/31/311359bd24a15631b278c1979666345dcec45fa0ff9664d79ea000e2a3ac0af6.png",
+      "pixel_sha256": "311359bd24a15631b278c1979666345dcec45fa0ff9664d79ea000e2a3ac0af6",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        951,
+        973,
+        19,
+        41
+      ],
+      "texture_page": 49
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 844
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

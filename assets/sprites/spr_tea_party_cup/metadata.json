@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:efd0db3b5d4a36cd2212faafd74962d66e1c7bd204a59965d8225f89c21fac23",
+  "kind": "sprite",
+  "name": "spr_tea_party_cup",
+  "width": 10,
+  "height": 8,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    9,
+    7
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/4c/4ca4ecc96c12ba4ff6d257a957c4f80fbedfc8a0187c838ec5e9c4cf55957421.png",
+      "pixel_sha256": "4ca4ecc96c12ba4ff6d257a957c4f80fbedfc8a0187c838ec5e9c4cf55957421",
+      "width": 10,
+      "height": 8,
+      "target": [
+        0,
+        0,
+        10,
+        8
+      ],
+      "source": [
+        1191,
+        1950,
+        10,
+        8
+      ],
+      "texture_page": 33
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 3724,
+    "5": 754
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

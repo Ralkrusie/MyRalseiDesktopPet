@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:cfb3f6da26883194fdf8d4449f1ffae3e9a18e4bf495f615017dd379f88db2a7",
+  "kind": "sprite",
+  "name": "spr_yellow_digging",
+  "width": 36,
+  "height": 54,
+  "origin": [
+    5,
+    -21
+  ],
+  "bbox": [
+    0,
+    0,
+    35,
+    53
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/17/171a1ba38cacca17f88085698ad1c3707b37472ccad46aae552bcc05c42ba9ff.png",
+      "pixel_sha256": "171a1ba38cacca17f88085698ad1c3707b37472ccad46aae552bcc05c42ba9ff",
+      "width": 36,
+      "height": 54,
+      "target": [
+        0,
+        0,
+        36,
+        54
+      ],
+      "source": [
+        553,
+        296,
+        36,
+        54
+      ],
+      "texture_page": 58
+    },
+    {
+      "image": "images/a4/a4d0f9441d4aafbeb28656ab3b1276ae0d4e5c244a2ac786600c224ab3aefd9d.png",
+      "pixel_sha256": "a4d0f9441d4aafbeb28656ab3b1276ae0d4e5c244a2ac786600c224ab3aefd9d",
+      "width": 36,
+      "height": 54,
+      "target": [
+        0,
+        0,
+        36,
+        54
+      ],
+      "source": [
+        736,
+        1355,
+        36,
+        54
+      ],
+      "texture_page": 56
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3799
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

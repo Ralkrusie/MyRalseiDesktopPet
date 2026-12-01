@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6d883a81302ff8dbd292f71668094b4d9261703b10f4a2d7701b2c5e4e4c9b57",
+  "kind": "sprite",
+  "name": "spr_flowerbed_ralsei_sleep_plushie",
+  "width": 55,
+  "height": 74,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    54,
+    73
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/cd/cd5cb46ef0c97a2c9a7e1ab4eb67c6af0da6f853a24753e09a30f2a2dd59b9be.png",
+      "pixel_sha256": "cd5cb46ef0c97a2c9a7e1ab4eb67c6af0da6f853a24753e09a30f2a2dd59b9be",
+      "width": 55,
+      "height": 74,
+      "target": [
+        0,
+        0,
+        55,
+        74
+      ],
+      "source": [
+        339,
+        1762,
+        55,
+        74
+      ],
+      "texture_page": 55
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3418
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:e1918722988d546fc98770ff48ea23da28ae83ac0c12ba8430b12975f7e960fc",
+  "kind": "sprite",
+  "name": "spr_ralsei_lawyer_dark",
+  "width": 38,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    1,
+    0,
+    37,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/b4/b47c64344fabd1caca8b8eb341b4a8b985db7be47c0df291a94e9001e397133a.png",
+      "pixel_sha256": "b47c64344fabd1caca8b8eb341b4a8b985db7be47c0df291a94e9001e397133a",
+      "width": 38,
+      "height": 47,
+      "target": [
+        1,
+        0,
+        37,
+        47
+      ],
+      "source": [
+        369,
+        380,
+        37,
+        47
+      ],
+      "texture_page": 74
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7905
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

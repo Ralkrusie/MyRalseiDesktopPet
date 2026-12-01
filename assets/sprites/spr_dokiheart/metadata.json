@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9f953842f35abcdac3ba9b5d873705351dbedde555c3dc4e621a9bf995cbb2c3",
+  "kind": "sprite",
+  "name": "spr_dokiheart",
+  "width": 24,
+  "height": 24,
+  "origin": [
+    12,
+    10
+  ],
+  "bbox": [
+    3,
+    2,
+    20,
+    19
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/61/612c808767e2fc1f118a27a0bd523ccb4b31e1420728e53975f38ed1f7b29733.png",
+      "pixel_sha256": "612c808767e2fc1f118a27a0bd523ccb4b31e1420728e53975f38ed1f7b29733",
+      "width": 24,
+      "height": 24,
+      "target": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "source": [
+        1910,
+        654,
+        24,
+        24
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 4962
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

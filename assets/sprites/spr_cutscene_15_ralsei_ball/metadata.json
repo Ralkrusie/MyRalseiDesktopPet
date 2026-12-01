@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:bbc45942d80cdd8220302c7da0f122af16865bfad7e4c33d328ace60611abc95",
+  "kind": "sprite",
+  "name": "spr_cutscene_15_ralsei_ball",
+  "width": 6,
+  "height": 6,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    5,
+    5
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/f4/f42b427a98a8218b1e8b2a7f899fa4d03056efef2a7e7d96cfcfb31adb1fbdd2.png",
+      "pixel_sha256": "f42b427a98a8218b1e8b2a7f899fa4d03056efef2a7e7d96cfcfb31adb1fbdd2",
+      "width": 6,
+      "height": 6,
+      "target": [
+        0,
+        0,
+        6,
+        6
+      ],
+      "source": [
+        2040,
+        408,
+        6,
+        6
+      ],
+      "texture_page": 2
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 152
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

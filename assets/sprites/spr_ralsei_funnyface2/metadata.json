@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:52691a3ca48eb691c796dedaa473685f0c7149cbdd178f089c14e1e47ba37848",
+  "kind": "sprite",
+  "name": "spr_ralsei_funnyface2",
+  "width": 34,
+  "height": 40,
+  "origin": [
+    6,
+    0
+  ],
+  "bbox": [
+    0,
+    2,
+    33,
+    39
+  ],
+  "speed": 3.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/a1/a11c139448a09dbc9e2b550e9e23c043a1fd94d6041723a8185b5e16407c0e07.png",
+      "pixel_sha256": "a11c139448a09dbc9e2b550e9e23c043a1fd94d6041723a8185b5e16407c0e07",
+      "width": 34,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        34,
+        38
+      ],
+      "source": [
+        543,
+        723,
+        34,
+        38
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 3585
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

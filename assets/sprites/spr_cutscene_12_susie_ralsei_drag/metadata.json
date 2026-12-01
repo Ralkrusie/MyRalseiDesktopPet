@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:95e1e111c5eab1168b4f58428827ed05c28ff110e93507a59ddee930980d06b1",
+  "kind": "sprite",
+  "name": "spr_cutscene_12_susie_ralsei_drag",
+  "width": 60,
+  "height": 52,
+  "origin": [
+    28,
+    8
+  ],
+  "bbox": [
+    0,
+    0,
+    59,
+    51
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/26/26d9e1e22d727521e7492d8733d3310133548dc044786826fa89604b1c5eb9dc.png",
+      "pixel_sha256": "26d9e1e22d727521e7492d8733d3310133548dc044786826fa89604b1c5eb9dc",
+      "width": 60,
+      "height": 52,
+      "target": [
+        0,
+        0,
+        60,
+        52
+      ],
+      "source": [
+        2,
+        956,
+        60,
+        52
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/91/911a1ada42cfb2f68649966c8c77adffd9247b2e6f76e609ddbcf533abe7bd76.png",
+      "pixel_sha256": "911a1ada42cfb2f68649966c8c77adffd9247b2e6f76e609ddbcf533abe7bd76",
+      "width": 60,
+      "height": 52,
+      "target": [
+        0,
+        0,
+        60,
+        52
+      ],
+      "source": [
+        2,
+        1068,
+        60,
+        52
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/93/9376d477741604e90cafee470dd993d89205943985ce7094d4de9547cfee123f.png",
+      "pixel_sha256": "9376d477741604e90cafee470dd993d89205943985ce7094d4de9547cfee123f",
+      "width": 60,
+      "height": 52,
+      "target": [
+        0,
+        0,
+        60,
+        52
+      ],
+      "source": [
+        2,
+        900,
+        60,
+        52
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/5d/5de0c72e163bb96b5ebd4fdc1f081dfa98425de2553052acac7a220cef09b115.png",
+      "pixel_sha256": "5de0c72e163bb96b5ebd4fdc1f081dfa98425de2553052acac7a220cef09b115",
+      "width": 60,
+      "height": 52,
+      "target": [
+        0,
+        0,
+        60,
+        52
+      ],
+      "source": [
+        2,
+        1012,
+        60,
+        52
+      ],
+      "texture_page": 24
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 85
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

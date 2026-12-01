@@ -1,0 +1,276 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:e1feb4b092044c4b59c8939ac722e8d94c033f659bf2ca6e06cf3aa1efbdf8cb",
+  "kind": "sprite",
+  "name": "spr_ralsei_down_playwithears",
+  "width": 29,
+  "height": 40,
+  "origin": [
+    4,
+    -3
+  ],
+  "bbox": [
+    0,
+    2,
+    28,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0c/0c6265b2db56a0eaad86517468ce07eb069474f745db301fe7add5273597f871.png",
+      "pixel_sha256": "0c6265b2db56a0eaad86517468ce07eb069474f745db301fe7add5273597f871",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        4,
+        29,
+        36
+      ],
+      "source": [
+        1762,
+        323,
+        29,
+        36
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/6b/6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9.png",
+      "pixel_sha256": "6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        634,
+        2001,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/af/af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907.png",
+      "pixel_sha256": "af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        1455,
+        274,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/b6/b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99.png",
+      "pixel_sha256": "b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        979,
+        281,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/f0/f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a.png",
+      "pixel_sha256": "f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        799,
+        277,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/6b/6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9.png",
+      "pixel_sha256": "6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        634,
+        2001,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/af/af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907.png",
+      "pixel_sha256": "af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        1455,
+        274,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/b6/b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99.png",
+      "pixel_sha256": "b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        979,
+        281,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/f0/f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a.png",
+      "pixel_sha256": "f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        799,
+        277,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/6b/6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9.png",
+      "pixel_sha256": "6bf9c6c04a74694d38e9dcb6f36483e06632c843893ab499e6d328c83ae5b6b9",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        634,
+        2001,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/af/af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907.png",
+      "pixel_sha256": "af721b6fb215596fb5dc9ac6e707adb493423baa69b089768037b58f672e7907",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        1455,
+        274,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/b6/b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99.png",
+      "pixel_sha256": "b6ddc512f5731f04c1f90b5ae80dab5299af4491be9e56450f7e8b49aa689d99",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        979,
+        281,
+        29,
+        38
+      ],
+      "texture_page": 74
+    },
+    {
+      "image": "images/f0/f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a.png",
+      "pixel_sha256": "f0b3545594f341f47fc3a01d5020578fa431cb9f8fe292219d03603cdd46088a",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        29,
+        38
+      ],
+      "source": [
+        799,
+        277,
+        29,
+        38
+      ],
+      "texture_page": 74
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6812
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

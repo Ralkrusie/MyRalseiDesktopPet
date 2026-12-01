@@ -1,0 +1,143 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ab6f2b4c25a50364c0b1c189ba8c9458e17e60f638f878a105c7cbf0c7d4648c",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_idle_windl",
+  "width": 22,
+  "height": 40,
+  "origin": [
+    12,
+    16
+  ],
+  "bbox": [
+    3,
+    6,
+    20,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/c9/c903ce83b200e1070418e55b212c0707f9a6b49c021962571ecfdd99839f71a2.png",
+      "pixel_sha256": "c903ce83b200e1070418e55b212c0707f9a6b49c021962571ecfdd99839f71a2",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        728,
+        664,
+        22,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/77/77e245b3ea35e7ef7f7384191a6b3aa194ae5a84fa6e9fefe15882516bacbe4c.png",
+      "pixel_sha256": "77e245b3ea35e7ef7f7384191a6b3aa194ae5a84fa6e9fefe15882516bacbe4c",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        730,
+        1955,
+        22,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/ba/bad6cbf5883ca86c19fc37f06e7d5d96ae0c854bdbd7741a0b739beff904d9b6.png",
+      "pixel_sha256": "bad6cbf5883ca86c19fc37f06e7d5d96ae0c854bdbd7741a0b739beff904d9b6",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        730,
+        1999,
+        22,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/c4/c47099729d7c4e964e63965a18182eb20ccfe20d031cf4bf0f3ff3a3bd01ec1b.png",
+      "pixel_sha256": "c47099729d7c4e964e63965a18182eb20ccfe20d031cf4bf0f3ff3a3bd01ec1b",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        730,
+        1077,
+        22,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/53/536b12694a6d1ad42958dc5c2b252079ceec631c28361b7ff330f4b528b89c88.png",
+      "pixel_sha256": "536b12694a6d1ad42958dc5c2b252079ceec631c28361b7ff330f4b528b89c88",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        732,
+        314,
+        22,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/51/51e76e5e899a4850d14f459f211d213362f1346ccd43ae5ef0106f91ac516a65.png",
+      "pixel_sha256": "51e76e5e899a4850d14f459f211d213362f1346ccd43ae5ef0106f91ac516a65",
+      "width": 22,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        22,
+        40
+      ],
+      "source": [
+        734,
+        1164,
+        22,
+        40
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 5386
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

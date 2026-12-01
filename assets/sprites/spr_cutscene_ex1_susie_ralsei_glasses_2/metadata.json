@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8f4d8fee45f850df5145e7499771777c5e5480e2ca509801c67d7e236e7c2f31",
+  "kind": "sprite",
+  "name": "spr_cutscene_ex1_susie_ralsei_glasses_2",
+  "width": 32,
+  "height": 39,
+  "origin": [
+    5,
+    -4
+  ],
+  "bbox": [
+    0,
+    0,
+    31,
+    38
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/e3/e365dfec30ff7adf61ca586e715f02ab3311af29b22121cacfd8476007e58aef.png",
+      "pixel_sha256": "e365dfec30ff7adf61ca586e715f02ab3311af29b22121cacfd8476007e58aef",
+      "width": 32,
+      "height": 39,
+      "target": [
+        0,
+        0,
+        32,
+        39
+      ],
+      "source": [
+        634,
+        1020,
+        32,
+        39
+      ],
+      "texture_page": 24
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 499
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

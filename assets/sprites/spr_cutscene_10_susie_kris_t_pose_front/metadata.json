@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:97c9f7ef21fcb4d4bcbf7bc8022a70764f933b10df4b75f1f07760ac8a9c102b",
+  "kind": "sprite",
+  "name": "spr_cutscene_10_susie_kris_t_pose_front",
+  "width": 38,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    37,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/65/659fc4a61a9f74fc499e7221bef24c178c47d7bfb0825caa022fb2d3caf48d1e.png",
+      "pixel_sha256": "659fc4a61a9f74fc499e7221bef24c178c47d7bfb0825caa022fb2d3caf48d1e",
+      "width": 38,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        38,
+        47
+      ],
+      "source": [
+        1410,
+        402,
+        38,
+        47
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/fe/febb9ed8ba36b1c0b408ecfb104f7e078137ab64c92cffc02defd230374973b5.png",
+      "pixel_sha256": "febb9ed8ba36b1c0b408ecfb104f7e078137ab64c92cffc02defd230374973b5",
+      "width": 38,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        38,
+        47
+      ],
+      "source": [
+        614,
+        402,
+        38,
+        47
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/d3/d3a4b1a949fe8426ef6dee92aea8a49ef0b54a0f4f046d0f971dc356235244ed.png",
+      "pixel_sha256": "d3a4b1a949fe8426ef6dee92aea8a49ef0b54a0f4f046d0f971dc356235244ed",
+      "width": 38,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        38,
+        47
+      ],
+      "source": [
+        1230,
+        403,
+        38,
+        47
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 61
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

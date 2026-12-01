@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8c074c71485aabc3f2491ea54b87a0d03d24c8d5e08744cd218d139cc7efe529",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_halt_hat",
+  "width": 31,
+  "height": 47,
+  "origin": [
+    15,
+    23
+  ],
+  "bbox": [
+    1,
+    4,
+    26,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/68/684813843bedc920692404024a6f65962597ce1a509a105b81e6fd7defdd7dd3.png",
+      "pixel_sha256": "684813843bedc920692404024a6f65962597ce1a509a105b81e6fd7defdd7dd3",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        644,
+        679,
+        31,
+        47
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/e0/e05122c02767e91e9b4d2d9d17597d9ebb2381fbf18e93104ca8c8b564cb2c5a.png",
+      "pixel_sha256": "e05122c02767e91e9b4d2d9d17597d9ebb2381fbf18e93104ca8c8b564cb2c5a",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        1225,
+        651,
+        31,
+        47
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/c6/c65509eb67ea639a315ab62e822cd5e19fdcd2f59403049ae48448281becc1e3.png",
+      "pixel_sha256": "c65509eb67ea639a315ab62e822cd5e19fdcd2f59403049ae48448281becc1e3",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        1190,
+        651,
+        31,
+        47
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 5555
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

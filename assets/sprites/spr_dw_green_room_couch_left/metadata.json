@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8c392bda2d6de0bf213553772268dd1ab335ddcab35625d2100a8e1962895f07",
+  "kind": "sprite",
+  "name": "spr_dw_green_room_couch_left",
+  "width": 140,
+  "height": 50,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    139,
+    49
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/7b/7b9796b2b4b22244fc0f776a8366e34f465e9e1fea46294d365bb34b50747eda.png",
+      "pixel_sha256": "7b9796b2b4b22244fc0f776a8366e34f465e9e1fea46294d365bb34b50747eda",
+      "width": 140,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        140,
+        50
+      ],
+      "source": [
+        1268,
+        68,
+        140,
+        50
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 1384
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

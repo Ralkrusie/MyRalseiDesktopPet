@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:e10ebbe90ac83cbcf21972694a3bd6d5f5bbdba15928b4fd29498c318d782984",
+  "kind": "sprite",
+  "name": "spr_teacup_ralsei",
+  "width": 44,
+  "height": 43,
+  "origin": [
+    13,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    43,
+    42
+  ],
+  "speed": 4.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/b2/b28529699577fe2d92ffe1c96ce4f35eb1f05d0084291dba131c93be6b8f1f8c.png",
+      "pixel_sha256": "b28529699577fe2d92ffe1c96ce4f35eb1f05d0084291dba131c93be6b8f1f8c",
+      "width": 44,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        44,
+        43
+      ],
+      "source": [
+        1862,
+        267,
+        44,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/09/09a86feef69f882615d597529201e47fbb14a1ac06af7d0d10c889e8c631c0eb.png",
+      "pixel_sha256": "09a86feef69f882615d597529201e47fbb14a1ac06af7d0d10c889e8c631c0eb",
+      "width": 44,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        44,
+        43
+      ],
+      "source": [
+        1814,
+        267,
+        44,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/be/be70e6bd6cbb3c204615f101d6a30e691650e50629a6c46c72c3d0def54fb332.png",
+      "pixel_sha256": "be70e6bd6cbb3c204615f101d6a30e691650e50629a6c46c72c3d0def54fb332",
+      "width": 44,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        44,
+        43
+      ],
+      "source": [
+        1910,
+        267,
+        44,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/86/8611f6fd4ea4144b534ac28395c378b45305a2c57c2ff351e7719397e9fc94c1.png",
+      "pixel_sha256": "8611f6fd4ea4144b534ac28395c378b45305a2c57c2ff351e7719397e9fc94c1",
+      "width": 44,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        44,
+        43
+      ],
+      "source": [
+        1766,
+        267,
+        44,
+        43
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 2566
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

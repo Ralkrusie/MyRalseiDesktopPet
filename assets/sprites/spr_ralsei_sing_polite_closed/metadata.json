@@ -1,0 +1,71 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:937f02f6c0484a69429bcf3c61dda979b916f96f84d8dc69bf3d1622142b349a",
+  "kind": "sprite",
+  "name": "spr_ralsei_sing_polite_closed",
+  "width": 30,
+  "height": 45,
+  "origin": [
+    5,
+    -1
+  ],
+  "bbox": [
+    0,
+    0,
+    29,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/8f/8f02efcaee7f2cec05ad9eedd15a37cefa192d673ff7e7038d053c09bb9870bf.png",
+      "pixel_sha256": "8f02efcaee7f2cec05ad9eedd15a37cefa192d673ff7e7038d053c09bb9870bf",
+      "width": 30,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        29,
+        45
+      ],
+      "source": [
+        491,
+        636,
+        29,
+        45
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/7f/7ff440b44aeb8c27215e84c84f27ed1d6cc88e0f040d38fa3e446ee980835ec6.png",
+      "pixel_sha256": "7ff440b44aeb8c27215e84c84f27ed1d6cc88e0f040d38fa3e446ee980835ec6",
+      "width": 30,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        30,
+        45
+      ],
+      "source": [
+        434,
+        956,
+        30,
+        45
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "3": 3513,
+    "4": 740,
+    "5": 238
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

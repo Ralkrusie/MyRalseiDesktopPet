@@ -1,0 +1,109 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2a23ec3551935590e4454f3bb03cd451a629915057fe390ec6d3b9783b321177",
+  "kind": "sprite",
+  "name": "spr_kris_hug",
+  "width": 25,
+  "height": 40,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    2,
+    1,
+    24,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/75/7553b132a38d3919c14209a0beaae02e359baaadfaa3a94d92ea53ecb45791af.png",
+      "pixel_sha256": "7553b132a38d3919c14209a0beaae02e359baaadfaa3a94d92ea53ecb45791af",
+      "width": 25,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        25,
+        40
+      ],
+      "source": [
+        1816,
+        370,
+        25,
+        40
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/aa/aab3082b4fdcf232f5f9a8feb8aa6ad9105dd501b886c15b0b3d59640439eefb.png",
+      "pixel_sha256": "aab3082b4fdcf232f5f9a8feb8aa6ad9105dd501b886c15b0b3d59640439eefb",
+      "width": 25,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        25,
+        40
+      ],
+      "source": [
+        590,
+        966,
+        25,
+        40
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/94/94938af7942c6025b0b91c7fddf531fe59a903f6b280618db960fe585b109f63.png",
+      "pixel_sha256": "94938af7942c6025b0b91c7fddf531fe59a903f6b280618db960fe585b109f63",
+      "width": 25,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        25,
+        40
+      ],
+      "source": [
+        532,
+        922,
+        25,
+        40
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/aa/aab3082b4fdcf232f5f9a8feb8aa6ad9105dd501b886c15b0b3d59640439eefb.png",
+      "pixel_sha256": "aab3082b4fdcf232f5f9a8feb8aa6ad9105dd501b886c15b0b3d59640439eefb",
+      "width": 25,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        25,
+        40
+      ],
+      "source": [
+        590,
+        966,
+        25,
+        40
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 450,
+    "2": 1415,
+    "5": 2147
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

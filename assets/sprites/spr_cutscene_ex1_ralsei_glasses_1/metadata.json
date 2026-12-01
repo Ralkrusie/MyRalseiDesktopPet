@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:34191f433bc79f1d0b05dc8153d61e1bfec6b702144e6cbfe220b5f6d7bc53cc",
+  "kind": "sprite",
+  "name": "spr_cutscene_ex1_ralsei_glasses_1",
+  "width": 29,
+  "height": 37,
+  "origin": [
+    8,
+    -4
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    36
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/e0/e00b53d30a68a0f5de231194593c3d0e54cbe845c4a9ad925603d93e572e775a.png",
+      "pixel_sha256": "e00b53d30a68a0f5de231194593c3d0e54cbe845c4a9ad925603d93e572e775a",
+      "width": 29,
+      "height": 37,
+      "target": [
+        0,
+        0,
+        29,
+        37
+      ],
+      "source": [
+        854,
+        1887,
+        29,
+        37
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/01/01bfaa2d2177a63fda5c7ed344d12f5bb686fb06ab078c03c6ce61b42cceb764.png",
+      "pixel_sha256": "01bfaa2d2177a63fda5c7ed344d12f5bb686fb06ab078c03c6ce61b42cceb764",
+      "width": 29,
+      "height": 37,
+      "target": [
+        0,
+        0,
+        29,
+        37
+      ],
+      "source": [
+        852,
+        1688,
+        29,
+        37
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 496
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

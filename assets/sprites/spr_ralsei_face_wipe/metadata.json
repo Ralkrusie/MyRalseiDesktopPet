@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6a43c51f9d6f9b5dcec522894cdf106dfa6bdcdd187a1c9eaf62396500e125a1",
+  "kind": "sprite",
+  "name": "spr_ralsei_face_wipe",
+  "width": 22,
+  "height": 32,
+  "origin": [
+    4,
+    -11
+  ],
+  "bbox": [
+    0,
+    0,
+    21,
+    31
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/bf/bfd7b2a38b426b5d8083a91436cbe9770502241ade04f077c1d41d8f6a56307c.png",
+      "pixel_sha256": "bfd7b2a38b426b5d8083a91436cbe9770502241ade04f077c1d41d8f6a56307c",
+      "width": 22,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        22,
+        32
+      ],
+      "source": [
+        657,
+        502,
+        22,
+        32
+      ],
+      "texture_page": 39
+    },
+    {
+      "image": "images/91/915c2b600298435899a457b108a38148c136a63e85ef10cbd08abd571be2a7e0.png",
+      "pixel_sha256": "915c2b600298435899a457b108a38148c136a63e85ef10cbd08abd571be2a7e0",
+      "width": 22,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        22,
+        32
+      ],
+      "source": [
+        762,
+        502,
+        22,
+        32
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 4039
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

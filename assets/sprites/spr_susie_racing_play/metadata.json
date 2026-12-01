@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f88a31be05ebb33a3088a7aa57e64f8f00d304b33283d818e5f3fb5b36dc0b73",
+  "kind": "sprite",
+  "name": "spr_susie_racing_play",
+  "width": 28,
+  "height": 42,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    27,
+    41
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/13/1357777233c8fe2131d0c5c3cb55c17340f12938151ae352cb80cfef7831cfb1.png",
+      "pixel_sha256": "1357777233c8fe2131d0c5c3cb55c17340f12938151ae352cb80cfef7831cfb1",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        727,
+        1312,
+        28,
+        42
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/f0/f0ad12c989a9ce9eaf1654d832e9e7b2d8ea4870e11d89a3772294daa9997e69.png",
+      "pixel_sha256": "f0ad12c989a9ce9eaf1654d832e9e7b2d8ea4870e11d89a3772294daa9997e69",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        725,
+        1212,
+        28,
+        42
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4680
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

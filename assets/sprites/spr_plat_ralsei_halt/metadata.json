@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:a9f11c95465307b008a91c9c35e79afbd664c914e76572fb70b07f0de43b5a97",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_halt",
+  "width": 31,
+  "height": 47,
+  "origin": [
+    15,
+    23
+  ],
+  "bbox": [
+    2,
+    8,
+    23,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/4c/4c6ef4c47a514c78f413a6b907d1e334f95af6d3aa3e3a8d9b327bc8b251ce2e.png",
+      "pixel_sha256": "4c6ef4c47a514c78f413a6b907d1e334f95af6d3aa3e3a8d9b327bc8b251ce2e",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        1702,
+        650,
+        31,
+        47
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/05/05620f5d15eaa7a544122f8828e9bd64880b0ed5ae907879a4bcf4adec41f669.png",
+      "pixel_sha256": "05620f5d15eaa7a544122f8828e9bd64880b0ed5ae907879a4bcf4adec41f669",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        1667,
+        650,
+        31,
+        47
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/47/4766f2c39ed58460f7c08d868db4277226e22eb5e1f09aa928fb6643b2ded740.png",
+      "pixel_sha256": "4766f2c39ed58460f7c08d868db4277226e22eb5e1f09aa928fb6643b2ded740",
+      "width": 31,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        31,
+        47
+      ],
+      "source": [
+        1737,
+        650,
+        31,
+        47
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 4792
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

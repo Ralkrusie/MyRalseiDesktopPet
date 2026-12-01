@@ -1,0 +1,107 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:c9385275f7f853ac7d1ca3a044cc0b82c38f9497fa88ef20ef7be2f7cd68e54c",
+  "kind": "sprite",
+  "name": "spr_ralsei_mustache2",
+  "width": 69,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    14,
+    20,
+    30,
+    24
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/60/60a96dc5fd92af779cfb8bca2a13572b8d708d9de57eee1c8b73902417a5a7f1.png",
+      "pixel_sha256": "60a96dc5fd92af779cfb8bca2a13572b8d708d9de57eee1c8b73902417a5a7f1",
+      "width": 69,
+      "height": 47,
+      "target": [
+        27,
+        22,
+        4,
+        3
+      ],
+      "source": [
+        2042,
+        42,
+        4,
+        3
+      ],
+      "texture_page": 12
+    },
+    {
+      "image": "images/a0/a0a4f6acbcf3a2069077b4bbdf76c4a3946c175c089858add3c923ca1b9ddfd2.png",
+      "pixel_sha256": "a0a4f6acbcf3a2069077b4bbdf76c4a3946c175c089858add3c923ca1b9ddfd2",
+      "width": 69,
+      "height": 47,
+      "target": [
+        23,
+        20,
+        8,
+        5
+      ],
+      "source": [
+        1890,
+        2041,
+        8,
+        5
+      ],
+      "texture_page": 17
+    },
+    {
+      "image": "images/94/949beee5029680f156e304a33c4bfd756855d53cf5e49e1d7f7b1fac64db8411.png",
+      "pixel_sha256": "949beee5029680f156e304a33c4bfd756855d53cf5e49e1d7f7b1fac64db8411",
+      "width": 69,
+      "height": 47,
+      "target": [
+        18,
+        20,
+        13,
+        5
+      ],
+      "source": [
+        1997,
+        2041,
+        13,
+        5
+      ],
+      "texture_page": 16
+    },
+    {
+      "image": "images/32/32a9fc309b48e9eb6de3dd39576b6407b8510558cb9f7d6d3dc66bd76cf29369.png",
+      "pixel_sha256": "32a9fc309b48e9eb6de3dd39576b6407b8510558cb9f7d6d3dc66bd76cf29369",
+      "width": 69,
+      "height": 47,
+      "target": [
+        14,
+        20,
+        17,
+        5
+      ],
+      "source": [
+        1903,
+        2041,
+        17,
+        5
+      ],
+      "texture_page": 16
+    }
+  ],
+  "chapters": [
+    3,
+    4
+  ],
+  "resource_indices": {
+    "3": 1914,
+    "4": 4267
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

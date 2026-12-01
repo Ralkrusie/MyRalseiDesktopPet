@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:145b4313c339ac39993e96c2f15f882d0dcf622db63a6c9ce8f9cdc0b0e3ec21",
+  "kind": "sprite",
+  "name": "spr_ralsei_shocked_left_landed",
+  "width": 33,
+  "height": 36,
+  "origin": [
+    7,
+    -4
+  ],
+  "bbox": [
+    0,
+    0,
+    32,
+    35
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/b2/b27728b573a1ba18e6021c64fb5f1c88b40f0ff0a341ab1c3dad49a163f41cd8.png",
+      "pixel_sha256": "b27728b573a1ba18e6021c64fb5f1c88b40f0ff0a341ab1c3dad49a163f41cd8",
+      "width": 33,
+      "height": 36,
+      "target": [
+        0,
+        0,
+        33,
+        36
+      ],
+      "source": [
+        233,
+        1080,
+        33,
+        36
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/e4/e4f04806e802757e400d6670b8302769f519af8099b8db71de165ba0206d132b.png",
+      "pixel_sha256": "e4f04806e802757e400d6670b8302769f519af8099b8db71de165ba0206d132b",
+      "width": 33,
+      "height": 36,
+      "target": [
+        0,
+        8,
+        33,
+        28
+      ],
+      "source": [
+        1343,
+        940,
+        33,
+        28
+      ],
+      "texture_page": 36
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 5524
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

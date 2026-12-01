@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:40163dd42b07220c565ff9e8bc9a1894eb1264caf8702bfc8ca82461c46f4cfb",
+  "kind": "sprite",
+  "name": "spr_susie_funnyface",
+  "width": 47,
+  "height": 43,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    46,
+    42
+  ],
+  "speed": 3.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/3f/3f1e1f197bcab3be6bb1072b9a48effc70b4afb88c5c6b88f7173ec86b92f1ac.png",
+      "pixel_sha256": "3f1e1f197bcab3be6bb1072b9a48effc70b4afb88c5c6b88f7173ec86b92f1ac",
+      "width": 47,
+      "height": 43,
+      "target": [
+        2,
+        0,
+        45,
+        43
+      ],
+      "source": [
+        1743,
+        998,
+        45,
+        43
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/5f/5f0d12818bfd8ba07acbaad79dc76ac72eeecea6edc2b5ceff2cd9e6ebed5d99.png",
+      "pixel_sha256": "5f0d12818bfd8ba07acbaad79dc76ac72eeecea6edc2b5ceff2cd9e6ebed5d99",
+      "width": 47,
+      "height": 43,
+      "target": [
+        0,
+        5,
+        47,
+        38
+      ],
+      "source": [
+        1540,
+        1444,
+        47,
+        38
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/26/264235059f89a348e602f623020c38afc30a6439801a6d6c5bd1761cdc13eb84.png",
+      "pixel_sha256": "264235059f89a348e602f623020c38afc30a6439801a6d6c5bd1761cdc13eb84",
+      "width": 47,
+      "height": 43,
+      "target": [
+        1,
+        5,
+        46,
+        38
+      ],
+      "source": [
+        1401,
+        817,
+        46,
+        38
+      ],
+      "texture_page": 26
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 461
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

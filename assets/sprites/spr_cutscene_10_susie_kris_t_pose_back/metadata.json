@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:3b0e50c48f6ccf5c58e6e2b4bdad04425ca7d62ed020ebfa6c46172b429ff357",
+  "kind": "sprite",
+  "name": "spr_cutscene_10_susie_kris_t_pose_back",
+  "width": 30,
+  "height": 43,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    29,
+    42
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/55/55c493132cfab4a139efe2be4ccc3ba3cae28d338d51be9970fbcb392e400bff.png",
+      "pixel_sha256": "55c493132cfab4a139efe2be4ccc3ba3cae28d338d51be9970fbcb392e400bff",
+      "width": 30,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        30,
+        43
+      ],
+      "source": [
+        302,
+        1236,
+        30,
+        43
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 55
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

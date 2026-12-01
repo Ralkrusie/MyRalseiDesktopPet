@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:0676d12b88b0c354df813a4844a6207dbee2dfb043411dd2c1f2aae537a2ac4f",
+  "kind": "sprite",
+  "name": "spr_flowerbed",
+  "width": 55,
+  "height": 74,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    54,
+    73
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/cf/cf33888142e2e15a23a978a62786fbfc9296d8ecc9e724b0e79241ae5db5ce73.png",
+      "pixel_sha256": "cf33888142e2e15a23a978a62786fbfc9296d8ecc9e724b0e79241ae5db5ce73",
+      "width": 55,
+      "height": 74,
+      "target": [
+        0,
+        0,
+        55,
+        74
+      ],
+      "source": [
+        680,
+        461,
+        55,
+        74
+      ],
+      "texture_page": 55
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 2275
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

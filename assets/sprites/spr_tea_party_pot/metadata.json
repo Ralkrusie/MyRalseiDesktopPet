@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:a6665d6fb446becab413748ac78de45369781c5e407b8260f9f56a8873f36687",
+  "kind": "sprite",
+  "name": "spr_tea_party_pot",
+  "width": 18,
+  "height": 11,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    17,
+    10
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/84/8439efaebf6c387b35a75d63b0ca6adc9b732dd01d862f78df5189b5b078cb59.png",
+      "pixel_sha256": "8439efaebf6c387b35a75d63b0ca6adc9b732dd01d862f78df5189b5b078cb59",
+      "width": 18,
+      "height": 11,
+      "target": [
+        0,
+        0,
+        18,
+        11
+      ],
+      "source": [
+        767,
+        1326,
+        18,
+        11
+      ],
+      "texture_page": 34
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 4985,
+    "5": 7233
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

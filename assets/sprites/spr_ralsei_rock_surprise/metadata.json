@@ -1,0 +1,69 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ac7c39af41c46fae0d9dc45ee2447672cbc6a9a5f652e13e8a2ab0bdef2378e8",
+  "kind": "sprite",
+  "name": "spr_ralsei_rock_surprise",
+  "width": 27,
+  "height": 47,
+  "origin": [
+    3,
+    1
+  ],
+  "bbox": [
+    0,
+    0,
+    26,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/81/81ce4ded6847aaa4ee672907182202319d3c15d83f0f879d4036133daf33bf9d.png",
+      "pixel_sha256": "81ce4ded6847aaa4ee672907182202319d3c15d83f0f879d4036133daf33bf9d",
+      "width": 27,
+      "height": 47,
+      "target": [
+        4,
+        1,
+        19,
+        46
+      ],
+      "source": [
+        522,
+        28,
+        19,
+        46
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/25/255d348b7abe4d553f3909e995590c1d82621e3c2cc79f549f93326cae008694.png",
+      "pixel_sha256": "255d348b7abe4d553f3909e995590c1d82621e3c2cc79f549f93326cae008694",
+      "width": 27,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        27,
+        47
+      ],
+      "source": [
+        691,
+        176,
+        27,
+        47
+      ],
+      "texture_page": 28
+    }
+  ],
+  "chapters": [
+    3,
+    4
+  ],
+  "resource_indices": {
+    "3": 3193,
+    "4": 2194
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

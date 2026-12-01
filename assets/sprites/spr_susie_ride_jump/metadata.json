@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9d528b68d420e5caa32a0631c170aa28e0837d6dda09165a18a7da6f93f38976",
+  "kind": "sprite",
+  "name": "spr_susie_ride_jump",
+  "width": 42,
+  "height": 47,
+  "origin": [
+    30,
+    20
+  ],
+  "bbox": [
+    1,
+    1,
+    40,
+    37
+  ],
+  "speed": 10.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/5a/5a461d5960337f7be80b270b53e8b9d5ecd05d9cec655d9f53513e0b412976ed.png",
+      "pixel_sha256": "5a461d5960337f7be80b270b53e8b9d5ecd05d9cec655d9f53513e0b412976ed",
+      "width": 42,
+      "height": 47,
+      "target": [
+        1,
+        1,
+        40,
+        37
+      ],
+      "source": [
+        268,
+        1295,
+        40,
+        37
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/32/327ada61450f26337cbef284f4c65c0e0e6760f644f39520bbe1b967564fec5d.png",
+      "pixel_sha256": "327ada61450f26337cbef284f4c65c0e0e6760f644f39520bbe1b967564fec5d",
+      "width": 42,
+      "height": 47,
+      "target": [
+        1,
+        1,
+        40,
+        37
+      ],
+      "source": [
+        282,
+        327,
+        40,
+        37
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4215
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,15 @@
+{
+  "width": 33,
+  "height": 17,
+  "origin": [
+    0,
+    0
+  ],
+  "original": "spr_tea_party_table",
+  "crop": [
+    40,
+    0,
+    73,
+    17
+  ]
+}

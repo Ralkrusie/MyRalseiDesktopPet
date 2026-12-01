@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:baaf6b1757bb3d4f91ece3409da8a88e22b58575c918eb78cfaa9dafa55d1e8c",
+  "kind": "sprite",
+  "name": "spr_susie_zoosuit",
+  "width": 34,
+  "height": 45,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    1,
+    0,
+    33,
+    43
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/e6/e61a8ffa547577cdc032f7fd1667c49a63ce0e9d5feaefed99f5f4d73fe9ac5c.png",
+      "pixel_sha256": "e61a8ffa547577cdc032f7fd1667c49a63ce0e9d5feaefed99f5f4d73fe9ac5c",
+      "width": 34,
+      "height": 45,
+      "target": [
+        1,
+        0,
+        33,
+        44
+      ],
+      "source": [
+        310,
+        1539,
+        33,
+        44
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4260
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

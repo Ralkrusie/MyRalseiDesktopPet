@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:16c31e29d9f8d5ffc4d59e4a584958b2d6de0bfb93c73af61d21b213e2790973",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_sit_look_away",
+  "width": 20,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/46/4652c9f62059b2d40c90f41bed04e70e20f185c20da292abac5f53c09ccd91d2.png",
+      "pixel_sha256": "4652c9f62059b2d40c90f41bed04e70e20f185c20da292abac5f53c09ccd91d2",
+      "width": 20,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        20,
+        38
+      ],
+      "source": [
+        923,
+        277,
+        20,
+        38
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 551
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

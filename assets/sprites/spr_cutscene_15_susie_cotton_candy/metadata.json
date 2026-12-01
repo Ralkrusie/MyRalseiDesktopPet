@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b79d5663d64f24432b7d13260219b2969e0d25876fb4489e73627928cc56e455",
+  "kind": "sprite",
+  "name": "spr_cutscene_15_susie_cotton_candy",
+  "width": 36,
+  "height": 49,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    30,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/8a/8a8892214f8d813c576978e5914559b609ae2f806f45730353af31efeaddd0df.png",
+      "pixel_sha256": "8a8892214f8d813c576978e5914559b609ae2f806f45730353af31efeaddd0df",
+      "width": 36,
+      "height": 49,
+      "target": [
+        0,
+        0,
+        36,
+        49
+      ],
+      "source": [
+        725,
+        470,
+        36,
+        49
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/83/83b35ef69042c8a078a56f75de5bd00b0cf777de8d993ebe8f25116a61f31162.png",
+      "pixel_sha256": "83b35ef69042c8a078a56f75de5bd00b0cf777de8d993ebe8f25116a61f31162",
+      "width": 36,
+      "height": 49,
+      "target": [
+        0,
+        0,
+        36,
+        49
+      ],
+      "source": [
+        765,
+        470,
+        36,
+        49
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/a0/a0e657fba3ed158b552e8b868ab385ff909ff442895fb1a92914aad387d1d600.png",
+      "pixel_sha256": "a0e657fba3ed158b552e8b868ab385ff909ff442895fb1a92914aad387d1d600",
+      "width": 36,
+      "height": 49,
+      "target": [
+        0,
+        0,
+        36,
+        49
+      ],
+      "source": [
+        1267,
+        471,
+        36,
+        49
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/cc/cc8d39b582ee2ee59e205137b59cd29dc2d647fc2467b5db50987d9cc1f8c872.png",
+      "pixel_sha256": "cc8d39b582ee2ee59e205137b59cd29dc2d647fc2467b5db50987d9cc1f8c872",
+      "width": 36,
+      "height": 49,
+      "target": [
+        0,
+        0,
+        36,
+        49
+      ],
+      "source": [
+        805,
+        470,
+        36,
+        49
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 146
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

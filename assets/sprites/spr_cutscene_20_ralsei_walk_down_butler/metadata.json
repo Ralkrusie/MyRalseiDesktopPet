@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:16b0232cdaeb8b9867cd3d1bd97c49205d6a9d530b8a8465d55d1d85113a73ee",
+  "kind": "sprite",
+  "name": "spr_cutscene_20_ralsei_walk_down_butler",
+  "width": 19,
+  "height": 41,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    18,
+    40
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/3a/3a3935eb80864416427541489634285e870f149ce74a8c7b50f4ebf3352690b1.png",
+      "pixel_sha256": "3a3935eb80864416427541489634285e870f149ce74a8c7b50f4ebf3352690b1",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        1932,
+        541,
+        19,
+        41
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/c7/c769a8ebe02077dfd795ebc0f368ba09da57ae986b2ee6303302f40fdfd1833c.png",
+      "pixel_sha256": "c769a8ebe02077dfd795ebc0f368ba09da57ae986b2ee6303302f40fdfd1833c",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        942,
+        764,
+        19,
+        41
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/3a/3a3935eb80864416427541489634285e870f149ce74a8c7b50f4ebf3352690b1.png",
+      "pixel_sha256": "3a3935eb80864416427541489634285e870f149ce74a8c7b50f4ebf3352690b1",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        1932,
+        541,
+        19,
+        41
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/c3/c3393c155aba89874f3a0d29b52f3a82508866926f63efc766ce49246038a18b.png",
+      "pixel_sha256": "c3393c155aba89874f3a0d29b52f3a82508866926f63efc766ce49246038a18b",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        1454,
+        1230,
+        19,
+        41
+      ],
+      "texture_page": 24
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 188
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,317 @@
+[
+  {
+    "code": "1",
+    "action": "pourTea",
+    "review": "桌子太大了，截取桌子一个角落即可",
+    "releaseName": "倒茶",
+    "releaseForm": "white"
+  },
+  {
+    "code": "3",
+    "action": "treeStar",
+    "review": "改名为「装饰小树」",
+    "releaseName": "装饰小树",
+    "releaseForm": "white"
+  },
+  {
+    "code": "4",
+    "action": "lullaby",
+    "review": "改名为「摇篮曲」",
+    "releaseName": "摇篮曲",
+    "releaseForm": "black"
+  },
+  {
+    "code": "A1",
+    "action": "e1LiftRest",
+    "review": "改名为「坐下」",
+    "releaseName": "坐下",
+    "releaseForm": "black"
+  },
+  {
+    "code": "A2",
+    "action": "e1Victory",
+    "review": "改名为「战斗胜利」",
+    "releaseName": "战斗胜利",
+    "releaseForm": "black"
+  },
+  {
+    "code": "A3",
+    "action": "e1PracticeHug",
+    "review": "改名为「被Kris拥抱」",
+    "releaseName": "被Kris拥抱",
+    "releaseForm": "black"
+  },
+  {
+    "code": "A4",
+    "action": "e1DeepBow",
+    "review": "棋子回礼间隔可以短一点",
+    "releaseName": "行深礼",
+    "releaseForm": "black"
+  },
+  {
+    "code": "A5",
+    "action": "e1HealingPrayer",
+    "review": "改名为「治疗祷言」",
+    "releaseName": "治疗祷言",
+    "releaseForm": "black"
+  },
+  {
+    "code": "B1",
+    "action": "e2CottonTalk",
+    "review": "改名为「吃棉花糖」",
+    "releaseName": "吃棉花糖",
+    "releaseForm": "white"
+  },
+  {
+    "code": "B2",
+    "action": "e2BorrowedGlasses",
+    "review": "改名为「要回眼镜」",
+    "releaseName": "要回眼镜",
+    "releaseForm": "white"
+  },
+  {
+    "code": "B3",
+    "action": "e2Prize",
+    "review": "改名为「收到礼物盒」",
+    "releaseName": "收到礼物盒",
+    "releaseForm": "white"
+  },
+  {
+    "code": "B4",
+    "action": "e2Pitch",
+    "review": "改名为「投球」",
+    "releaseName": "投球",
+    "releaseForm": "white"
+  },
+  {
+    "code": "B5",
+    "action": "e2Stool",
+    "review": "可以加上音效",
+    "releaseName": "三人合体",
+    "releaseForm": "white"
+  },
+  {
+    "code": "B7",
+    "action": "e2BattleIntro",
+    "review": "可以再慢放一点",
+    "releaseName": "进入战斗",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C1",
+    "action": "e3CouchCoop",
+    "review": "改名为「打电动」",
+    "releaseName": "打电动",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C2",
+    "action": "e3Shoulder",
+    "review": "改名为「Susie搭肩」",
+    "releaseName": "Susie搭肩",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C3",
+    "action": "e3ChefPan",
+    "review": "改名为「料理频道」",
+    "releaseName": "料理频道",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C4",
+    "action": "e3RockEncore",
+    "review": "改名为「演出结束」\n2.15后面剪掉",
+    "releaseName": "演出结束",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C5",
+    "action": "e3Dance",
+    "review": "改名为「跳舞」",
+    "releaseName": "跳舞",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C6",
+    "action": "e3Vocal",
+    "review": "改名为「主唱长音」",
+    "releaseName": "主唱长音",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C7",
+    "action": "e3Cooler",
+    "review": "改名为「和饮水机聊天」",
+    "releaseName": "和饮水机聊天",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C8",
+    "action": "e3Channels",
+    "review": "改名为「换频道」",
+    "releaseName": "换频道",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C9",
+    "action": "e3WestRide",
+    "review": "改名为「西部剧」",
+    "releaseName": "西部剧",
+    "releaseForm": "white"
+  },
+  {
+    "code": "C0",
+    "action": "e3FunnyPhoto",
+    "review": "改名为「合影」",
+    "releaseName": "合影",
+    "releaseForm": "white"
+  },
+  {
+    "code": "CB",
+    "action": "e3TrioPose",
+    "review": "不需要音效",
+    "releaseName": "Pose",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D1",
+    "action": "e4HelpingHand",
+    "review": "改名为「被Susie拉起」",
+    "releaseName": "被Susie拉起",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D2",
+    "action": "e4Noogie",
+    "review": "改名为「Susie揉揉头」",
+    "releaseName": "Susie揉揉头",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D3",
+    "action": "e4GroupHug",
+    "review": "改名为「拥抱Kris和Susie」",
+    "releaseName": "拥抱Kris和Susie",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D4",
+    "action": "e4FirstCake",
+    "review": "改名为「尝蛋糕」",
+    "releaseName": "尝蛋糕",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D5",
+    "action": "e4WaterfallTea",
+    "review": "改名为「接过茶」",
+    "releaseName": "接过茶",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D6",
+    "action": "e4InkMustache",
+    "review": "改名为「胡子」",
+    "releaseName": "胡子",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D7",
+    "action": "e4Splat",
+    "review": "改名为「splat」",
+    "releaseName": "splat",
+    "releaseForm": "white"
+  },
+  {
+    "code": "D8",
+    "action": "e4SusieHugPush",
+    "review": "改名为「我也喜翻你」",
+    "releaseName": "我也喜翻你",
+    "releaseForm": "white"
+  },
+  {
+    "code": "E1",
+    "action": "e5HugGreen",
+    "review": "改名为「拥抱Green」",
+    "releaseName": "拥抱Green",
+    "releaseForm": "white"
+  },
+  {
+    "code": "E2",
+    "action": "e5NoseBoop",
+    "review": "有没有音效",
+    "releaseName": "明白了吗，小公主？",
+    "releaseForm": "white"
+  },
+  {
+    "code": "E3",
+    "action": "e5LeaveCake",
+    "review": "改名为「放下蛋糕」",
+    "releaseName": "放下蛋糕",
+    "releaseForm": "white"
+  },
+  {
+    "code": "E4",
+    "action": "e5FlowerbedWake",
+    "review": "改名为「跳下床」",
+    "releaseName": "跳下床",
+    "releaseForm": "black"
+  },
+  {
+    "code": "E5",
+    "action": "e5CafeApplause",
+    "review": "改名为「拍手鼓掌」",
+    "releaseName": "拍手鼓掌",
+    "releaseForm": "white"
+  },
+  {
+    "code": "EA",
+    "action": "e5TowelLook",
+    "review": "”洗香香“字太大了",
+    "releaseName": "洗香香",
+    "releaseForm": "white"
+  },
+  {
+    "code": "EB",
+    "action": "e5LovelyBoy",
+    "review": "玩偶有点糊是正常的吗",
+    "releaseName": "可爱男孩",
+    "releaseForm": "white"
+  },
+  {
+    "code": "EC",
+    "action": "e5HelpSeth",
+    "review": "改名为「扶起Seth」",
+    "releaseName": "扶起Seth",
+    "releaseForm": "white"
+  },
+  {
+    "code": "ED",
+    "action": "e5DigTogether",
+    "review": "有没有音效",
+    "releaseName": "挖沙",
+    "releaseForm": "white"
+  },
+  {
+    "code": "EE",
+    "action": "e5DressSpin",
+    "review": "改名为「公主」",
+    "releaseName": "公主",
+    "releaseForm": "white"
+  },
+  {
+    "code": "EG",
+    "action": "e5CourtBlue",
+    "review": "这个算黑羊的",
+    "releaseName": "蓝色律师装",
+    "releaseForm": "black"
+  },
+  {
+    "code": "EH",
+    "action": "e5CourtPsychic",
+    "review": "这个为什么叫”灵媒服“来着",
+    "releaseName": "灵媒装",
+    "releaseForm": "white"
+  }
+]

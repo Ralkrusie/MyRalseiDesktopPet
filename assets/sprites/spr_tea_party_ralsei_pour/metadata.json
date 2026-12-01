@@ -1,0 +1,200 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9218e1ee479cbc6aa9ad71a95efb0a9f14c70058fa76d45821bd6f9f660de47d",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_pour",
+  "width": 32,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    31,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/24/2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a.png",
+      "pixel_sha256": "2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        168,
+        1183,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/35/35d0f0ebd220d2cb8142b51332010f3d43ec556439faa22436f56a7d2a0c8694.png",
+      "pixel_sha256": "35d0f0ebd220d2cb8142b51332010f3d43ec556439faa22436f56a7d2a0c8694",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        32,
+        38
+      ],
+      "source": [
+        103,
+        767,
+        32,
+        38
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/6a/6aa7c7eae6dd5871a0f5326bbcb975c03e43b87a663b7927eb92f9b58df8b063.png",
+      "pixel_sha256": "6aa7c7eae6dd5871a0f5326bbcb975c03e43b87a663b7927eb92f9b58df8b063",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        168,
+        1139,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/03/034614b3f0fdb56064c8bfc2e7c274c6305056b7a84c90c3b6748d3b0e1b52e5.png",
+      "pixel_sha256": "034614b3f0fdb56064c8bfc2e7c274c6305056b7a84c90c3b6748d3b0e1b52e5",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        169,
+        451,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/86/86fe81edc6d2fe42a1fc28af6016756c0eb1be3c365d641096fe577676567f0f.png",
+      "pixel_sha256": "86fe81edc6d2fe42a1fc28af6016756c0eb1be3c365d641096fe577676567f0f",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        171,
+        1554,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/f7/f728474d367ffeb06bca2e34d4d476508859916b02f3bc84f047f033641197d3.png",
+      "pixel_sha256": "f728474d367ffeb06bca2e34d4d476508859916b02f3bc84f047f033641197d3",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        172,
+        1598,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/00/00f1b2ec80f8ebed633e7a82275f6c9559f0fb70bc7026acfeaa9d0105f8de09.png",
+      "pixel_sha256": "00f1b2ec80f8ebed633e7a82275f6c9559f0fb70bc7026acfeaa9d0105f8de09",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        2,
+        32,
+        38
+      ],
+      "source": [
+        100,
+        648,
+        32,
+        38
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/0a/0a1639856293fda0b98d194644cdb2ead307f4525c94481bae66c4438c264772.png",
+      "pixel_sha256": "0a1639856293fda0b98d194644cdb2ead307f4525c94481bae66c4438c264772",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        168,
+        1095,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/24/2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a.png",
+      "pixel_sha256": "2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        168,
+        1183,
+        30,
+        40
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 3285
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

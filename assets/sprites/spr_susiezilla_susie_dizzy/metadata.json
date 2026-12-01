@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f2cd9309720fd36caa751aa2b3d0396bc081fb33c1a9bbbe120e46ec689869cd",
+  "kind": "sprite",
+  "name": "spr_susiezilla_susie_dizzy",
+  "width": 39,
+  "height": 44,
+  "origin": [
+    1,
+    1
+  ],
+  "bbox": [
+    1,
+    38,
+    37,
+    50
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/a3/a34f0e8d07b1fa8afd7219292bb582bc1d1649e9e2be9ed74a46179589f8d5c0.png",
+      "pixel_sha256": "a34f0e8d07b1fa8afd7219292bb582bc1d1649e9e2be9ed74a46179589f8d5c0",
+      "width": 39,
+      "height": 44,
+      "target": [
+        3,
+        1,
+        33,
+        43
+      ],
+      "source": [
+        341,
+        264,
+        33,
+        43
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/0c/0cdf9d531a392b88ced39e63917fdba141e06ff4c38368b3950660331838727d.png",
+      "pixel_sha256": "0cdf9d531a392b88ced39e63917fdba141e06ff4c38368b3950660331838727d",
+      "width": 39,
+      "height": 44,
+      "target": [
+        4,
+        0,
+        31,
+        44
+      ],
+      "source": [
+        414,
+        331,
+        31,
+        44
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/f5/f50aecb245a27c19e30a32f8193705d1109b2bf03a08e551d3a4b5ee0fde6aba.png",
+      "pixel_sha256": "f50aecb245a27c19e30a32f8193705d1109b2bf03a08e551d3a4b5ee0fde6aba",
+      "width": 39,
+      "height": 44,
+      "target": [
+        5,
+        0,
+        31,
+        42
+      ],
+      "source": [
+        512,
+        2004,
+        31,
+        42
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/ee/ee01bbd3bd700dd5eb36c3548a1f57ec96b12fc7a44e77a8c85952b1e04b9731.png",
+      "pixel_sha256": "ee01bbd3bd700dd5eb36c3548a1f57ec96b12fc7a44e77a8c85952b1e04b9731",
+      "width": 39,
+      "height": 44,
+      "target": [
+        5,
+        2,
+        32,
+        40
+      ],
+      "source": [
+        564,
+        1380,
+        32,
+        40
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 3944
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

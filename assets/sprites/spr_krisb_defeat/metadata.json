@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:d4e1dbb576f3ccb0e96f9f00e67b5b6ff40cc2a799d249ec1c0d146164946113",
+  "kind": "sprite",
+  "name": "spr_krisb_defeat",
+  "width": 63,
+  "height": 44,
+  "origin": [
+    6,
+    4
+  ],
+  "bbox": [
+    2,
+    13,
+    33,
+    43
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/af/af5cc6fdc76a69fda161a4c8aa91d2b9717a86fd488fe2b023f5f44b1e0807dd.png",
+      "pixel_sha256": "af5cc6fdc76a69fda161a4c8aa91d2b9717a86fd488fe2b023f5f44b1e0807dd",
+      "width": 63,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        63,
+        44
+      ],
+      "source": [
+        474,
+        754,
+        63,
+        44
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 454,
+    "2": 1420,
+    "5": 2158
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

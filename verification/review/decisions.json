@@ -1,0 +1,278 @@
+[
+  {
+    "oldCode": "1",
+    "oldName": "城堡茶会倒茶",
+    "newName": "倒茶",
+    "removed": false
+  },
+  {
+    "oldCode": "2",
+    "oldName": "尝一块奶酪",
+    "newName": "吃奶酪",
+    "removed": false
+  },
+  {
+    "oldCode": "3",
+    "oldName": "给小树挂星",
+    "newName": "装饰小树",
+    "removed": false
+  },
+  {
+    "oldCode": "4",
+    "oldName": "哼一段摇篮曲",
+    "newName": "摇篮曲",
+    "removed": false
+  },
+  {
+    "oldCode": "5",
+    "oldName": "原地旋转",
+    "newName": "单足旋转",
+    "removed": false
+  },
+  {
+    "oldCode": "A1",
+    "oldName": "掀开初见时的斗篷",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "A2",
+    "oldName": "在电梯里坐一会儿",
+    "newName": "坐下",
+    "removed": false
+  },
+  {
+    "oldCode": "A3",
+    "oldName": "战斗胜利时的收势",
+    "newName": "战斗胜利",
+    "removed": false
+  },
+  {
+    "oldCode": "A4",
+    "oldName": "练习中被 Kris 抱住",
+    "newName": "被Kris拥抱",
+    "removed": false
+  },
+  {
+    "oldCode": "A5",
+    "oldName": "同 Kris 向棋子行深礼",
+    "newName": "行深礼",
+    "removed": false
+  },
+  {
+    "oldCode": "A6",
+    "oldName": "抬手施放治愈祈祷",
+    "newName": "治疗祷言",
+    "removed": false
+  },
+  {
+    "oldCode": "A7",
+    "oldName": "在地牢与 Kris 一起爬起",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "A8",
+    "oldName": "笑着夸苏西像个英雄",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "B1",
+    "oldName": "和 Susie 聊着棉花糖",
+    "newName": "吃棉花糖",
+    "removed": false
+  },
+  {
+    "oldCode": "B2",
+    "oldName": "找 Susie 要回眼镜",
+    "newName": "找Susie要回眼镜",
+    "removed": false
+  },
+  {
+    "oldCode": "B3",
+    "oldName": "被 Susie 拉走",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "B4",
+    "oldName": "收到蓝色礼物盒",
+    "newName": "收到蓝色礼物盒",
+    "removed": false
+  },
+  {
+    "oldCode": "B5",
+    "oldName": "在游乐场投棒球",
+    "newName": "投棒球",
+    "removed": false
+  },
+  {
+    "oldCode": "B6",
+    "oldName": "魔法凳与三人合体",
+    "newName": "三人合体",
+    "removed": false
+  },
+  {
+    "oldCode": "B7",
+    "oldName": "和苏西开个治疗玩笑",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "B8",
+    "oldName": "穿管家服迎客",
+    "newName": "换下管家服",
+    "removed": false
+  },
+  {
+    "oldCode": "C1",
+    "oldName": "和苏西并肩打电动",
+    "newName": "打电动",
+    "removed": false
+  },
+  {
+    "oldCode": "C2",
+    "oldName": "苏西搭着肩说话",
+    "newName": "Susie搭肩",
+    "removed": false
+  },
+  {
+    "oldCode": "C3",
+    "oldName": "苏西拉住他的衣领",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "C4",
+    "oldName": "料理节目的平底锅",
+    "newName": "料理频道",
+    "removed": false
+  },
+  {
+    "oldCode": "C5",
+    "oldName": "演出后的摇滚姿势",
+    "newName": "演出结束",
+    "removed": false
+  },
+  {
+    "oldCode": "C6",
+    "oldName": "影人战的左右舞步",
+    "newName": "跳舞",
+    "removed": false
+  },
+  {
+    "oldCode": "C7",
+    "oldName": "主唱的长音",
+    "newName": "主唱长音",
+    "removed": false
+  },
+  {
+    "oldCode": "C8",
+    "oldName": "饮水机边的闲聊",
+    "newName": "和饮水机聊天",
+    "removed": false
+  },
+  {
+    "oldCode": "C9",
+    "oldName": "三个人一起换频道",
+    "newName": "换频道",
+    "removed": false
+  },
+  {
+    "oldCode": "C0",
+    "oldName": "西部秀：三人跃马",
+    "newName": "西部剧",
+    "removed": false
+  },
+  {
+    "oldCode": "CA",
+    "oldName": "和伙伴拍张鬼脸照",
+    "newName": "合影",
+    "removed": false
+  },
+  {
+    "oldCode": "D1",
+    "oldName": "苏西拉他站起来",
+    "newName": "被Susie拉起",
+    "removed": false
+  },
+  {
+    "oldCode": "D2",
+    "oldName": "苏西揉乱他的头",
+    "newName": "Susie揉揉头",
+    "removed": false
+  },
+  {
+    "oldCode": "D3",
+    "oldName": "和克里斯、苏西抱在一起",
+    "newName": "拥抱Kris和Susie",
+    "removed": false
+  },
+  {
+    "oldCode": "D4",
+    "oldName": "第一次尝自己的蛋糕",
+    "newName": "尝蛋糕",
+    "removed": false
+  },
+  {
+    "oldCode": "D5",
+    "oldName": "接过 Gerson 倒的茶",
+    "newName": "接过茶",
+    "removed": false
+  },
+  {
+    "oldCode": "D6",
+    "oldName": "抹抹脸，对 Kris 笑一下",
+    "newName": null,
+    "removed": true
+  },
+  {
+    "oldCode": "D7",
+    "oldName": "被苏西画上小胡子",
+    "newName": "胡子",
+    "removed": false
+  },
+  {
+    "oldCode": "E1",
+    "oldName": "给 Green 一个拥抱",
+    "newName": "拥抱Green",
+    "removed": false
+  },
+  {
+    "oldCode": "E2",
+    "oldName": "Flowery 轻点鼻尖",
+    "newName": "明白了吗，小公主？",
+    "removed": false
+  },
+  {
+    "oldCode": "E3",
+    "oldName": "给苏西留一块蛋糕",
+    "newName": "放下蛋糕",
+    "removed": false
+  },
+  {
+    "oldCode": "E4",
+    "oldName": "抱着玩偶醒来，跳下花床",
+    "newName": "跳下床",
+    "removed": false
+  },
+  {
+    "oldCode": "E5",
+    "oldName": "跟着咖啡馆的掌声拍手",
+    "newName": "拍手鼓掌",
+    "removed": false
+  },
+  {
+    "oldCode": "E0",
+    "oldName": "端着果汁走来微笑",
+    "newName": "果汁",
+    "removed": false
+  },
+  {
+    "oldCode": "EA",
+    "oldName": "顶着浴巾回头张望",
+    "newName": "浴巾",
+    "removed": false
+  }
+]

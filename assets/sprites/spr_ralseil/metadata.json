@@ -1,0 +1,109 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:4fe7814100fa7f959adcdb5467303c6f37acec103cdc3dc9d361fb48738946a9",
+  "kind": "sprite",
+  "name": "spr_ralseil",
+  "width": 23,
+  "height": 44,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    2,
+    31,
+    20,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/68/6878205f5da31fc93e738c1a82433e17829bba425834a6fa45393d26c8281dcb.png",
+      "pixel_sha256": "6878205f5da31fc93e738c1a82433e17829bba425834a6fa45393d26c8281dcb",
+      "width": 23,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        23,
+        44
+      ],
+      "source": [
+        632,
+        1611,
+        23,
+        44
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/fc/fc46732d7e198755071429a576cfe5d2f19412c83cb75abe29188349c7fda84e.png",
+      "pixel_sha256": "fc46732d7e198755071429a576cfe5d2f19412c83cb75abe29188349c7fda84e",
+      "width": 23,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        23,
+        44
+      ],
+      "source": [
+        632,
+        1659,
+        23,
+        44
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/68/6878205f5da31fc93e738c1a82433e17829bba425834a6fa45393d26c8281dcb.png",
+      "pixel_sha256": "6878205f5da31fc93e738c1a82433e17829bba425834a6fa45393d26c8281dcb",
+      "width": 23,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        23,
+        44
+      ],
+      "source": [
+        632,
+        1611,
+        23,
+        44
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/fc/fc46732d7e198755071429a576cfe5d2f19412c83cb75abe29188349c7fda84e.png",
+      "pixel_sha256": "fc46732d7e198755071429a576cfe5d2f19412c83cb75abe29188349c7fda84e",
+      "width": 23,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        23,
+        44
+      ],
+      "source": [
+        632,
+        1659,
+        23,
+        44
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 209,
+    "2": 1019,
+    "5": 1069
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:765526283e5add39b7198f1f20b0a562870dd585e19a2e215c0dffcfa9d45204",
+  "kind": "sprite",
+  "name": "spr_susier_eye_dark_unhappy",
+  "width": 25,
+  "height": 46,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    3,
+    32,
+    21,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/2a/2ad67fac652d98ddbf53e91917040c4d6eeb20a749620d31f04a975f1fce2ccf.png",
+      "pixel_sha256": "2ad67fac652d98ddbf53e91917040c4d6eeb20a749620d31f04a975f1fce2ccf",
+      "width": 25,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        25,
+        46
+      ],
+      "source": [
+        416,
+        1811,
+        25,
+        46
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/ca/cabdbe4bb2027009ad9c1fa7336b3182cce396e8783f2723230593d0b05633fe.png",
+      "pixel_sha256": "cabdbe4bb2027009ad9c1fa7336b3182cce396e8783f2723230593d0b05633fe",
+      "width": 25,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        25,
+        46
+      ],
+      "source": [
+        416,
+        1761,
+        25,
+        46
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/2a/2ad67fac652d98ddbf53e91917040c4d6eeb20a749620d31f04a975f1fce2ccf.png",
+      "pixel_sha256": "2ad67fac652d98ddbf53e91917040c4d6eeb20a749620d31f04a975f1fce2ccf",
+      "width": 25,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        25,
+        46
+      ],
+      "source": [
+        416,
+        1811,
+        25,
+        46
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/f6/f6af39afbe8f15bdcfb9e0754b87ea70d4f5ceba6e0a46e355a8cfc405ca4f8c.png",
+      "pixel_sha256": "f6af39afbe8f15bdcfb9e0754b87ea70d4f5ceba6e0a46e355a8cfc405ca4f8c",
+      "width": 25,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        25,
+        46
+      ],
+      "source": [
+        416,
+        1711,
+        25,
+        46
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1
+  ],
+  "resource_indices": {
+    "1": 795
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

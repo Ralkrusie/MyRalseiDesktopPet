@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6ae584dd7302df1212481347285d6c8258a27ccf652ab92bb52f19c798fe514c",
+  "kind": "sprite",
+  "name": "spr_cutscene_10_kris_t_pose",
+  "width": 28,
+  "height": 37,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    27,
+    36
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/49/49482c6c80fca74a3e38032a0e3046fdc22f968c4b359d6c146209efcbf0822a.png",
+      "pixel_sha256": "49482c6c80fca74a3e38032a0e3046fdc22f968c4b359d6c146209efcbf0822a",
+      "width": 28,
+      "height": 37,
+      "target": [
+        0,
+        0,
+        28,
+        37
+      ],
+      "source": [
+        1748,
+        1409,
+        28,
+        37
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 51
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

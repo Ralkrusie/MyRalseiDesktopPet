@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f3b9c764b660e766656cd9af6151788fa747155ded022039aefb6180985fd8bb",
+  "kind": "sprite",
+  "name": "spr_ralsei_horse_jump",
+  "width": 64,
+  "height": 56,
+  "origin": [
+    3,
+    56
+  ],
+  "bbox": [
+    17,
+    10,
+    52,
+    39
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/ad/ad1d9d90c08f4a34a9214aef266ca128dbe8f4cebf6df2ab46b595e3645ee660.png",
+      "pixel_sha256": "ad1d9d90c08f4a34a9214aef266ca128dbe8f4cebf6df2ab46b595e3645ee660",
+      "width": 64,
+      "height": 56,
+      "target": [
+        0,
+        0,
+        64,
+        56
+      ],
+      "source": [
+        811,
+        1184,
+        64,
+        56
+      ],
+      "texture_page": 27
+    },
+    {
+      "image": "images/9c/9c5f5ab87849bdfb981b26017518afbff1b80919aadad0e0b61ab5d878842fce.png",
+      "pixel_sha256": "9c5f5ab87849bdfb981b26017518afbff1b80919aadad0e0b61ab5d878842fce",
+      "width": 64,
+      "height": 56,
+      "target": [
+        2,
+        0,
+        62,
+        56
+      ],
+      "source": [
+        237,
+        1296,
+        62,
+        56
+      ],
+      "texture_page": 27
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 2660
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

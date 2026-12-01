@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:0c371875aaaca8f913417612765cd3dbee291a6d8fa0e7aaa83c486cda0e6475",
+  "kind": "sprite",
+  "name": "spr_susie_eat_cheese",
+  "width": 31,
+  "height": 44,
+  "origin": [
+    5,
+    -1
+  ],
+  "bbox": [
+    0,
+    0,
+    30,
+    43
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/8d/8d6fb6c4a94d06f620d66bfce30c59a0d2182068c01b1ef30594b2cd20c5fdd8.png",
+      "pixel_sha256": "8d6fb6c4a94d06f620d66bfce30c59a0d2182068c01b1ef30594b2cd20c5fdd8",
+      "width": 31,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        31,
+        44
+      ],
+      "source": [
+        194,
+        1599,
+        31,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/7c/7c2142b92ea06bab1a4e773d0bd58dab16811b533f64f19dee300459cb8c990b.png",
+      "pixel_sha256": "7c2142b92ea06bab1a4e773d0bd58dab16811b533f64f19dee300459cb8c990b",
+      "width": 31,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        31,
+        44
+      ],
+      "source": [
+        348,
+        951,
+        31,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/07/07dcb6cf30a9b263c9a977e00e672b6bc36c4e4ddc62c482d146651168f4895c.png",
+      "pixel_sha256": "07dcb6cf30a9b263c9a977e00e672b6bc36c4e4ddc62c482d146651168f4895c",
+      "width": 31,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        31,
+        44
+      ],
+      "source": [
+        1876,
+        954,
+        31,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/c4/c40540d48fd0708c1f83836cfc7d3b09468b4a3c6f8d0ec2be3dfc9224b7a56b.png",
+      "pixel_sha256": "c40540d48fd0708c1f83836cfc7d3b09468b4a3c6f8d0ec2be3dfc9224b7a56b",
+      "width": 31,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        31,
+        44
+      ],
+      "source": [
+        1134,
+        951,
+        31,
+        44
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 5607
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

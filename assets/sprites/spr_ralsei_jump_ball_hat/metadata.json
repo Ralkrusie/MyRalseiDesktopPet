@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:484e92afd34f9ccaed9d31d5a150ac8b2e2fd2d0f5dfe71beb14c0f4ed1c4ed1",
+  "kind": "sprite",
+  "name": "spr_ralsei_jump_ball_hat",
+  "width": 20,
+  "height": 20,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    19
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/57/57d83d08a5cce2a7f6c5455823863e71677c860243de5740848e3d2997b32c3f.png",
+      "pixel_sha256": "57d83d08a5cce2a7f6c5455823863e71677c860243de5740848e3d2997b32c3f",
+      "width": 20,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "source": [
+        1588,
+        1094,
+        20,
+        20
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/ac/ac20207bc430ae3daf0efce862e69aa9bf9fe490ef234452eeb5d57f74b6b3ea.png",
+      "pixel_sha256": "ac20207bc430ae3daf0efce862e69aa9bf9fe490ef234452eeb5d57f74b6b3ea",
+      "width": 20,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "source": [
+        1612,
+        1095,
+        20,
+        20
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/8e/8efa762d9c65d7ab57179894bc0ee22c0a6df6a72cafbbd126fe5bae31c8131b.png",
+      "pixel_sha256": "8efa762d9c65d7ab57179894bc0ee22c0a6df6a72cafbbd126fe5bae31c8131b",
+      "width": 20,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "source": [
+        1288,
+        1098,
+        20,
+        20
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/74/742f3eb5cdf17e30260561bae6bcb83e5ebd861f479f5d8df9ae9fc0f26c8d5b.png",
+      "pixel_sha256": "742f3eb5cdf17e30260561bae6bcb83e5ebd861f479f5d8df9ae9fc0f26c8d5b",
+      "width": 20,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "source": [
+        1264,
+        1098,
+        20,
+        20
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7071
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

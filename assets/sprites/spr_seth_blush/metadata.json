@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f47c8e8129feb445866b63ce4beb3d96258f050b9d45fe3619de5d61254dbe77",
+  "kind": "sprite",
+  "name": "spr_seth_blush",
+  "width": 33,
+  "height": 41,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    6,
+    0,
+    26,
+    40
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/70/7099808f8b89c178863d699801f9c88551bcf70655bc0c9a91823976650a0dc7.png",
+      "pixel_sha256": "7099808f8b89c178863d699801f9c88551bcf70655bc0c9a91823976650a0dc7",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        344,
+        999,
+        33,
+        41
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/77/77a353ae1c2342b1985b00117658973bb045a93b658c8aeff5a91445768c67ea.png",
+      "pixel_sha256": "77a353ae1c2342b1985b00117658973bb045a93b658c8aeff5a91445768c67ea",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        420,
+        998,
+        33,
+        41
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/a6/a6d67c97bd6deb4df9ed8f58332e16df42da7fffcbe313d4162121e09e1f5484.png",
+      "pixel_sha256": "a6d67c97bd6deb4df9ed8f58332e16df42da7fffcbe313d4162121e09e1f5484",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        588,
+        993,
+        33,
+        41
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/4c/4c6fab6dcad0b55dbc5743259ef0fcfdbda0464e33956b8a998153a84f5d3f3d.png",
+      "pixel_sha256": "4c6fab6dcad0b55dbc5743259ef0fcfdbda0464e33956b8a998153a84f5d3f3d",
+      "width": 33,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        33,
+        41
+      ],
+      "source": [
+        1079,
+        993,
+        33,
+        41
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 8366
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

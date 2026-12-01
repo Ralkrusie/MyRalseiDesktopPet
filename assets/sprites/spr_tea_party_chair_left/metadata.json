@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:0fc9ab9545feb06ba9b7b1f0b73b1cbe71bcd805bee61ca2944e537bda1921fb",
+  "kind": "sprite",
+  "name": "spr_tea_party_chair_left",
+  "width": 22,
+  "height": 34,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    21,
+    33
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/8e/8e44d878cfb9e2f0953692a513a0cb29930fe1da911b80172696dfc34fe00518.png",
+      "pixel_sha256": "8e44d878cfb9e2f0953692a513a0cb29930fe1da911b80172696dfc34fe00518",
+      "width": 22,
+      "height": 34,
+      "target": [
+        0,
+        0,
+        22,
+        34
+      ],
+      "source": [
+        942,
+        357,
+        22,
+        34
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 572,
+    "5": 6771
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

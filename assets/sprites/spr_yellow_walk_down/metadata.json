@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2cc96819fb32664def1625efed10c1257449e41b956b7920b34cfbf85c8a2577",
+  "kind": "sprite",
+  "name": "spr_yellow_walk_down",
+  "width": 25,
+  "height": 72,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    24,
+    71
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/8a/8a7e5fd5882bef51eade39912c72e5eb271d4a64d70615308d10d79b9ce291cc.png",
+      "pixel_sha256": "8a7e5fd5882bef51eade39912c72e5eb271d4a64d70615308d10d79b9ce291cc",
+      "width": 25,
+      "height": 72,
+      "target": [
+        0,
+        0,
+        25,
+        72
+      ],
+      "source": [
+        950,
+        919,
+        25,
+        72
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/78/78a5c7a0406e74bddc05f91f8349326b031eec340d86276c961d0ff37b4df84d.png",
+      "pixel_sha256": "78a5c7a0406e74bddc05f91f8349326b031eec340d86276c961d0ff37b4df84d",
+      "width": 25,
+      "height": 72,
+      "target": [
+        0,
+        0,
+        25,
+        72
+      ],
+      "source": [
+        952,
+        1123,
+        25,
+        72
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/c8/c8613123dc089e174446d7c0857abf6b4fadec3cb3cc4e0f885a910d259f4fc2.png",
+      "pixel_sha256": "c8613123dc089e174446d7c0857abf6b4fadec3cb3cc4e0f885a910d259f4fc2",
+      "width": 25,
+      "height": 72,
+      "target": [
+        0,
+        0,
+        25,
+        72
+      ],
+      "source": [
+        956,
+        2,
+        25,
+        72
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/66/666c3cb69ab0830d4375f297387ae860cba6597d06ca037154c3df02e01d4646.png",
+      "pixel_sha256": "666c3cb69ab0830d4375f297387ae860cba6597d06ca037154c3df02e01d4646",
+      "width": 25,
+      "height": 72,
+      "target": [
+        0,
+        0,
+        25,
+        72
+      ],
+      "source": [
+        959,
+        273,
+        25,
+        72
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6219
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

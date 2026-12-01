@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ecd5a7263b53e0f5675464453329a1ffcd9e440ce9e29390a5839e918bcdbfd0",
+  "kind": "sprite",
+  "name": "spr_susie_ralsei_hand_shoulder",
+  "width": 32,
+  "height": 43,
+  "origin": [
+    7,
+    -2
+  ],
+  "bbox": [
+    0,
+    0,
+    31,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/1c/1cd4c24afb1204458de4ab87efbbe4160ce9af54555ad77b7d2c63512a519622.png",
+      "pixel_sha256": "1cd4c24afb1204458de4ab87efbbe4160ce9af54555ad77b7d2c63512a519622",
+      "width": 32,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        32,
+        43
+      ],
+      "source": [
+        377,
+        685,
+        32,
+        43
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4401
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

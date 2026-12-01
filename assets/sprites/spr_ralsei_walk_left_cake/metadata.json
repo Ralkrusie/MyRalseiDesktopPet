@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7793d9b921e6b9579547bd50d584645b114f4b029bc85546f901a8604337f682",
+  "kind": "sprite",
+  "name": "spr_ralsei_walk_left_cake",
+  "width": 29,
+  "height": 40,
+  "origin": [
+    10,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/db/dbe7d1effa70587cc217f3263b82c891afb979d9a16d5e6f6c2590f1e44599a9.png",
+      "pixel_sha256": "dbe7d1effa70587cc217f3263b82c891afb979d9a16d5e6f6c2590f1e44599a9",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        29,
+        40
+      ],
+      "source": [
+        1895,
+        1982,
+        29,
+        40
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/b1/b13bf60dfe9bf28a158de51011699f702a1f003e53ace6483e751cd1940afb20.png",
+      "pixel_sha256": "b13bf60dfe9bf28a158de51011699f702a1f003e53ace6483e751cd1940afb20",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        29,
+        40
+      ],
+      "source": [
+        1928,
+        1900,
+        29,
+        40
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/db/dbe7d1effa70587cc217f3263b82c891afb979d9a16d5e6f6c2590f1e44599a9.png",
+      "pixel_sha256": "dbe7d1effa70587cc217f3263b82c891afb979d9a16d5e6f6c2590f1e44599a9",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        29,
+        40
+      ],
+      "source": [
+        1895,
+        1982,
+        29,
+        40
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/48/48ffbb9bc694e7944e129c78d34733ed73e4fbfaa60d6b5432d2c15250392155.png",
+      "pixel_sha256": "48ffbb9bc694e7944e129c78d34733ed73e4fbfaa60d6b5432d2c15250392155",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        29,
+        40
+      ],
+      "source": [
+        1895,
+        1938,
+        29,
+        40
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 2243
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

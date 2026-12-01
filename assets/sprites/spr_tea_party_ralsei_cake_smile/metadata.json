@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:c26f130f4dd80b012d28f12725417851bd7acb51d2437effaf96cf20d1074ce4",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_cake_smile",
+  "width": 27,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    20,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/3b/3b8020467507334e3314c2d448c223de271a35e92c7b2cdf30390e7884adb74f.png",
+      "pixel_sha256": "3b8020467507334e3314c2d448c223de271a35e92c7b2cdf30390e7884adb74f",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        21,
+        38
+      ],
+      "source": [
+        922,
+        2,
+        21,
+        38
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 5674
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

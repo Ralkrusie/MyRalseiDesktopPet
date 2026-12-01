@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:d69fb52f9c3185c94d70c03d18adc38323d41b1072da3c473b0ec3166e7e2234",
+  "kind": "sprite",
+  "name": "spr_ralsei_towel_r_lookup",
+  "width": 19,
+  "height": 41,
+  "origin": [
+    0,
+    -2
+  ],
+  "bbox": [
+    0,
+    0,
+    18,
+    40
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/17/17af5e57ecca231fe8a9357383f0f825d140fd77b3c27b27d3cbe04eea7e93c3.png",
+      "pixel_sha256": "17af5e57ecca231fe8a9357383f0f825d140fd77b3c27b27d3cbe04eea7e93c3",
+      "width": 19,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        19,
+        41
+      ],
+      "source": [
+        1694,
+        1232,
+        19,
+        41
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 387
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

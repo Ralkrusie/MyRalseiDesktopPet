@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:d9aa834c70b2a564db21eefbaf087979b3726764cc8544e3edeaf99d0909cbf5",
+  "kind": "sprite",
+  "name": "spr_green_ralsei_hug",
+  "width": 44,
+  "height": 48,
+  "origin": [
+    0,
+    -1
+  ],
+  "bbox": [
+    0,
+    0,
+    43,
+    47
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/55/557071ab6a7e23ee0aae0f5f4fd7b4dc7879252f67e06efc4bf0ef148a71d885.png",
+      "pixel_sha256": "557071ab6a7e23ee0aae0f5f4fd7b4dc7879252f67e06efc4bf0ef148a71d885",
+      "width": 44,
+      "height": 48,
+      "target": [
+        0,
+        0,
+        44,
+        48
+      ],
+      "source": [
+        942,
+        1998,
+        44,
+        48
+      ],
+      "texture_page": 58
+    },
+    {
+      "image": "images/21/2130757278b8e1ecbc9bd2ec27ce2e0ae3000e68e79cfb3d5c4c684141b8326b.png",
+      "pixel_sha256": "2130757278b8e1ecbc9bd2ec27ce2e0ae3000e68e79cfb3d5c4c684141b8326b",
+      "width": 44,
+      "height": 48,
+      "target": [
+        0,
+        0,
+        44,
+        48
+      ],
+      "source": [
+        52,
+        2,
+        44,
+        48
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/55/557c329c22653a62de8d8821f26ed407b0408447c0913b12636c525f0d276a46.png",
+      "pixel_sha256": "557c329c22653a62de8d8821f26ed407b0408447c0913b12636c525f0d276a46",
+      "width": 44,
+      "height": 48,
+      "target": [
+        0,
+        0,
+        44,
+        48
+      ],
+      "source": [
+        49,
+        890,
+        44,
+        48
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 8037
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

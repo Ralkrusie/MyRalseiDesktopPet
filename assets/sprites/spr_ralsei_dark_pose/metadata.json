@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:77e1685a5bed94c16d2ab2f4ab3bd2c20a6899a0fd75dfeef0c9b59803850a96",
+  "kind": "sprite",
+  "name": "spr_ralsei_dark_pose",
+  "width": 32,
+  "height": 42,
+  "origin": [
+    7,
+    -1
+  ],
+  "bbox": [
+    0,
+    0,
+    31,
+    41
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/71/710256e6ee17f29cb7f1e3b1751bd7bae77d652146847a10a79650f733d364da.png",
+      "pixel_sha256": "710256e6ee17f29cb7f1e3b1751bd7bae77d652146847a10a79650f733d364da",
+      "width": 32,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        32,
+        42
+      ],
+      "source": [
+        240,
+        1868,
+        32,
+        42
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 862
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

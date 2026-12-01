@@ -1,0 +1,107 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:06f95469c23e1eab80e82f76eaab2c93e889694a59eaf4edf9163ce0283ecb79",
+  "kind": "sprite",
+  "name": "spr_ralsei_wave_down",
+  "width": 26,
+  "height": 39,
+  "origin": [
+    -2,
+    -4
+  ],
+  "bbox": [
+    0,
+    0,
+    25,
+    38
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/17/172386634e00054e1c364514c30b750f9e0c8fafa8839a665be5764ef162107f.png",
+      "pixel_sha256": "172386634e00054e1c364514c30b750f9e0c8fafa8839a665be5764ef162107f",
+      "width": 26,
+      "height": 39,
+      "target": [
+        0,
+        0,
+        26,
+        39
+      ],
+      "source": [
+        293,
+        948,
+        26,
+        39
+      ],
+      "texture_page": 27
+    },
+    {
+      "image": "images/61/61d51c5d73014eebb5f16887f448c9120b70bee2f62a6326491be2138a51daf6.png",
+      "pixel_sha256": "61d51c5d73014eebb5f16887f448c9120b70bee2f62a6326491be2138a51daf6",
+      "width": 26,
+      "height": 39,
+      "target": [
+        0,
+        0,
+        24,
+        39
+      ],
+      "source": [
+        1807,
+        60,
+        24,
+        39
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/1c/1cceb863f10aaa8a462d8cf12b9190728f9c6be6eb49b318d117b1d153b89d59.png",
+      "pixel_sha256": "1cceb863f10aaa8a462d8cf12b9190728f9c6be6eb49b318d117b1d153b89d59",
+      "width": 26,
+      "height": 39,
+      "target": [
+        0,
+        0,
+        21,
+        39
+      ],
+      "source": [
+        1701,
+        334,
+        21,
+        39
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/61/61d51c5d73014eebb5f16887f448c9120b70bee2f62a6326491be2138a51daf6.png",
+      "pixel_sha256": "61d51c5d73014eebb5f16887f448c9120b70bee2f62a6326491be2138a51daf6",
+      "width": 26,
+      "height": 39,
+      "target": [
+        0,
+        0,
+        24,
+        39
+      ],
+      "source": [
+        1807,
+        60,
+        24,
+        39
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3,
+    5
+  ],
+  "resource_indices": {
+    "3": 370,
+    "5": 545
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

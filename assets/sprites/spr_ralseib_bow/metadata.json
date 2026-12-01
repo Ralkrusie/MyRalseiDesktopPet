@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:a83ac6d2c303153f56f0fd085ef07761c6d9e2baf949546bef8202a6f4b34e3c",
+  "kind": "sprite",
+  "name": "spr_ralseib_bow",
+  "width": 50,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    5,
+    16,
+    41,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/b8/b8229e9cd5b7dd7b9e3906beee4ea2889e18aa36142fa4f9010b23b6f371f358.png",
+      "pixel_sha256": "b8229e9cd5b7dd7b9e3906beee4ea2889e18aa36142fa4f9010b23b6f371f358",
+      "width": 50,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        50,
+        47
+      ],
+      "source": [
+        1927,
+        1019,
+        50,
+        47
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 492,
+    "2": 1493,
+    "5": 2365
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,124 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7de112ebb644b8b7c24105bd26ef0bdde13212f93d69259d4037bb75a0a4ab1b",
+  "kind": "sprite",
+  "name": "spr_susiezilla_krisandralsei_tug",
+  "width": 50,
+  "height": 85,
+  "origin": [
+    25,
+    65
+  ],
+  "bbox": [
+    0,
+    0,
+    49,
+    84
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/de/deefa6a00d82d120962ef6488bc1fe0c583b630ea88f27f98a8ab19ca8bb1f2e.png",
+      "pixel_sha256": "deefa6a00d82d120962ef6488bc1fe0c583b630ea88f27f98a8ab19ca8bb1f2e",
+      "width": 50,
+      "height": 85,
+      "target": [
+        0,
+        0,
+        43,
+        85
+      ],
+      "source": [
+        69,
+        1790,
+        43,
+        85
+      ],
+      "texture_page": 27
+    },
+    {
+      "image": "images/03/03c0756f942fc52c230690bee80b5b6fba79ba141036315e9743a8b8ed0665d6.png",
+      "pixel_sha256": "03c0756f942fc52c230690bee80b5b6fba79ba141036315e9743a8b8ed0665d6",
+      "width": 50,
+      "height": 85,
+      "target": [
+        0,
+        0,
+        44,
+        85
+      ],
+      "source": [
+        2,
+        1342,
+        44,
+        85
+      ],
+      "texture_page": 27
+    },
+    {
+      "image": "images/4c/4caf03d49a3f10d71794615791ac5356de13a46bdc22d2bf874a3d2ea8f7142c.png",
+      "pixel_sha256": "4caf03d49a3f10d71794615791ac5356de13a46bdc22d2bf874a3d2ea8f7142c",
+      "width": 50,
+      "height": 85,
+      "target": [
+        5,
+        0,
+        38,
+        85
+      ],
+      "source": [
+        2008,
+        971,
+        38,
+        85
+      ],
+      "texture_page": 17
+    },
+    {
+      "image": "images/a0/a01804f75020bd55c874f518752f4a4ca87f08115ed0d3d88758a8a7d69b0cce.png",
+      "pixel_sha256": "a01804f75020bd55c874f518752f4a4ca87f08115ed0d3d88758a8a7d69b0cce",
+      "width": 50,
+      "height": 85,
+      "target": [
+        6,
+        0,
+        44,
+        85
+      ],
+      "source": [
+        2,
+        1431,
+        44,
+        85
+      ],
+      "texture_page": 27
+    },
+    {
+      "image": "images/70/70a29ae752c5a30cb9959066cc6ec200a8290299a945e9893552ad8c3916f269.png",
+      "pixel_sha256": "70a29ae752c5a30cb9959066cc6ec200a8290299a945e9893552ad8c3916f269",
+      "width": 50,
+      "height": 85,
+      "target": [
+        7,
+        0,
+        43,
+        85
+      ],
+      "source": [
+        75,
+        1482,
+        43,
+        85
+      ],
+      "texture_page": 27
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 242
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,109 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:cff212aed3a2d6b40a1cb2359d85e5726b1b772ff5b45357fe09d623058c661e",
+  "kind": "sprite",
+  "name": "spr_ralseib_spellready",
+  "width": 78,
+  "height": 47,
+  "origin": [
+    9,
+    0
+  ],
+  "bbox": [
+    5,
+    2,
+    41,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0c/0c1d4309c6b8c1fa1b3b80c6e0259ea5a13d27b23a16a1a82083d7c86c12a3f3.png",
+      "pixel_sha256": "0c1d4309c6b8c1fa1b3b80c6e0259ea5a13d27b23a16a1a82083d7c86c12a3f3",
+      "width": 78,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        78,
+        47
+      ],
+      "source": [
+        780,
+        301,
+        78,
+        47
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/ee/ee9b77f675cb9c6411fde53b3d91908aaa26ebe6ed6c300d88430f77a29a94e6.png",
+      "pixel_sha256": "ee9b77f675cb9c6411fde53b3d91908aaa26ebe6ed6c300d88430f77a29a94e6",
+      "width": 78,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        78,
+        47
+      ],
+      "source": [
+        1339,
+        296,
+        78,
+        47
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/c4/c45b3dfab1333d0652d78a658f657c741105505305a155953fe528f2c2f66660.png",
+      "pixel_sha256": "c45b3dfab1333d0652d78a658f657c741105505305a155953fe528f2c2f66660",
+      "width": 78,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        78,
+        47
+      ],
+      "source": [
+        1557,
+        298,
+        78,
+        47
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/a8/a8de729803eccbaafbe155597b9d3ee6bfd25faf90fa0b15b2bb18c3e723ca31.png",
+      "pixel_sha256": "a8de729803eccbaafbe155597b9d3ee6bfd25faf90fa0b15b2bb18c3e723ca31",
+      "width": 78,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        78,
+        47
+      ],
+      "source": [
+        1853,
+        297,
+        78,
+        47
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2,
+    5
+  ],
+  "resource_indices": {
+    "1": 504,
+    "2": 1505,
+    "5": 2410
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

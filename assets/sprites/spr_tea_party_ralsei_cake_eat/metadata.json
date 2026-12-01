@@ -1,0 +1,124 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:5fdb2aa89534be773bb55a95702c979860aa52f655831bf7c09dc694b14fecd5",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_cake_eat",
+  "width": 27,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    26,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/47/47542953d72bacfeccda7a499821c2b665fc0a8720eb9b710152c72a4389f15a.png",
+      "pixel_sha256": "47542953d72bacfeccda7a499821c2b665fc0a8720eb9b710152c72a4389f15a",
+      "width": 27,
+      "height": 38,
+      "target": [
+        2,
+        2,
+        25,
+        36
+      ],
+      "source": [
+        1875,
+        215,
+        25,
+        36
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/3a/3ac7a4eb41ab532b373d3a72d435f74fc87c7c7094d57b7819a8405f9982ed11.png",
+      "pixel_sha256": "3ac7a4eb41ab532b373d3a72d435f74fc87c7c7094d57b7819a8405f9982ed11",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        23,
+        38
+      ],
+      "source": [
+        1760,
+        673,
+        23,
+        38
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/78/783c72226a298a87cd6d06f8dc7cbf232d24531292e099881d401c5c4c96b38f.png",
+      "pixel_sha256": "783c72226a298a87cd6d06f8dc7cbf232d24531292e099881d401c5c4c96b38f",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        1,
+        21,
+        37
+      ],
+      "source": [
+        438,
+        181,
+        21,
+        37
+      ],
+      "texture_page": 39
+    },
+    {
+      "image": "images/f9/f9f4acdaa706a78eed047dea7a9c90791a5c98ed783bf5572b49c25e21bde3c2.png",
+      "pixel_sha256": "f9f4acdaa706a78eed047dea7a9c90791a5c98ed783bf5572b49c25e21bde3c2",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        20,
+        38
+      ],
+      "source": [
+        513,
+        271,
+        20,
+        38
+      ],
+      "texture_page": 39
+    },
+    {
+      "image": "images/b1/b14189789f2288a607801d416fa46ce4e9e613f01db3ddc690022c3a4ddf7665.png",
+      "pixel_sha256": "b14189789f2288a607801d416fa46ce4e9e613f01db3ddc690022c3a4ddf7665",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        21,
+        38
+      ],
+      "source": [
+        872,
+        2,
+        21,
+        38
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 34
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

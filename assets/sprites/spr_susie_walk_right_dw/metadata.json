@@ -1,0 +1,109 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:42fcfa19f8981e34f1525b04aa1c0574db4ee534a582a0f012821b6c2c69ed7b",
+  "kind": "sprite",
+  "name": "spr_susie_walk_right_dw",
+  "width": 25,
+  "height": 43,
+  "origin": [
+    0,
+    -2
+  ],
+  "bbox": [
+    3,
+    32,
+    21,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/1e/1e1027895b385d41ff796215c457b4e0d1635768fee36822bd2d67ec5257eb1b.png",
+      "pixel_sha256": "1e1027895b385d41ff796215c457b4e0d1635768fee36822bd2d67ec5257eb1b",
+      "width": 25,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        25,
+        43
+      ],
+      "source": [
+        823,
+        1705,
+        25,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/31/3174d7add54525d49deb1866bb0381e0e9e238db96f1a7a02447117367c943f9.png",
+      "pixel_sha256": "3174d7add54525d49deb1866bb0381e0e9e238db96f1a7a02447117367c943f9",
+      "width": 25,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        25,
+        43
+      ],
+      "source": [
+        817,
+        2002,
+        25,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/1e/1e1027895b385d41ff796215c457b4e0d1635768fee36822bd2d67ec5257eb1b.png",
+      "pixel_sha256": "1e1027895b385d41ff796215c457b4e0d1635768fee36822bd2d67ec5257eb1b",
+      "width": 25,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        25,
+        43
+      ],
+      "source": [
+        823,
+        1705,
+        25,
+        43
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/90/90972b311bc370c3e9069a5042df3d051606e3377a3a3f0aa2504ccbcf5819c8.png",
+      "pixel_sha256": "90972b311bc370c3e9069a5042df3d051606e3377a3a3f0aa2504ccbcf5819c8",
+      "width": 25,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        25,
+        43
+      ],
+      "source": [
+        817,
+        1955,
+        25,
+        43
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4
+  ],
+  "resource_indices": {
+    "2": 829,
+    "3": 402,
+    "4": 429
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

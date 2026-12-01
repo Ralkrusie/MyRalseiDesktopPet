@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:30da419b83d6738c76243651d335e059e87e693eb50f13c42352272c98bff8c1",
+  "kind": "sprite",
+  "name": "spr_susie_lightemup3",
+  "width": 36,
+  "height": 48,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    3,
+    0,
+    35,
+    47
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/51/5101780fe5b3c6ae5e87ab2404ba2566b1ac7fbaf91ccc046edc8406867d0890.png",
+      "pixel_sha256": "5101780fe5b3c6ae5e87ab2404ba2566b1ac7fbaf91ccc046edc8406867d0890",
+      "width": 36,
+      "height": 48,
+      "target": [
+        3,
+        0,
+        33,
+        48
+      ],
+      "source": [
+        2013,
+        1850,
+        33,
+        48
+      ],
+      "texture_page": 17
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 2051
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

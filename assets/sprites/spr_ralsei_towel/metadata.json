@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7c71df41cac26383adb37a6231c681e381b05fd3a3aad6970ae11288cb1da78a",
+  "kind": "sprite",
+  "name": "spr_ralsei_towel",
+  "width": 19,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    18,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/c2/c223756d358048066a8a39d979aaccd651eff6f046caf0987bbf4156e9ffbfa0.png",
+      "pixel_sha256": "c223756d358048066a8a39d979aaccd651eff6f046caf0987bbf4156e9ffbfa0",
+      "width": 19,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        19,
+        40
+      ],
+      "source": [
+        929,
+        664,
+        19,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/fb/fb3c89f1133b70fd53df40b3867643ddbd4cf3d2554ad2bc681fc534cc14212b.png",
+      "pixel_sha256": "fb3c89f1133b70fd53df40b3867643ddbd4cf3d2554ad2bc681fc534cc14212b",
+      "width": 19,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        19,
+        40
+      ],
+      "source": [
+        929,
+        1219,
+        19,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/77/7703c302901f014566bc587767b7180264419f6c94fee8f64bf322fccacd2fe2.png",
+      "pixel_sha256": "7703c302901f014566bc587767b7180264419f6c94fee8f64bf322fccacd2fe2",
+      "width": 19,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        19,
+        40
+      ],
+      "source": [
+        929,
+        1621,
+        19,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/02/020bd584146f46ac6ead3c494b3d1521c85994b533ad0aede279bad0291b5658.png",
+      "pixel_sha256": "020bd584146f46ac6ead3c494b3d1521c85994b533ad0aede279bad0291b5658",
+      "width": 19,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        19,
+        40
+      ],
+      "source": [
+        929,
+        1665,
+        19,
+        40
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6241
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

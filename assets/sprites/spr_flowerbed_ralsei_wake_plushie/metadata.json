@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:d3b581eda27865b82256d4676a641957860c473569cff152c6f453ec0ddf5dc8",
+  "kind": "sprite",
+  "name": "spr_flowerbed_ralsei_wake_plushie",
+  "width": 55,
+  "height": 74,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    54,
+    73
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/ea/ea65f72400e88ff039a146e87f0a83920b6b743e1541bf89f8c2e9097adeebd9.png",
+      "pixel_sha256": "ea65f72400e88ff039a146e87f0a83920b6b743e1541bf89f8c2e9097adeebd9",
+      "width": 55,
+      "height": 74,
+      "target": [
+        0,
+        0,
+        55,
+        74
+      ],
+      "source": [
+        366,
+        1170,
+        55,
+        74
+      ],
+      "texture_page": 55
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7655
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

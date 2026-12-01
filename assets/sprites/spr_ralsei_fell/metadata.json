@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:fc2f73ec30a5f583eedc34cce880368ec59684f0b232eefca07dcb7425c744c7",
+  "kind": "sprite",
+  "name": "spr_ralsei_fell",
+  "width": 43,
+  "height": 44,
+  "origin": [
+    9,
+    0
+  ],
+  "bbox": [
+    0,
+    20,
+    42,
+    41
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0b/0bd616e9c2ff5c64fc0b9ad5f8f376abf7f38f5847042989f9b2d653c81dab94.png",
+      "pixel_sha256": "0bd616e9c2ff5c64fc0b9ad5f8f376abf7f38f5847042989f9b2d653c81dab94",
+      "width": 43,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        43,
+        44
+      ],
+      "source": [
+        1755,
+        1273,
+        43,
+        44
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1
+  ],
+  "resource_indices": {
+    "1": 780
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

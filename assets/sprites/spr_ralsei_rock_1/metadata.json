@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7292166e90eb38bc5bcf5f9fce097581572d8e284d66e26af2710cd5f41ec20c",
+  "kind": "sprite",
+  "name": "spr_ralsei_rock_1",
+  "width": 19,
+  "height": 46,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    18,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/93/93b9a5fe2086fe8a0271f7a9efb0764b37ffa3660c2c0667bd2b7387b2bb8ec7.png",
+      "pixel_sha256": "93b9a5fe2086fe8a0271f7a9efb0764b37ffa3660c2c0667bd2b7387b2bb8ec7",
+      "width": 19,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        19,
+        46
+      ],
+      "source": [
+        197,
+        1484,
+        19,
+        46
+      ],
+      "texture_page": 28
+    }
+  ],
+  "chapters": [
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "3": 4543,
+    "4": 5284,
+    "5": 7597
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

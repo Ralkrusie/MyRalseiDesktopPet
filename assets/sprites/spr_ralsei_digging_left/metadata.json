@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6561584118241c99ae576035a23180041e182ccbeff26cbe08cc41bf0bc2dca5",
+  "kind": "sprite",
+  "name": "spr_ralsei_digging_left",
+  "width": 28,
+  "height": 29,
+  "origin": [
+    8,
+    -15
+  ],
+  "bbox": [
+    0,
+    0,
+    27,
+    28
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/34/347ea6425c910900f38f7b7a2042daece34edd3b4845e791acbaf55210f4171c.png",
+      "pixel_sha256": "347ea6425c910900f38f7b7a2042daece34edd3b4845e791acbaf55210f4171c",
+      "width": 28,
+      "height": 29,
+      "target": [
+        0,
+        0,
+        28,
+        29
+      ],
+      "source": [
+        2018,
+        532,
+        28,
+        29
+      ],
+      "texture_page": 57
+    },
+    {
+      "image": "images/52/52204d2ae568b953f95ef1adb6b0cfc5b809f2af1aa45ea5bc122fc2afae3841.png",
+      "pixel_sha256": "52204d2ae568b953f95ef1adb6b0cfc5b809f2af1aa45ea5bc122fc2afae3841",
+      "width": 28,
+      "height": 29,
+      "target": [
+        0,
+        0,
+        28,
+        29
+      ],
+      "source": [
+        2018,
+        1800,
+        28,
+        29
+      ],
+      "texture_page": 32
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 625
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:894d1efc0abd688d23bafdaf2eb93c7a80b923622420c55409f8b5354d8d8aa7",
+  "kind": "sprite",
+  "name": "spr_ralsei_down_clap",
+  "width": 21,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    20,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/e4/e4ed3359b5ded0a92cf7edac0bd657663d16c95bab503a9ddc8ddaa54a3f6d3b.png",
+      "pixel_sha256": "e4ed3359b5ded0a92cf7edac0bd657663d16c95bab503a9ddc8ddaa54a3f6d3b",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        881,
+        1015,
+        21,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/19/198d397b6e20209edd7171f93075e0981a4de214080d12880e360f3c3ade2f2a.png",
+      "pixel_sha256": "198d397b6e20209edd7171f93075e0981a4de214080d12880e360f3c3ade2f2a",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        881,
+        370,
+        21,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/ad/ad1042a707f743acfb989e04af7d9459ffb1e48fbef80e6f0936cfa54f981b4b.png",
+      "pixel_sha256": "ad1042a707f743acfb989e04af7d9459ffb1e48fbef80e6f0936cfa54f981b4b",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        881,
+        1881,
+        21,
+        40
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 430
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

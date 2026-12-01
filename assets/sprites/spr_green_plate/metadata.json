@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8c17927e9eac1a8c30799354eb275b31d3e9a6704a21f7f1362c09c6e7fecc98",
+  "kind": "sprite",
+  "name": "spr_green_plate",
+  "width": 18,
+  "height": 13,
+  "origin": [
+    -4,
+    -6
+  ],
+  "bbox": [
+    0,
+    0,
+    17,
+    12
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/99/99bc681afaa35167e9b1bfa45d356f78765142d1f47f5a9df716fb90f05d0304.png",
+      "pixel_sha256": "99bc681afaa35167e9b1bfa45d356f78765142d1f47f5a9df716fb90f05d0304",
+      "width": 18,
+      "height": 13,
+      "target": [
+        0,
+        0,
+        18,
+        13
+      ],
+      "source": [
+        1224,
+        1845,
+        18,
+        13
+      ],
+      "texture_page": 55
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3511
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

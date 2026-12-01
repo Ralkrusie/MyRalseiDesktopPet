@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8bc16b3b487f2c21ec2b865c311416fbe32d854cf1fea7c24ee164d51f8693c4",
+  "kind": "sprite",
+  "name": "spr_ralsei_idled_windr",
+  "width": 21,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    2,
+    31,
+    18,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/4e/4e836287bf9f8c55e54ccd1fa062ad996c3cddff8e50cafa5e1398b38cccfe47.png",
+      "pixel_sha256": "4e836287bf9f8c55e54ccd1fa062ad996c3cddff8e50cafa5e1398b38cccfe47",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        889,
+        1969,
+        21,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/a0/a0d4002ce3fd037c5e3c39bea18b1db9418964cef4b2f32c82979c7b4b284595.png",
+      "pixel_sha256": "a0d4002ce3fd037c5e3c39bea18b1db9418964cef4b2f32c82979c7b4b284595",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        895,
+        867,
+        21,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/cd/cd08f6bd4fb9731911507a50bca0e7f103f3fe20635da44f8b7078f1158887b4.png",
+      "pixel_sha256": "cd08f6bd4fb9731911507a50bca0e7f103f3fe20635da44f8b7078f1158887b4",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        891,
+        1412,
+        21,
+        40
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/0d/0d1a54affc88b6fde4639d7fcad8c2fdbca4b60a020622f41429d7c868e8264b.png",
+      "pixel_sha256": "0d1a54affc88b6fde4639d7fcad8c2fdbca4b60a020622f41429d7c868e8264b",
+      "width": 21,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        889,
+        1925,
+        21,
+        40
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 5883
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

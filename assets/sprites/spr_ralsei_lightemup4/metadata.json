@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:d66afa617a18e73ed76c6818ee60ac312b4c485800584293a7790e9da6759330",
+  "kind": "sprite",
+  "name": "spr_ralsei_lightemup4",
+  "width": 69,
+  "height": 47,
+  "origin": [
+    -2,
+    0
+  ],
+  "bbox": [
+    5,
+    1,
+    34,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/e7/e7a0ea7770d42b95c44b0dc08a34aeb54d9492cc2bf474c9467eb9514ebf6c8e.png",
+      "pixel_sha256": "e7a0ea7770d42b95c44b0dc08a34aeb54d9492cc2bf474c9467eb9514ebf6c8e",
+      "width": 69,
+      "height": 47,
+      "target": [
+        5,
+        1,
+        30,
+        45
+      ],
+      "source": [
+        434,
+        1818,
+        30,
+        45
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4119
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

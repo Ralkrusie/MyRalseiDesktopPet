@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7bb1d7197e85ccca7b531546cd6a6de50635ec22460b578e5a8149c841bc4137",
+  "kind": "sprite",
+  "name": "spr_ralsei_hat_impressionist_painting",
+  "width": 29,
+  "height": 59,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    58
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/86/86cecce534702d48c9ddea68943ac5deaa0a5e241ca25ba269e62447bc38fef5.png",
+      "pixel_sha256": "86cecce534702d48c9ddea68943ac5deaa0a5e241ca25ba269e62447bc38fef5",
+      "width": 29,
+      "height": 59,
+      "target": [
+        0,
+        0,
+        29,
+        59
+      ],
+      "source": [
+        2017,
+        781,
+        29,
+        59
+      ],
+      "texture_page": 56
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 8209
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

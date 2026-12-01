@@ -1,0 +1,69 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b7e40939efa2fea5ac53a0d81280fa0144935a1ec2b10c912d954f491b6db1a9",
+  "kind": "sprite",
+  "name": "spr_tea_party_cake_slice",
+  "width": 15,
+  "height": 13,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    14,
+    12
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0f/0f448dd8bf8b69dbf0e840fed59bab075f5eb7cde27518109791299f12ce3055.png",
+      "pixel_sha256": "0f448dd8bf8b69dbf0e840fed59bab075f5eb7cde27518109791299f12ce3055",
+      "width": 15,
+      "height": 13,
+      "target": [
+        0,
+        0,
+        15,
+        13
+      ],
+      "source": [
+        474,
+        1993,
+        15,
+        13
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/93/93fe6861599726b781ad29c9cc2fbac937171dc8f6970ba06bf3a03907621960.png",
+      "pixel_sha256": "93fe6861599726b781ad29c9cc2fbac937171dc8f6970ba06bf3a03907621960",
+      "width": 15,
+      "height": 13,
+      "target": [
+        0,
+        0,
+        15,
+        13
+      ],
+      "source": [
+        474,
+        302,
+        15,
+        13
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 5614,
+    "5": 7414
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

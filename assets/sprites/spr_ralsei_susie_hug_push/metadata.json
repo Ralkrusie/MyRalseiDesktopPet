@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:278bb6b5e5027c28dcebe767bad0a7accf471dc2ff5aec027fb3a85db2a97d8f",
+  "kind": "sprite",
+  "name": "spr_ralsei_susie_hug_push",
+  "width": 49,
+  "height": 48,
+  "origin": [
+    2,
+    5
+  ],
+  "bbox": [
+    11,
+    2,
+    47,
+    47
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0f/0fc03510f483ae3743e26f62aa681076e49e4c32685c4a62a99aa72727477039.png",
+      "pixel_sha256": "0fc03510f483ae3743e26f62aa681076e49e4c32685c4a62a99aa72727477039",
+      "width": 49,
+      "height": 48,
+      "target": [
+        11,
+        2,
+        37,
+        46
+      ],
+      "source": [
+        316,
+        637,
+        37,
+        46
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/a9/a95b1a902f62e767b752ae764da42c9d036b8e88b9db07717f8dc879abfc26b9.png",
+      "pixel_sha256": "a95b1a902f62e767b752ae764da42c9d036b8e88b9db07717f8dc879abfc26b9",
+      "width": 49,
+      "height": 48,
+      "target": [
+        12,
+        2,
+        36,
+        46
+      ],
+      "source": [
+        461,
+        1294,
+        36,
+        46
+      ],
+      "texture_page": 37
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 5404
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:fb435fedea1a4898def3c72c1ae26980b90c0450b5c23e5186c53fec98793b46",
+  "kind": "sprite",
+  "name": "spr_ralsei_nohat_impressionist_fossil",
+  "width": 39,
+  "height": 62,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    38,
+    61
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/d9/d97f4d43f14a3223ba837192b95eb158483ff21997e4c0e110a5b43d85881c4e.png",
+      "pixel_sha256": "d97f4d43f14a3223ba837192b95eb158483ff21997e4c0e110a5b43d85881c4e",
+      "width": 39,
+      "height": 62,
+      "target": [
+        0,
+        0,
+        39,
+        62
+      ],
+      "source": [
+        2007,
+        436,
+        39,
+        62
+      ],
+      "texture_page": 58
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6255
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

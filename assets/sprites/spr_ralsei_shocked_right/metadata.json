@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:32366d05b30593ca0333a342ed459095780d1d3a9fc33b3551bb147770a88187",
+  "kind": "sprite",
+  "name": "spr_ralsei_shocked_right",
+  "width": 33,
+  "height": 36,
+  "origin": [
+    7,
+    -4
+  ],
+  "bbox": [
+    0,
+    0,
+    32,
+    35
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/c1/c1dcc72e58e908a9c6e3a589f3edb3a22eb7186a8e60a48c52e9b9ca79fb2e80.png",
+      "pixel_sha256": "c1dcc72e58e908a9c6e3a589f3edb3a22eb7186a8e60a48c52e9b9ca79fb2e80",
+      "width": 33,
+      "height": 36,
+      "target": [
+        0,
+        0,
+        33,
+        36
+      ],
+      "source": [
+        233,
+        1120,
+        33,
+        36
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 2676
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

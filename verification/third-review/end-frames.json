@@ -1,0 +1,415 @@
+[
+  {
+    "code": "1",
+    "action": "pourTea",
+    "seconds": 3.4,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.8
+  },
+  {
+    "code": "2",
+    "action": "cheese",
+    "seconds": 6.7,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.43333
+  },
+  {
+    "code": "3",
+    "action": "treeStar",
+    "seconds": 3.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.83333
+  },
+  {
+    "code": "4",
+    "action": "lullaby",
+    "seconds": 2.78333,
+    "extraSeconds": 0.01667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "5",
+    "action": "pirouette",
+    "seconds": 2.85,
+    "extraSeconds": 0.05,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "6",
+    "action": "soloPose",
+    "seconds": 1.5,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.0
+  },
+  {
+    "code": "A1",
+    "action": "e1LiftRest",
+    "seconds": 2.56667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.46667
+  },
+  {
+    "code": "A2",
+    "action": "e1Victory",
+    "seconds": 2.56667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.36667
+  },
+  {
+    "code": "A3",
+    "action": "e1PracticeHug",
+    "seconds": 3.68333,
+    "extraSeconds": 0.18333,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "A4",
+    "action": "e1DeepBow",
+    "seconds": 2.9,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.43333
+  },
+  {
+    "code": "A5",
+    "action": "e1HealingPrayer",
+    "seconds": 2.55,
+    "extraSeconds": 0.21667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "B1",
+    "action": "e2CottonTalk",
+    "seconds": 2.78333,
+    "extraSeconds": 0.11667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "B2",
+    "action": "e2BorrowedGlasses",
+    "seconds": 3.86667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.6
+  },
+  {
+    "code": "B3",
+    "action": "e2Prize",
+    "seconds": 4.4,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.66667
+  },
+  {
+    "code": "B4",
+    "action": "e2Pitch",
+    "seconds": 2.13333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.5
+  },
+  {
+    "code": "B5",
+    "action": "e2Stool",
+    "seconds": 4.56667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.9
+  },
+  {
+    "code": "B6",
+    "action": "e2ButlerGreeting",
+    "seconds": 1.56667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.5
+  },
+  {
+    "code": "B7",
+    "action": "e2BattleIntro",
+    "seconds": 1.88333,
+    "extraSeconds": 0.11667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "B8",
+    "action": "e2TeacupRide",
+    "seconds": 2.91667,
+    "extraSeconds": 0.01667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "C1",
+    "action": "e3CouchCoop",
+    "seconds": 4.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.5
+  },
+  {
+    "code": "C2",
+    "action": "e3Shoulder",
+    "seconds": 2.46667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.9
+  },
+  {
+    "code": "C3",
+    "action": "e3ChefPan",
+    "seconds": 2.75,
+    "extraSeconds": 0.08333,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "C4",
+    "action": "e3RockEncore",
+    "seconds": 2.15,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.15
+  },
+  {
+    "code": "C5",
+    "action": "e3Dance",
+    "seconds": 3.45,
+    "extraSeconds": 0.25,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "C6",
+    "action": "e3Vocal",
+    "seconds": 2.28333,
+    "extraSeconds": 0.15,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "C7",
+    "action": "e3Cooler",
+    "seconds": 3.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 2.6
+  },
+  {
+    "code": "C8",
+    "action": "e3Channels",
+    "seconds": 3.86667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.36667
+  },
+  {
+    "code": "C9",
+    "action": "e3WestRide",
+    "seconds": 2.65,
+    "extraSeconds": 0.18333,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "C0",
+    "action": "e3FunnyPhoto",
+    "seconds": 2.16667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.13333
+  },
+  {
+    "code": "CA",
+    "action": "e3Curtsy",
+    "seconds": 2.5,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 2.0
+  },
+  {
+    "code": "CB",
+    "action": "e3TrioPose",
+    "seconds": 1.9,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.83333
+  },
+  {
+    "code": "CC",
+    "action": "e3SusiezillaTug",
+    "seconds": 3.08333,
+    "extraSeconds": 0.18333,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "D1",
+    "action": "e4HelpingHand",
+    "seconds": 2.53333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.66667
+  },
+  {
+    "code": "D2",
+    "action": "e4Noogie",
+    "seconds": 2.65,
+    "extraSeconds": 0.25,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "D3",
+    "action": "e4GroupHug",
+    "seconds": 2.25,
+    "extraSeconds": 0.31667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "D4",
+    "action": "e4FirstCake",
+    "seconds": 3.26667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.6
+  },
+  {
+    "code": "D5",
+    "action": "e4WaterfallTea",
+    "seconds": 8.1,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.4
+  },
+  {
+    "code": "D6",
+    "action": "e4InkMustache",
+    "seconds": 3.21667,
+    "extraSeconds": 0.21667,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "D7",
+    "action": "e4Splat",
+    "seconds": 1.5,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.33333
+  },
+  {
+    "code": "D8",
+    "action": "e4SusieHugPush",
+    "seconds": 3.33333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.43333
+  },
+  {
+    "code": "E1",
+    "action": "e5HugGreen",
+    "seconds": 0.76667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.3
+  },
+  {
+    "code": "E2",
+    "action": "e5NoseBoop",
+    "seconds": 2.36667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.73333
+  },
+  {
+    "code": "E3",
+    "action": "e5LeaveCake",
+    "seconds": 2.7,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.3
+  },
+  {
+    "code": "E4",
+    "action": "e5FlowerbedWake",
+    "seconds": 4.46667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.3
+  },
+  {
+    "code": "E5",
+    "action": "e5CafeApplause",
+    "seconds": 2.29167,
+    "extraSeconds": 0.29167,
+    "fullLastFrameSeconds": 0.25
+  },
+  {
+    "code": "E6",
+    "action": "e5WhitePainting",
+    "seconds": 2.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.63333
+  },
+  {
+    "code": "E7",
+    "action": "e5WhiteFossil",
+    "seconds": 2.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.63333
+  },
+  {
+    "code": "E8",
+    "action": "e5BlackPainting",
+    "seconds": 2.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.63333
+  },
+  {
+    "code": "E9",
+    "action": "e5BlackFossil",
+    "seconds": 2.0,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.63333
+  },
+  {
+    "code": "E0",
+    "action": "e5JuiceSmile",
+    "seconds": 3.66667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.8
+  },
+  {
+    "code": "EA",
+    "action": "e5TowelLook",
+    "seconds": 6.33333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.33333
+  },
+  {
+    "code": "EB",
+    "action": "e5LovelyBoy",
+    "seconds": 4.03333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.33333
+  },
+  {
+    "code": "EC",
+    "action": "e5HelpSeth",
+    "seconds": 2.3,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.83333
+  },
+  {
+    "code": "ED",
+    "action": "e5DigTogether",
+    "seconds": 6.96667,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.53333
+  },
+  {
+    "code": "EE",
+    "action": "e5DressSpin",
+    "seconds": 2.5,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 0.46667
+  },
+  {
+    "code": "EF",
+    "action": "e5CourtLawyer",
+    "seconds": 1.83333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.56667
+  },
+  {
+    "code": "EG",
+    "action": "e5CourtBlue",
+    "seconds": 1.83333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.56667
+  },
+  {
+    "code": "EH",
+    "action": "e5CourtPsychic",
+    "seconds": 1.83333,
+    "extraSeconds": 0,
+    "fullLastFrameSeconds": 1.56667
+  },
+  {
+    "code": "EI",
+    "action": "e5WhitePirouette",
+    "seconds": 2.85,
+    "extraSeconds": 0.05,
+    "fullLastFrameSeconds": 0.25
+  }
+]

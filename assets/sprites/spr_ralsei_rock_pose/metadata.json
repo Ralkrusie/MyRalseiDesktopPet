@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:cc9ddf6b5d0f5f04a2426b9d419e7e38c0b137158f73b8b80797c2d067da8b5c",
+  "kind": "sprite",
+  "name": "spr_ralsei_rock_pose",
+  "width": 26,
+  "height": 46,
+  "origin": [
+    4,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    25,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/88/88177926820e49ed2ecde093f692cdbf9793a93a6ae051fea1b7f39dcabbcfbf.png",
+      "pixel_sha256": "88177926820e49ed2ecde093f692cdbf9793a93a6ae051fea1b7f39dcabbcfbf",
+      "width": 26,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        26,
+        46
+      ],
+      "source": [
+        695,
+        416,
+        26,
+        46
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "3": 4686,
+    "4": 2920,
+    "5": 406
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

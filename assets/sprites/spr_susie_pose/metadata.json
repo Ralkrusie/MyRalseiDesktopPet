@@ -1,0 +1,54 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f2357afd41d5cc82ab7bcbf752cb301dbd3998d7b8d58e46f0bd41aedecc2352",
+  "kind": "sprite",
+  "name": "spr_susie_pose",
+  "width": 27,
+  "height": 44,
+  "origin": [
+    1,
+    -1
+  ],
+  "bbox": [
+    0,
+    26,
+    24,
+    42
+  ],
+  "speed": 3.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/ed/ed0607d60da6426d15bf32cf30453a7fc3ef351b0e9d497fd19dee34a3a00a19.png",
+      "pixel_sha256": "ed0607d60da6426d15bf32cf30453a7fc3ef351b0e9d497fd19dee34a3a00a19",
+      "width": 27,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        27,
+        44
+      ],
+      "source": [
+        1223,
+        1732,
+        27,
+        44
+      ],
+      "texture_page": 22
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 838,
+    "3": 418,
+    "4": 440,
+    "5": 613
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

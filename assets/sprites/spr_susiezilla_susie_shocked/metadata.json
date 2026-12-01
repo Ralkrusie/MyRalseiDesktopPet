@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:35ce4b963b7c2a5c129475b014d8b4714d6450e18c29a6dd414e5d6f7c1bf29b",
+  "kind": "sprite",
+  "name": "spr_susiezilla_susie_shocked",
+  "width": 39,
+  "height": 44,
+  "origin": [
+    2,
+    2
+  ],
+  "bbox": [
+    1,
+    38,
+    37,
+    50
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/5a/5a0d98152db00f805f4ba74f6af3b47590dd43bdecfda3d318b8be67cb826291.png",
+      "pixel_sha256": "5a0d98152db00f805f4ba74f6af3b47590dd43bdecfda3d318b8be67cb826291",
+      "width": 39,
+      "height": 44,
+      "target": [
+        0,
+        4,
+        38,
+        36
+      ],
+      "source": [
+        397,
+        635,
+        38,
+        36
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 2871
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6cb267df84756a7186c9ec4cb55ae316cf3c78d74eb51fd5aeda8647a6230e2f",
+  "kind": "sprite",
+  "name": "spr_kris_zoosuit",
+  "width": 32,
+  "height": 44,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    1,
+    4,
+    27,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/52/526af44bbc86ce4219e10f1dd9b0362300d6518929e359d6dd8743d59fec9817.png",
+      "pixel_sha256": "526af44bbc86ce4219e10f1dd9b0362300d6518929e359d6dd8743d59fec9817",
+      "width": 32,
+      "height": 44,
+      "target": [
+        1,
+        4,
+        27,
+        39
+      ],
+      "source": [
+        1025,
+        782,
+        27,
+        39
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 147
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

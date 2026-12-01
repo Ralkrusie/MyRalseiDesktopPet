@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7f1698ceaf97bca98f3ba690a2c9b1334ca3ce770efd33dc30c4b09ccc679b34",
+  "kind": "sprite",
+  "name": "spr_gameshow_drowningRalsei_ralsei_origin_edit",
+  "width": 71,
+  "height": 77,
+  "origin": [
+    0,
+    -21
+  ],
+  "bbox": [
+    0,
+    0,
+    70,
+    76
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/a8/a8dbe5d23dea0b39a0fd7a57bcabd01a2507a3010c5cbe91687bdb0fb8c027b0.png",
+      "pixel_sha256": "a8dbe5d23dea0b39a0fd7a57bcabd01a2507a3010c5cbe91687bdb0fb8c027b0",
+      "width": 71,
+      "height": 77,
+      "target": [
+        0,
+        0,
+        71,
+        77
+      ],
+      "source": [
+        126,
+        890,
+        71,
+        77
+      ],
+      "texture_page": 51
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 701
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

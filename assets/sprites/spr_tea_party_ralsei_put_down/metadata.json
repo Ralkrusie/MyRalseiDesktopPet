@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:dbf6c08af4d76baf8a1784a104a717d92bf7d82a317616ca1437fcb83ac1e131",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_put_down",
+  "width": 32,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    29,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/24/2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a.png",
+      "pixel_sha256": "2455f0266170ae190b95d600a4078a0043b6b38e794d98172d82ad19e8ead15a",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        30,
+        40
+      ],
+      "source": [
+        168,
+        1183,
+        30,
+        40
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/83/832f55adfbc9e2c88dc5bbc578e42bb07959216554cad86b82ff2984cc371860.png",
+      "pixel_sha256": "832f55adfbc9e2c88dc5bbc578e42bb07959216554cad86b82ff2984cc371860",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        3,
+        20,
+        37
+      ],
+      "source": [
+        316,
+        432,
+        20,
+        37
+      ],
+      "texture_page": 39
+    },
+    {
+      "image": "images/5b/5b110e52b2e21def22383a5b4c9d0e8267ed8912bb22ee8fa04de03f38643db0.png",
+      "pixel_sha256": "5b110e52b2e21def22383a5b4c9d0e8267ed8912bb22ee8fa04de03f38643db0",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        1909,
+        1209,
+        21,
+        40
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 5634
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,143 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8ca65671147c88f8e2113a5137a127dc8dd354b9fdbccc619efe614680b643f4",
+  "kind": "sprite",
+  "name": "spr_cutscene_15_ralsei_throw_ball",
+  "width": 44,
+  "height": 46,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    43,
+    45
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/26/26a49c985f1d047b95d5c928d63ec161dd19a686764bafd778535de04f4e7c4a.png",
+      "pixel_sha256": "26a49c985f1d047b95d5c928d63ec161dd19a686764bafd778535de04f4e7c4a",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1792,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/11/11987fe2c65482b79c880081f30879fcb183a45eb87d28351e1b336e9f0b6106.png",
+      "pixel_sha256": "11987fe2c65482b79c880081f30879fcb183a45eb87d28351e1b336e9f0b6106",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1888,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/40/4021c0e8d3403a394fe2f9a1a5099c4d5be32fc60e7f0727f45a73df92be3c75.png",
+      "pixel_sha256": "4021c0e8d3403a394fe2f9a1a5099c4d5be32fc60e7f0727f45a73df92be3c75",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1744,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/6e/6e1ead8d2c916eba9c4f01dfd5932fe5025a4eb2f73e9f21eac3f39c3eed03c3.png",
+      "pixel_sha256": "6e1ead8d2c916eba9c4f01dfd5932fe5025a4eb2f73e9f21eac3f39c3eed03c3",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1984,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/c6/c65b433e2a1002ce06c70d4bd1f1c0e0f15bdc14052d68add4bd4e00b0df0813.png",
+      "pixel_sha256": "c65b433e2a1002ce06c70d4bd1f1c0e0f15bdc14052d68add4bd4e00b0df0813",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1936,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/cc/ccabcd44c7530bf32cfb29d0852ddc1327f777d9076d1c60d542c7009d2e0737.png",
+      "pixel_sha256": "ccabcd44c7530bf32cfb29d0852ddc1327f777d9076d1c60d542c7009d2e0737",
+      "width": 44,
+      "height": 46,
+      "target": [
+        0,
+        0,
+        44,
+        46
+      ],
+      "source": [
+        1840,
+        116,
+        44,
+        46
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 151
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

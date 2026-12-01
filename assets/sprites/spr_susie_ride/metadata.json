@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:7abb86961f40372cdf966df5fb86a9fba9408d8290076ee27818525359cbb582",
+  "kind": "sprite",
+  "name": "spr_susie_ride",
+  "width": 31,
+  "height": 46,
+  "origin": [
+    17,
+    30
+  ],
+  "bbox": [
+    3,
+    1,
+    30,
+    45
+  ],
+  "speed": 10.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/8f/8fcf53d0cc3139f3045eabacdffab562a73ef1a75ff2b6002cd2d7f45f283ff5.png",
+      "pixel_sha256": "8fcf53d0cc3139f3045eabacdffab562a73ef1a75ff2b6002cd2d7f45f283ff5",
+      "width": 31,
+      "height": 46,
+      "target": [
+        3,
+        1,
+        28,
+        45
+      ],
+      "source": [
+        586,
+        1789,
+        28,
+        45
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/1b/1ba3c8bd4f48fd08ea40ca52122abab5172bda3b95ed346702f15737b2748f3a.png",
+      "pixel_sha256": "1ba3c8bd4f48fd08ea40ca52122abab5172bda3b95ed346702f15737b2748f3a",
+      "width": 31,
+      "height": 46,
+      "target": [
+        3,
+        1,
+        28,
+        45
+      ],
+      "source": [
+        586,
+        1838,
+        28,
+        45
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/8d/8d324404481ebd7fa0ee007b510caf2e15c10e8823e8b628dce767263f7a085b.png",
+      "pixel_sha256": "8d324404481ebd7fa0ee007b510caf2e15c10e8823e8b628dce767263f7a085b",
+      "width": 31,
+      "height": 46,
+      "target": [
+        3,
+        1,
+        28,
+        45
+      ],
+      "source": [
+        581,
+        1970,
+        28,
+        45
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 1311
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

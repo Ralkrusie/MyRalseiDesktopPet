@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:aaf0ad39e988147272f86d39f18feee09187c7b0c5582762a1aa9e009d8a789d",
+  "kind": "sprite",
+  "name": "spr_ralsei_cotton_talk",
+  "width": 35,
+  "height": 41,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    2,
+    0,
+    33,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/de/de6e32f591e0d65aaccaf074fed91974f22b98ceb1c6fed4c2443f3c447b3c4f.png",
+      "pixel_sha256": "de6e32f591e0d65aaccaf074fed91974f22b98ceb1c6fed4c2443f3c447b3c4f",
+      "width": 35,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        35,
+        41
+      ],
+      "source": [
+        392,
+        1087,
+        35,
+        41
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/bf/bf1c1e604e233faad07cd8dd42df95595198fb94a09af5f5073448649919e472.png",
+      "pixel_sha256": "bf1c1e604e233faad07cd8dd42df95595198fb94a09af5f5073448649919e472",
+      "width": 35,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        35,
+        41
+      ],
+      "source": [
+        1060,
+        1094,
+        35,
+        41
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 821
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

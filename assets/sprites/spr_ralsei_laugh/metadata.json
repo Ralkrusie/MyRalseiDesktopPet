@@ -1,0 +1,73 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:360b36c86e940641f5bb4d5ab25b5b1f7b93d7c1ec29d201704a6c0b4c591150",
+  "kind": "sprite",
+  "name": "spr_ralsei_laugh",
+  "width": 23,
+  "height": 41,
+  "origin": [
+    1,
+    0
+  ],
+  "bbox": [
+    1,
+    0,
+    21,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/67/67631c64eb2484b498567fd82d007aa14ab2bbd74f421f267a6154996f5ca581.png",
+      "pixel_sha256": "67631c64eb2484b498567fd82d007aa14ab2bbd74f421f267a6154996f5ca581",
+      "width": 23,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        23,
+        41
+      ],
+      "source": [
+        1556,
+        1665,
+        23,
+        41
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/c8/c80bb222a200dbd95b0957d595eb28090815eadcfea50e686e319ebd4add937b.png",
+      "pixel_sha256": "c80bb222a200dbd95b0957d595eb28090815eadcfea50e686e319ebd4add937b",
+      "width": 23,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        23,
+        41
+      ],
+      "source": [
+        1557,
+        1710,
+        23,
+        41
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 818,
+    "3": 383,
+    "4": 403,
+    "5": 562
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

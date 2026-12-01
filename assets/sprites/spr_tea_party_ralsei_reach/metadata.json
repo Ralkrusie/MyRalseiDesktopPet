@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:aabeb4d3db7386ae3a15d2e827e6024e5682728a29aaae27954b93c6475de685",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_reach",
+  "width": 29,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/39/39b92fb317743dd2dacf7318cdc8e73f9d1d126baf89249d56b76df7c322d248.png",
+      "pixel_sha256": "39b92fb317743dd2dacf7318cdc8e73f9d1d126baf89249d56b76df7c322d248",
+      "width": 29,
+      "height": 38,
+      "target": [
+        3,
+        2,
+        25,
+        36
+      ],
+      "source": [
+        1724,
+        211,
+        25,
+        36
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/bd/bd37552acd96d07462d0e2b5398cf32fb74163e492692e1bba9848527d72f7c0.png",
+      "pixel_sha256": "bd37552acd96d07462d0e2b5398cf32fb74163e492692e1bba9848527d72f7c0",
+      "width": 29,
+      "height": 38,
+      "target": [
+        3,
+        1,
+        26,
+        37
+      ],
+      "source": [
+        1397,
+        403,
+        26,
+        37
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/55/55e81213dbc0261105228241fdc65b7043f956b85a49602c21d2f6ff4d7c2e37.png",
+      "pixel_sha256": "55e81213dbc0261105228241fdc65b7043f956b85a49602c21d2f6ff4d7c2e37",
+      "width": 29,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        28,
+        38
+      ],
+      "source": [
+        830,
+        1763,
+        28,
+        38
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 3296
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:616b98769de2e03ac50af766f8c1422aa7fa62bd42de99a2f32e43659bea8a6d",
+  "kind": "sprite",
+  "name": "spr_ralsei_hat_impressionist_fossil",
+  "width": 39,
+  "height": 59,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    38,
+    58
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/6f/6f7c18b302e81b79a580eb99d3fb815612649e758fa8ef413ee4b6c53e502b77.png",
+      "pixel_sha256": "6f7c18b302e81b79a580eb99d3fb815612649e758fa8ef413ee4b6c53e502b77",
+      "width": 39,
+      "height": 59,
+      "target": [
+        0,
+        0,
+        39,
+        59
+      ],
+      "source": [
+        152,
+        1863,
+        39,
+        59
+      ],
+      "texture_page": 58
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 470
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

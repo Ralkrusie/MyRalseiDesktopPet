@@ -1,0 +1,181 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2979e27df841b2231c5a38071be5919f576859141ffdb1ddbaa5f00bf6bd8ef4",
+  "kind": "sprite",
+  "name": "spr_susie_ralsei_help_up",
+  "width": 62,
+  "height": 43,
+  "origin": [
+    1,
+    -2
+  ],
+  "bbox": [
+    0,
+    0,
+    57,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/d8/d861790969940198e47f1f5ce651e984bd96695971725cb296a803090d21e858.png",
+      "pixel_sha256": "d861790969940198e47f1f5ce651e984bd96695971725cb296a803090d21e858",
+      "width": 62,
+      "height": 43,
+      "target": [
+        7,
+        8,
+        51,
+        35
+      ],
+      "source": [
+        155,
+        1957,
+        51,
+        35
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/62/628d1e8770db7bb681e03521422edd7858bd9b6a0d1a82b5748909b54be6c246.png",
+      "pixel_sha256": "628d1e8770db7bb681e03521422edd7858bd9b6a0d1a82b5748909b54be6c246",
+      "width": 62,
+      "height": 43,
+      "target": [
+        7,
+        9,
+        51,
+        34
+      ],
+      "source": [
+        268,
+        136,
+        51,
+        34
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/3b/3b7f6e849be2953dbf52143f37000f5f824979ec5ad415d1ac7f8f88b7874d26.png",
+      "pixel_sha256": "3b7f6e849be2953dbf52143f37000f5f824979ec5ad415d1ac7f8f88b7874d26",
+      "width": 62,
+      "height": 43,
+      "target": [
+        7,
+        6,
+        51,
+        37
+      ],
+      "source": [
+        1809,
+        1967,
+        51,
+        37
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/fa/fab46c48bf578c9b1819aae24e0edd8bf11690bb400c1dd3ac4cb05effb80329.png",
+      "pixel_sha256": "fab46c48bf578c9b1819aae24e0edd8bf11690bb400c1dd3ac4cb05effb80329",
+      "width": 62,
+      "height": 43,
+      "target": [
+        1,
+        2,
+        49,
+        41
+      ],
+      "source": [
+        1593,
+        1254,
+        49,
+        41
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/ca/cad4fafb8ee1309fdd9af4b76879a57a5508b7fcd244b447a0d0179b2e542f4b.png",
+      "pixel_sha256": "cad4fafb8ee1309fdd9af4b76879a57a5508b7fcd244b447a0d0179b2e542f4b",
+      "width": 62,
+      "height": 43,
+      "target": [
+        0,
+        1,
+        49,
+        42
+      ],
+      "source": [
+        1934,
+        952,
+        49,
+        42
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/94/94b1a411b3311cc18a33c6bd182decc79268785cb8b5376e02c3d4672757b162.png",
+      "pixel_sha256": "94b1a411b3311cc18a33c6bd182decc79268785cb8b5376e02c3d4672757b162",
+      "width": 62,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        47,
+        43
+      ],
+      "source": [
+        1414,
+        1971,
+        47,
+        43
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/56/564edc13b4e363cd4185e9f4b5a2b120116325b616b490b56f5cd15c024f12b6.png",
+      "pixel_sha256": "564edc13b4e363cd4185e9f4b5a2b120116325b616b490b56f5cd15c024f12b6",
+      "width": 62,
+      "height": 43,
+      "target": [
+        1,
+        0,
+        46,
+        43
+      ],
+      "source": [
+        1465,
+        1970,
+        46,
+        43
+      ],
+      "texture_page": 36
+    },
+    {
+      "image": "images/7e/7ec1d0d7c8bd7b0080e1b071f215446a7b28ca83842672c2546f1ae718750bb4.png",
+      "pixel_sha256": "7ec1d0d7c8bd7b0080e1b071f215446a7b28ca83842672c2546f1ae718750bb4",
+      "width": 62,
+      "height": 43,
+      "target": [
+        1,
+        0,
+        47,
+        43
+      ],
+      "source": [
+        1414,
+        1924,
+        47,
+        43
+      ],
+      "texture_page": 36
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 1411
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9cb52f36a1fe16b819f7161d68468353bb531e8aef87b34440bd9854d6c0c4c0",
+  "kind": "sprite",
+  "name": "spr_ralsei_climbr_windl",
+  "width": 27,
+  "height": 44,
+  "origin": [
+    13,
+    22
+  ],
+  "bbox": [
+    3,
+    10,
+    22,
+    29
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/9b/9ba08152122c18fe1e5c97b4aa7093535934a61f140384c2ea216b1e93c7fca4.png",
+      "pixel_sha256": "9ba08152122c18fe1e5c97b4aa7093535934a61f140384c2ea216b1e93c7fca4",
+      "width": 27,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        27,
+        44
+      ],
+      "source": [
+        1335,
+        1808,
+        27,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/d1/d1250166c57488a7bc741270da39996f8bf2f0555f55cbdae6b54ad426ef64b1.png",
+      "pixel_sha256": "d1250166c57488a7bc741270da39996f8bf2f0555f55cbdae6b54ad426ef64b1",
+      "width": 27,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        27,
+        44
+      ],
+      "source": [
+        1349,
+        1856,
+        27,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/e5/e539be63e77bbb95eb70b35e498790a87c3f62d3428a83366df01c8c1a941787.png",
+      "pixel_sha256": "e539be63e77bbb95eb70b35e498790a87c3f62d3428a83366df01c8c1a941787",
+      "width": 27,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        27,
+        44
+      ],
+      "source": [
+        1349,
+        1904,
+        27,
+        44
+      ],
+      "texture_page": 60
+    },
+    {
+      "image": "images/98/988e7aaea17629e99a2edb8a7fc97e1ebd1c1a83e63e695084bc12557d6cc489.png",
+      "pixel_sha256": "988e7aaea17629e99a2edb8a7fc97e1ebd1c1a83e63e695084bc12557d6cc489",
+      "width": 27,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        27,
+        44
+      ],
+      "source": [
+        1339,
+        1702,
+        27,
+        44
+      ],
+      "texture_page": 60
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6956
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

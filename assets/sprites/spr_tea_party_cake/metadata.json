@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:48d93fd5fa4cd769f6d5abf809d45627a8d349b7c891682770453ec55b5c11bb",
+  "kind": "sprite",
+  "name": "spr_tea_party_cake",
+  "width": 22,
+  "height": 19,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    21,
+    18
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/f7/f748e40f2a63a62d006e72193db1c7f46b359916a7580eda40e2028fc402daed.png",
+      "pixel_sha256": "f748e40f2a63a62d006e72193db1c7f46b359916a7580eda40e2028fc402daed",
+      "width": 22,
+      "height": 19,
+      "target": [
+        0,
+        0,
+        22,
+        19
+      ],
+      "source": [
+        205,
+        1100,
+        22,
+        19
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 4609,
+    "5": 1497
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

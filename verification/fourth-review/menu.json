@@ -1,0 +1,82 @@
+{
+  "common": [
+    {
+      "commonCode": "1",
+      "code": "A6",
+      "action": "lullaby",
+      "label": "摇篮曲",
+      "form": "black"
+    },
+    {
+      "commonCode": "2",
+      "code": "EM",
+      "action": "soloPose",
+      "label": "旋转摆 Pose",
+      "form": "white"
+    },
+    {
+      "commonCode": "3",
+      "code": "A1",
+      "action": "e1LiftRest",
+      "label": "坐下",
+      "form": "black"
+    },
+    {
+      "commonCode": "4",
+      "code": "B7",
+      "action": "e2BattleIntro",
+      "label": "进入战斗",
+      "form": "white"
+    },
+    {
+      "commonCode": "5",
+      "code": "CA",
+      "action": "e3Curtsy",
+      "label": "提裙礼",
+      "form": "white"
+    },
+    {
+      "commonCode": "6",
+      "code": "E5",
+      "action": "e5CafeApplause",
+      "label": "拍手鼓掌",
+      "form": "white"
+    },
+    {
+      "commonCode": "7",
+      "code": "EI",
+      "action": "e5WhitePirouette",
+      "label": "单足旋转",
+      "form": "white"
+    }
+  ],
+  "movedFromCommon": [
+    {
+      "action": "pourTea",
+      "code": "D9",
+      "label": "倒茶",
+      "form": "white"
+    },
+    {
+      "action": "cheese",
+      "code": "EJ",
+      "label": "吃奶酪",
+      "form": "white"
+    },
+    {
+      "action": "treeStar",
+      "code": "EK",
+      "label": "装饰小树",
+      "form": "white"
+    },
+    {
+      "action": "pirouette",
+      "code": "EL",
+      "label": "单足旋转",
+      "form": "black"
+    }
+  ],
+  "scenes": 59,
+  "unchangedChapterCodes": 53,
+  "reviewEntries": 43
+}

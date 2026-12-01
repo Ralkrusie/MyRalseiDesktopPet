@@ -1,0 +1,15 @@
+﻿{
+    "passed":  true,
+    "reordered":  [
+                      "pourTea",
+                      "e3Curtsy"
+                  ],
+    "legacy":  [
+                   "pourTea",
+                   "cheese",
+                   "treeStar",
+                   "lullaby",
+                   "pirouette",
+                   "soloPose"
+               ]
+}

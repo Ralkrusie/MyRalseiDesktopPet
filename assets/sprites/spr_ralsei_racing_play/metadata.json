@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:0fa8289378caa108c5c23f911fc8d7168a6afad6b41f0338193b5f62c5a2f2ef",
+  "kind": "sprite",
+  "name": "spr_ralsei_racing_play",
+  "width": 29,
+  "height": 39,
+  "origin": [
+    4,
+    0
+  ],
+  "bbox": [
+    2,
+    0,
+    26,
+    38
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/d3/d34b1d6144ad63f076d82c35f76c3181014a2a67a7cb58321c41308b2733d1fa.png",
+      "pixel_sha256": "d34b1d6144ad63f076d82c35f76c3181014a2a67a7cb58321c41308b2733d1fa",
+      "width": 29,
+      "height": 39,
+      "target": [
+        2,
+        0,
+        25,
+        39
+      ],
+      "source": [
+        1278,
+        256,
+        25,
+        39
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/24/243229815fba9be3713884e1ec46562de499752642247f4956a0caed5c58aca9.png",
+      "pixel_sha256": "243229815fba9be3713884e1ec46562de499752642247f4956a0caed5c58aca9",
+      "width": 29,
+      "height": 39,
+      "target": [
+        2,
+        0,
+        25,
+        39
+      ],
+      "source": [
+        1278,
+        2,
+        25,
+        39
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 2706
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

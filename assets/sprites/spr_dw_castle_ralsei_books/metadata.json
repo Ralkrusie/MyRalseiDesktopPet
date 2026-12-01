@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:287815c16aa339ac8fb69d88ad7368a8c74cf4f4f558412a6e1ff49f81362d0f",
+  "kind": "sprite",
+  "name": "spr_dw_castle_ralsei_books",
+  "width": 23,
+  "height": 25,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    22,
+    24
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0d/0d84bc711c5a4674fdfa26f9d4c333e1db1fa8ed6da5847fcc4f146125c2070b.png",
+      "pixel_sha256": "0d84bc711c5a4674fdfa26f9d4c333e1db1fa8ed6da5847fcc4f146125c2070b",
+      "width": 23,
+      "height": 25,
+      "target": [
+        0,
+        0,
+        23,
+        25
+      ],
+      "source": [
+        950,
+        1690,
+        23,
+        25
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 5415
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

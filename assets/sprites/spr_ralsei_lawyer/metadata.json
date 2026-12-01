@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:3bc547ec5aac4ebf67bc608475379f902ec5922c90b98eefec3e36d8f8a4c06c",
+  "kind": "sprite",
+  "name": "spr_ralsei_lawyer",
+  "width": 38,
+  "height": 47,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    1,
+    0,
+    37,
+    46
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/81/81f799daea7e7de80c0e27556d0e231d1b0601d640a88b0d0916e6b3e100aaf2.png",
+      "pixel_sha256": "81f799daea7e7de80c0e27556d0e231d1b0601d640a88b0d0916e6b3e100aaf2",
+      "width": 38,
+      "height": 47,
+      "target": [
+        0,
+        0,
+        38,
+        47
+      ],
+      "source": [
+        1239,
+        1896,
+        38,
+        47
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6874
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

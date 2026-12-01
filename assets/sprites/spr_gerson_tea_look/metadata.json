@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:1fe74addea54f505fdec1420445741e803ed87c801596f4061ed4537e457b260",
+  "kind": "sprite",
+  "name": "spr_gerson_tea_look",
+  "width": 37,
+  "height": 40,
+  "origin": [
+    0,
+    1
+  ],
+  "bbox": [
+    4,
+    2,
+    36,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/b0/b0486ea3b2bf96e55862f7fbaa80632ea94f4190392e8a034d8c85e6f9e3efa4.png",
+      "pixel_sha256": "b0486ea3b2bf96e55862f7fbaa80632ea94f4190392e8a034d8c85e6f9e3efa4",
+      "width": 37,
+      "height": 40,
+      "target": [
+        4,
+        2,
+        33,
+        38
+      ],
+      "source": [
+        1910,
+        1854,
+        33,
+        38
+      ],
+      "texture_page": 37
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 4388
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

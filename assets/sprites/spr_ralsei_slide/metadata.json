@@ -1,0 +1,92 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:663b2646928494cce16aa8a957b986daa73e6747a04857760c781d149d9f1259",
+  "kind": "sprite",
+  "name": "spr_ralsei_slide",
+  "width": 26,
+  "height": 38,
+  "origin": [
+    3,
+    2
+  ],
+  "bbox": [
+    2,
+    31,
+    18,
+    39
+  ],
+  "speed": 5.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/20/2077ec5632400e5b8d145d37d204d601d1af0ed82bea281fd8308f0b0cfdcd85.png",
+      "pixel_sha256": "2077ec5632400e5b8d145d37d204d601d1af0ed82bea281fd8308f0b0cfdcd85",
+      "width": 26,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        26,
+        38
+      ],
+      "source": [
+        1412,
+        1774,
+        26,
+        38
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/2a/2a961245333b9fda7c5263eb5ca98e7d17e5765e74225dd240a7c5051b38aa35.png",
+      "pixel_sha256": "2a961245333b9fda7c5263eb5ca98e7d17e5765e74225dd240a7c5051b38aa35",
+      "width": 26,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        26,
+        38
+      ],
+      "source": [
+        1412,
+        1816,
+        26,
+        38
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/ad/add71a7074f896c57cfb58c46e18befec0273dfb138e8ed329f7e1baf5e518d9.png",
+      "pixel_sha256": "add71a7074f896c57cfb58c46e18befec0273dfb138e8ed329f7e1baf5e518d9",
+      "width": 26,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        26,
+        38
+      ],
+      "source": [
+        1414,
+        1858,
+        26,
+        38
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 820,
+    "3": 385,
+    "4": 406,
+    "5": 567
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

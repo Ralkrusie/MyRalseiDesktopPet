@@ -1,0 +1,69 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:bde359b1961eaacea2b638476975faa249d87bd349bba5500689fa7a73c901b1",
+  "kind": "sprite",
+  "name": "spr_ralsei_hood",
+  "width": 28,
+  "height": 44,
+  "origin": [
+    2,
+    1
+  ],
+  "bbox": [
+    1,
+    1,
+    26,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/1b/1bf69a04e1a31ffbcdb236c0c976d47d649531a3e059904a1ce334402ca1ff6a.png",
+      "pixel_sha256": "1bf69a04e1a31ffbcdb236c0c976d47d649531a3e059904a1ce334402ca1ff6a",
+      "width": 28,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        28,
+        44
+      ],
+      "source": [
+        67,
+        1814,
+        28,
+        44
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/40/40ccbb870a527654ac8345289992f054c343d516d0213418527e4229ae6bdc8e.png",
+      "pixel_sha256": "40ccbb870a527654ac8345289992f054c343d516d0213418527e4229ae6bdc8e",
+      "width": 28,
+      "height": 44,
+      "target": [
+        0,
+        0,
+        28,
+        44
+      ],
+      "source": [
+        63,
+        1574,
+        28,
+        44
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2
+  ],
+  "resource_indices": {
+    "1": 204,
+    "2": 1014
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

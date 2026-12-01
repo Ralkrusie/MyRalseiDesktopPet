@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ac7807f7522e66e010b658304f6aca40c8d4d41bd9fc5f49f11426a03f4e78c9",
+  "kind": "sprite",
+  "name": "spr_susiezilla_susie_spin",
+  "width": 39,
+  "height": 44,
+  "origin": [
+    2,
+    2
+  ],
+  "bbox": [
+    1,
+    33,
+    37,
+    50
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/f9/f9156b75dd5c08667baf548959e7a588dec905c18fc0a2e209d19bb13df7c99e.png",
+      "pixel_sha256": "f9156b75dd5c08667baf548959e7a588dec905c18fc0a2e209d19bb13df7c99e",
+      "width": 39,
+      "height": 44,
+      "target": [
+        2,
+        0,
+        36,
+        44
+      ],
+      "source": [
+        176,
+        1288,
+        36,
+        44
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/9a/9a4b3cc634bb28bffe56c22dab51f653fac42180e0e8324c9cbe60bf17ed80eb.png",
+      "pixel_sha256": "9a4b3cc634bb28bffe56c22dab51f653fac42180e0e8324c9cbe60bf17ed80eb",
+      "width": 39,
+      "height": 44,
+      "target": [
+        1,
+        0,
+        38,
+        44
+      ],
+      "source": [
+        1800,
+        1663,
+        38,
+        44
+      ],
+      "texture_page": 28
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4640
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

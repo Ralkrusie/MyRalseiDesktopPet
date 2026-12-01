@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:1ee8ad4dde3488e620a7060521e7082ae27da6f6d428ab32f6ee0678c631d060",
+  "kind": "sprite",
+  "name": "spr_tea_party_sugar",
+  "width": 10,
+  "height": 9,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    9,
+    8
+  ],
+  "speed": 30.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/8b/8b6757a32ad13e8b60688ffada3eef215bb3014a7038fa6b1d94a92e8a41400e.png",
+      "pixel_sha256": "8b6757a32ad13e8b60688ffada3eef215bb3014a7038fa6b1d94a92e8a41400e",
+      "width": 10,
+      "height": 9,
+      "target": [
+        0,
+        0,
+        10,
+        9
+      ],
+      "source": [
+        1795,
+        2037,
+        10,
+        9
+      ],
+      "texture_page": 34
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 2118,
+    "5": 6399
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

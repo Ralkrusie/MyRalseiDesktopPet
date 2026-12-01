@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:4b2c7b179558b706298362f6aa454f0fd2a2f153587c4e3a64a84d89be1e456c",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_sit",
+  "width": 20,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/52/5229a7a65b62ae9e991e1f6f0d7af612964694a18326c15ae6294a47448f95c1.png",
+      "pixel_sha256": "5229a7a65b62ae9e991e1f6f0d7af612964694a18326c15ae6294a47448f95c1",
+      "width": 20,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        20,
+        38
+      ],
+      "source": [
+        899,
+        277,
+        20,
+        38
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 2086
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,54 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:89ebf2dea1fb8ce44430908ffa754f7df145d6d6a07f415af4b7f57434ad095d",
+  "kind": "sprite",
+  "name": "spr_ralsei_pose",
+  "width": 32,
+  "height": 40,
+  "origin": [
+    0,
+    -3
+  ],
+  "bbox": [
+    2,
+    31,
+    18,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/5b/5b7487e05f3d7407328a6538b38e2916c9ecf1a1948fc174e00b4f4121dd85c3.png",
+      "pixel_sha256": "5b7487e05f3d7407328a6538b38e2916c9ecf1a1948fc174e00b4f4121dd85c3",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        32,
+        40
+      ],
+      "source": [
+        455,
+        1256,
+        32,
+        40
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 795,
+    "3": 339,
+    "4": 372,
+    "5": 508
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:4969f2bf2ab45a8093c8f7285436db0e7db5e5c39ed2f0492deca12ee1701930",
+  "kind": "sprite",
+  "name": "spr_cutscene_10_ralsei_splat",
+  "width": 47,
+  "height": 30,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    46,
+    29
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/5d/5ddf4638c0f23c586ede23f73671fa2bd00686a2f2bf7c1e24bd039d6fd0d745.png",
+      "pixel_sha256": "5ddf4638c0f23c586ede23f73671fa2bd00686a2f2bf7c1e24bd039d6fd0d745",
+      "width": 47,
+      "height": 30,
+      "target": [
+        0,
+        0,
+        47,
+        30
+      ],
+      "source": [
+        1465,
+        1096,
+        47,
+        30
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 52
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:30dcace4c976f50c3d2e2589f5462b36f71118fecb2413e4104fd89c5e053bb8",
+  "kind": "sprite",
+  "name": "spr_kris_pose",
+  "width": 29,
+  "height": 40,
+  "origin": [
+    4,
+    1
+  ],
+  "bbox": [
+    2,
+    1,
+    26,
+    38
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/57/5781cd5f0d70e951dbdf8fd88a6a5367ba00d3a7ff4710bff02b778e3d126e3c.png",
+      "pixel_sha256": "5781cd5f0d70e951dbdf8fd88a6a5367ba00d3a7ff4710bff02b778e3d126e3c",
+      "width": 29,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        29,
+        40
+      ],
+      "source": [
+        306,
+        1429,
+        29,
+        40
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4
+  ],
+  "resource_indices": {
+    "2": 866,
+    "3": 453,
+    "4": 490
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

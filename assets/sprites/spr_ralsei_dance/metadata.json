@@ -1,0 +1,187 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ad66c4eb5b73463b1d809e985db1fb1b364504d2a3c2f32b37c48dd8407c4279",
+  "kind": "sprite",
+  "name": "spr_ralsei_dance",
+  "width": 28,
+  "height": 42,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    27,
+    41
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/47/47674419455c09729dc8ec5f85535fb2efe6ef48636a0fd349015a324416010d.png",
+      "pixel_sha256": "47674419455c09729dc8ec5f85535fb2efe6ef48636a0fd349015a324416010d",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        1815,
+        413,
+        28,
+        42
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/6b/6b5cfbed68e62c07079c18337e5d62d36618255f5f1bea753ab1a77ae9aded70.png",
+      "pixel_sha256": "6b5cfbed68e62c07079c18337e5d62d36618255f5f1bea753ab1a77ae9aded70",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        278,
+        1714,
+        28,
+        42
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/1a/1a051956c3274c57445b04b9a50b41cae45512304647aef373769a45dc279e7c.png",
+      "pixel_sha256": "1a051956c3274c57445b04b9a50b41cae45512304647aef373769a45dc279e7c",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        285,
+        1864,
+        28,
+        42
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/4f/4f8e57de24f7f83043b0722de2d1b9d52a382d47d27c358260c93dfba3e63d53.png",
+      "pixel_sha256": "4f8e57de24f7f83043b0722de2d1b9d52a382d47d27c358260c93dfba3e63d53",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        285,
+        1956,
+        28,
+        42
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/e5/e52f257890cc071726db60e00b37b3ab6c03a5dc52f6438ac8b48677b559b541.png",
+      "pixel_sha256": "e52f257890cc071726db60e00b37b3ab6c03a5dc52f6438ac8b48677b559b541",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        1486,
+        694,
+        28,
+        42
+      ],
+      "texture_page": 24
+    },
+    {
+      "image": "images/de/de6d390edee03160a5a4fb0ec41d8347026ca1bb4d6e3f8527fde40010385b30.png",
+      "pixel_sha256": "de6d390edee03160a5a4fb0ec41d8347026ca1bb4d6e3f8527fde40010385b30",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        285,
+        1910,
+        28,
+        42
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/9a/9a4951e4bd76a1809930868e80bafbc311be6848289c8ae1c8750b32fbe63639.png",
+      "pixel_sha256": "9a4951e4bd76a1809930868e80bafbc311be6848289c8ae1c8750b32fbe63639",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        413,
+        1329,
+        28,
+        42
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/de/de6d390edee03160a5a4fb0ec41d8347026ca1bb4d6e3f8527fde40010385b30.png",
+      "pixel_sha256": "de6d390edee03160a5a4fb0ec41d8347026ca1bb4d6e3f8527fde40010385b30",
+      "width": 28,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        28,
+        42
+      ],
+      "source": [
+        285,
+        1910,
+        28,
+        42
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "2": 783,
+    "3": 316,
+    "4": 344,
+    "5": 475
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

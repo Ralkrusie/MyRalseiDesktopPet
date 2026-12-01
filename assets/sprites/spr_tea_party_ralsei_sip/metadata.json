@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:db55b32b03e91870c6e8b5d45c841d1181f1b560f29067e5e666c6755ab6b57e",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_sip",
+  "width": 29,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/ca/ca03596019c4973a38fe200f291d86f69885d3a0c0a9598a7b099fd315219a0a.png",
+      "pixel_sha256": "ca03596019c4973a38fe200f291d86f69885d3a0c0a9598a7b099fd315219a0a",
+      "width": 29,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        28,
+        38
+      ],
+      "source": [
+        830,
+        1496,
+        28,
+        38
+      ],
+      "texture_page": 38
+    },
+    {
+      "image": "images/9e/9e34c8e89b4136f641cf064822ba0ca326bd8b8a73f023a5e77b4ada9de7c301.png",
+      "pixel_sha256": "9e34c8e89b4136f641cf064822ba0ca326bd8b8a73f023a5e77b4ada9de7c301",
+      "width": 29,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        29,
+        38
+      ],
+      "source": [
+        566,
+        1783,
+        29,
+        38
+      ],
+      "texture_page": 38
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 1601
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

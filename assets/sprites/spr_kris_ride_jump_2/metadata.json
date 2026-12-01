@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:33b51d45bc6277e3b2d0ce89ad2d6a953da71475094015308e8307fef5659c1a",
+  "kind": "sprite",
+  "name": "spr_kris_ride_jump_2",
+  "width": 34,
+  "height": 28,
+  "origin": [
+    18,
+    24
+  ],
+  "bbox": [
+    1,
+    1,
+    27,
+    27
+  ],
+  "speed": 10.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/78/789189f90924f46cc26b9f47eafd7ecc8fa194b01a1f97ff246b3dd72546e1a8.png",
+      "pixel_sha256": "789189f90924f46cc26b9f47eafd7ecc8fa194b01a1f97ff246b3dd72546e1a8",
+      "width": 34,
+      "height": 28,
+      "target": [
+        1,
+        1,
+        27,
+        27
+      ],
+      "source": [
+        1583,
+        642,
+        27,
+        27
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/0e/0eb22e2269f816f9c982236948e0aeabe2acb170577fb902cf9f660cc31b36d8.png",
+      "pixel_sha256": "0eb22e2269f816f9c982236948e0aeabe2acb170577fb902cf9f660cc31b36d8",
+      "width": 34,
+      "height": 28,
+      "target": [
+        1,
+        1,
+        27,
+        27
+      ],
+      "source": [
+        1967,
+        644,
+        27,
+        27
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 1573
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

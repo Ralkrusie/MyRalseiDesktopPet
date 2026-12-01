@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b5922a6448fef684b59df0a66604444d77864b30483c16a735358739ef5112d9",
+  "kind": "sprite",
+  "name": "spr_ralsei_hat",
+  "width": 21,
+  "height": 13,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    20,
+    12
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/25/256034a39d48ca0c401fa5caf6ff4c5ce94bb7112a41d818c77a0d0c27e4249c.png",
+      "pixel_sha256": "256034a39d48ca0c401fa5caf6ff4c5ce94bb7112a41d818c77a0d0c27e4249c",
+      "width": 21,
+      "height": 13,
+      "target": [
+        0,
+        0,
+        21,
+        13
+      ],
+      "source": [
+        1222,
+        1409,
+        21,
+        13
+      ],
+      "texture_page": 50
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 1711
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

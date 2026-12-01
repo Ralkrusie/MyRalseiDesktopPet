@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:225edd8ce8cc38745c8c41d4ccc10f557ac90c8f164c9218897d330bdbad9104",
+  "kind": "sprite",
+  "name": "spr_chefs_ralsei",
+  "width": 65,
+  "height": 57,
+  "origin": [
+    32,
+    28
+  ],
+  "bbox": [
+    8,
+    2,
+    57,
+    52
+  ],
+  "speed": 3.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/00/007dd02a0b0f7ad071171d18d0ba6414ed5f7eb964f3a40e4a7e4349646e7f73.png",
+      "pixel_sha256": "007dd02a0b0f7ad071171d18d0ba6414ed5f7eb964f3a40e4a7e4349646e7f73",
+      "width": 65,
+      "height": 57,
+      "target": [
+        9,
+        2,
+        49,
+        51
+      ],
+      "source": [
+        564,
+        350,
+        49,
+        51
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/31/312b6d64071314ff1bcfdf0f3fdc59960d0163a19b7e57788a02daf42d6e056d.png",
+      "pixel_sha256": "312b6d64071314ff1bcfdf0f3fdc59960d0163a19b7e57788a02daf42d6e056d",
+      "width": 65,
+      "height": 57,
+      "target": [
+        8,
+        3,
+        50,
+        50
+      ],
+      "source": [
+        535,
+        1604,
+        50,
+        50
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/a9/a92f2dd4ca745e7ed29db8e4dc324c71dd795c13cccf7426e59370a97be64a4d.png",
+      "pixel_sha256": "a92f2dd4ca745e7ed29db8e4dc324c71dd795c13cccf7426e59370a97be64a4d",
+      "width": 65,
+      "height": 57,
+      "target": [
+        9,
+        2,
+        49,
+        51
+      ],
+      "source": [
+        569,
+        405,
+        49,
+        51
+      ],
+      "texture_page": 28
+    },
+    {
+      "image": "images/31/312b6d64071314ff1bcfdf0f3fdc59960d0163a19b7e57788a02daf42d6e056d.png",
+      "pixel_sha256": "312b6d64071314ff1bcfdf0f3fdc59960d0163a19b7e57788a02daf42d6e056d",
+      "width": 65,
+      "height": 57,
+      "target": [
+        8,
+        3,
+        50,
+        50
+      ],
+      "source": [
+        535,
+        1604,
+        50,
+        50
+      ],
+      "texture_page": 28
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 3848
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

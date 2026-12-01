@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:ee3544271c8cf3b7fbf542b4fa11890c78e482ff08503568e51f53e4fa43593b",
+  "kind": "sprite",
+  "name": "spr_susie_ralsei_noogie_cover",
+  "width": 62,
+  "height": 43,
+  "origin": [
+    1,
+    -2
+  ],
+  "bbox": [
+    0,
+    7,
+    48,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/10/106a73e73b00bc0750209c9f69c4dd431f753b65352db58df30ce02fb8accc82.png",
+      "pixel_sha256": "106a73e73b00bc0750209c9f69c4dd431f753b65352db58df30ce02fb8accc82",
+      "width": 62,
+      "height": 43,
+      "target": [
+        0,
+        7,
+        49,
+        36
+      ],
+      "source": [
+        186,
+        992,
+        49,
+        36
+      ],
+      "texture_page": 37
+    },
+    {
+      "image": "images/00/00c9dd2cf94a10d3f3bcbabb39ea617251dca75eb34ab449952f14b90206260b.png",
+      "pixel_sha256": "00c9dd2cf94a10d3f3bcbabb39ea617251dca75eb34ab449952f14b90206260b",
+      "width": 62,
+      "height": 43,
+      "target": [
+        0,
+        7,
+        49,
+        36
+      ],
+      "source": [
+        186,
+        952,
+        49,
+        36
+      ],
+      "texture_page": 37
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 3276
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

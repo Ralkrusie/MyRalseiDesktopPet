@@ -1,0 +1,143 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:309b8e1ec4c2fb6b53c569d3f096dee935301e7a44f674e509b62483349e348a",
+  "kind": "sprite",
+  "name": "spr_checkers_bow",
+  "width": 55,
+  "height": 76,
+  "origin": [
+    13,
+    -1
+  ],
+  "bbox": [
+    0,
+    1,
+    54,
+    75
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/32/3281bf8fb1ae633f4a1a5f2fe85ccb14e0d5c682d01b89238c0c8bdebc427942.png",
+      "pixel_sha256": "3281bf8fb1ae633f4a1a5f2fe85ccb14e0d5c682d01b89238c0c8bdebc427942",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        1216,
+        160,
+        55,
+        76
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/e4/e48d75bb05fb2ac28371cf00167bee6f4c0a21618a1007983b757c499ca331e0.png",
+      "pixel_sha256": "e48d75bb05fb2ac28371cf00167bee6f4c0a21618a1007983b757c499ca331e0",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        1920,
+        163,
+        55,
+        76
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/67/67fa6fbe73932ce3ebabb847af4235b5bc59b418225859f5ad7bb89ebabf80f6.png",
+      "pixel_sha256": "67fa6fbe73932ce3ebabb847af4235b5bc59b418225859f5ad7bb89ebabf80f6",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        362,
+        159,
+        55,
+        76
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/9d/9d6cc9449d68a6c2b5783a8076176305e0d80075549de37585b323aa1570b886.png",
+      "pixel_sha256": "9d6cc9449d68a6c2b5783a8076176305e0d80075549de37585b323aa1570b886",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        1979,
+        163,
+        55,
+        76
+      ],
+      "texture_page": 8
+    },
+    {
+      "image": "images/37/37d6b49b13e4d96fdc1d5ca8a491c8bd6d503d3c1eefe16355f6dd700ec384e0.png",
+      "pixel_sha256": "37d6b49b13e4d96fdc1d5ca8a491c8bd6d503d3c1eefe16355f6dd700ec384e0",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        1991,
+        981,
+        55,
+        76
+      ],
+      "texture_page": 7
+    },
+    {
+      "image": "images/b3/b39a203ec2d97a6f0d6f6e4ff0b4c4c24beb2c70aee0701088c0f2fc04b10609.png",
+      "pixel_sha256": "b39a203ec2d97a6f0d6f6e4ff0b4c4c24beb2c70aee0701088c0f2fc04b10609",
+      "width": 55,
+      "height": 76,
+      "target": [
+        0,
+        0,
+        55,
+        76
+      ],
+      "source": [
+        1275,
+        160,
+        55,
+        76
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1
+  ],
+  "resource_indices": {
+    "1": 556
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

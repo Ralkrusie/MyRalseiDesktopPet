@@ -1,0 +1,67 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:4c509b88d644543dca98c4cf466f87fef37e42019369b88d6aad1967a94f9262",
+  "kind": "sprite",
+  "name": "spr_cutscene_11b_susie_scratch",
+  "width": 29,
+  "height": 45,
+  "origin": [
+    1,
+    -3
+  ],
+  "bbox": [
+    0,
+    0,
+    28,
+    44
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/5b/5bc110ab7672e9bf49ddaafb62041ffeb395516a1c6df4ed864d37402add1f1b.png",
+      "pixel_sha256": "5bc110ab7672e9bf49ddaafb62041ffeb395516a1c6df4ed864d37402add1f1b",
+      "width": 29,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        29,
+        45
+      ],
+      "source": [
+        60,
+        1799,
+        29,
+        45
+      ],
+      "texture_page": 25
+    },
+    {
+      "image": "images/9f/9fa8702034f968754b477eeca71722bb0bca11a573654d91c8af858ea20b2dc9.png",
+      "pixel_sha256": "9fa8702034f968754b477eeca71722bb0bca11a573654d91c8af858ea20b2dc9",
+      "width": 29,
+      "height": 45,
+      "target": [
+        0,
+        0,
+        29,
+        45
+      ],
+      "source": [
+        60,
+        1750,
+        29,
+        45
+      ],
+      "texture_page": 25
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 82
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

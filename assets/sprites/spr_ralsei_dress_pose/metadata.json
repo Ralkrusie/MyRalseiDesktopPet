@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b90728cc02aa96b782fe33dcfaf4111dd2e7d39087341be9fd934b1a20527cae",
+  "kind": "sprite",
+  "name": "spr_ralsei_dress_pose",
+  "width": 28,
+  "height": 41,
+  "origin": [
+    5,
+    -2
+  ],
+  "bbox": [
+    0,
+    0,
+    27,
+    40
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/b8/b88139ffd73fb3646cae6dc1a85f7857cd68ed01228cf9433ab3e8bc00c8cfea.png",
+      "pixel_sha256": "b88139ffd73fb3646cae6dc1a85f7857cd68ed01228cf9433ab3e8bc00c8cfea",
+      "width": 28,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        28,
+        41
+      ],
+      "source": [
+        2,
+        1606,
+        28,
+        41
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 1008
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:09b6752016b23ac01d9cc539a28cd31d2e7a11a49023f8597e97e2fe0ff8b475",
+  "kind": "sprite",
+  "name": "spr_cutscene_15_gift",
+  "width": 20,
+  "height": 20,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    19
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/1c/1c20daf6ee4f5b499a51052693975e08c263100330fdd0d966c0ca6fb47c1d9f.png",
+      "pixel_sha256": "1c20daf6ee4f5b499a51052693975e08c263100330fdd0d966c0ca6fb47c1d9f",
+      "width": 20,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "source": [
+        948,
+        449,
+        20,
+        20
+      ],
+      "texture_page": 26
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 160
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,595 @@
+{
+  "multiplayerEnabled": false,
+  "sceneSoundsEnabled": false,
+  "muteGhostSounds": true,
+  "finalFrameHoldEnabled": true,
+  "finalFrameHoldSeconds": 1,
+  "actionFinalFrameHolds": {},
+  "opacityPercent": 100,
+  "interaction": {
+    "followPathHorizontalDistance": 40,
+    "followPathVerticalOffset": -12,
+    "followPathBobAmplitude": 2,
+    "followPathBobPeriodSeconds": 2.8,
+    "followPathSlowDelaySeconds": 0.5,
+    "followPathFastCursorSpeed": 400,
+    "hoverDelaySeconds": 0.45,
+    "petCooldownSeconds": 4,
+    "followHoverOpacityPercent": 25,
+    "followHoverFadeSeconds": 0.2,
+    "followHoverHoldSeconds": 2,
+    "followHaltDelaySeconds": 0.1,
+    "followFinishIdleAnimation": true,
+    "followGap": 35,
+    "followResumeMargin": 50,
+    "followMinSpeedMultiplier": 2.50,
+    "followMaxSpeedMultiplier": 7.50,
+    "followSpringHz": 1.5,
+    "followSpringDamping": 0.55,
+    "followSpringMaxSpeed": 1000,
+    "followSpringWakePixels": 20,
+    "followSpringPassSpeed": 650
+  },
+  "movement": {
+    "pixelsPerSecond": 24,
+    "pixelsPerCycle": 16,
+    "nearbyRadius": 60,
+    "nearbyPauseMin": 8,
+    "nearbyPauseMax": 18,
+    "edgePause": 3,
+    "hoverSpeedMultiplier": 1.8
+  },
+  "defaultScale": 4,
+  "windIntervalSeconds": 60,
+  "windCalmProbability": 0.3333333333333333,
+  "gameFramesPerSecond": 30,
+  "animations": {
+    "soloPose0": {
+      "sprite": "spr_ralsei_walk_down",
+      "frames": [0],
+      "frameTicks": [3],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "soloPose1": {
+      "sprite": "spr_ralsei_walk_left",
+      "frames": [0],
+      "frameTicks": [3],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "soloPose2": {
+      "sprite": "spr_ralsei_walk_up",
+      "frames": [0],
+      "frameTicks": [3],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "soloPose3": {
+      "sprite": "spr_ralsei_walk_right",
+      "frames": [0],
+      "frameTicks": [3],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "soloPose4": {
+      "sprite": "spr_ralsei_walk_down",
+      "frames": [0],
+      "frameTicks": [3],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "soloPose5": {
+      "sprite": "spr_ralsei_pose",
+      "frames": [0],
+      "frameTicks": [30],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true
+    },
+    "whiteIdle": {
+      "sprite": "spr_ralsei_walk_down",
+      "frames": [0],
+      "frameTicks": [30],
+      "speed": 1,
+      "minLoops": 0,
+      "maxLoops": 0,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "blackIdle": {
+      "sprite": "spr_ralseid",
+      "frames": [0],
+      "frameTicks": [30],
+      "speed": 1,
+      "minLoops": 0,
+      "maxLoops": 0,
+      "offsetX": -1,
+      "offsetY": 0
+    },
+    "wind": {
+      "sprite": "spr_ralsei_idled_windl",
+      "frames": [0,1,2,3],
+      "frameTicks": [8,8,8,8],
+      "speed": 1,
+      "minLoops": 2,
+      "maxLoops": 4,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "glasses": {
+      "sprite": "spr_ralsei_glasses_adjust",
+      "frames": [0,1,0],
+      "frameTicks": [5,20,5],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "ears": {
+      "sprite": "spr_ralsei_down_playwithears",
+      "frames": [0,1,2,3,4,5,6,7,8,9,10,11,12,0],
+      "frameTicks": [5,6,6,6,6,6,6,6,6,6,6,6,12,5],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "waveStart": {
+      "sprite": "spr_ralsei_wave_start",
+      "frames": [0,1,2],
+      "frameTicks": [5,5,5],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "waveLoop": {
+      "sprite": "spr_ralsei_wave_down",
+      "frames": [0,1,2,3],
+      "frameTicks": [5,5,5,5],
+      "speed": 1,
+      "minLoops": 2,
+      "maxLoops": 2,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "waveEnd": {
+      "sprite": "spr_ralsei_wave_start",
+      "frames": [2,1,0],
+      "frameTicks": [5,5,8],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    "teaReachCup": {
+      "sprite": "spr_tea_party_ralsei_pour",
+      "frames": [0,1],
+      "frameTicks": [6,6],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_tea_table_corner",
+          "x": -8,
+          "y": 36,
+          "frame": 0,
+          "behind": false
+        },
+        {
+          "sprite": "spr_tea_party_cup",
+          "frame": 0,
+          "x": 3,
+          "y": 37,
+          "behind": false
+        }
+      ],
+      "fadeInTicks": 4,
+      "sceneCanvas": true,
+      "sceneBelow": 8
+    },
+    "teaPour": {
+      "sprite": "spr_tea_party_ralsei_pour",
+      "frames": [2,3,4,5,6],
+      "frameTicks": [6,6,30,6,6],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "sceneCanvas": true,
+      "sceneBelow": 8,
+      "props": [
+        {
+          "sprite": "spr_tea_table_corner",
+          "x": -8,
+          "y": 36,
+          "frame": 0,
+          "behind": false
+        }
+      ]
+    },
+    "teaReturnCup": {
+      "sprite": "spr_tea_party_ralsei_pour",
+      "frames": [7,8],
+      "frameTicks": [6,30],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_tea_table_corner",
+          "x": -8,
+          "y": 36,
+          "frame": 0,
+          "behind": false
+        },
+        {
+          "sprite": "spr_tea_party_cup",
+          "frame": 0,
+          "x": 3,
+          "y": 37,
+          "behind": false
+        }
+      ],
+      "fadeOutTicks": 6,
+      "sceneCanvas": true,
+      "sceneBelow": 8
+    },
+    "treePickStar": {
+      "sprite": "spr_ralsei_decorate_tree",
+      "frames": [0,1,2],
+      "frameTicks": [13,16,6],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": -1,
+      "offsetY": 5,
+      "mirrorX": true,
+      "fadeInTicks": 6
+    },
+    "treeLiftStar": {
+      "sprite": "spr_ralsei_decorate_tree",
+      "frames": [3,4,5,6],
+      "frameTicks": [5,5,6,6],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": -1,
+      "offsetY": 5,
+      "mirrorX": true
+    },
+    "treeAdmire": {
+      "sprite": "spr_ralsei_decorate_tree",
+      "frames": [7],
+      "frameTicks": [33],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": -1,
+      "offsetY": 5,
+      "mirrorX": true,
+      "fadeOutTicks": 8
+    },
+    "cheeseSet": {
+      "sprite": "spr_ralsei_eat_cheese",
+      "frames": [0],
+      "frameTicks": [18],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_susie_eat_cheese",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "behind": true,
+          "frames": [0]
+        },
+        {
+          "sprite": "spr_green_plate",
+          "frame": 0,
+          "x": 24,
+          "y": 22,
+          "behind": false
+        },
+        {
+          "sprite": "spr_cheese_smallening",
+          "frame": 0,
+          "x": 27,
+          "y": 14,
+          "behind": false
+        },
+        {
+          "sprite": "spr_susie_eat_cheese_front",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "frames": [0]
+        }
+      ],
+      "fadeInTicks": 6,
+      "sceneCanvas": true
+    },
+    "cheeseBite": {
+      "sprite": "spr_ralsei_eat_cheese",
+      "frames": [1,2,3,0,1,2],
+      "frameTicks": [6,8,6,8,6,8],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_susie_eat_cheese",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "behind": true,
+          "frames": [1,2,3,0,1,2]
+        },
+        {
+          "sprite": "spr_green_plate",
+          "frame": 0,
+          "x": 24,
+          "y": 22,
+          "behind": false
+        },
+        {
+          "sprite": "spr_cheese_smallening",
+          "frame": 0,
+          "x": 27,
+          "y": 14,
+          "behind": false
+        },
+        {
+          "sprite": "spr_susie_eat_cheese_front",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "frames": [1,2,3,0,1,2]
+        }
+      ],
+      "sceneCanvas": true
+    },
+    "cheeseTaste": {
+      "sprite": "spr_ralsei_eat_cheese",
+      "frames": [3,0,1,2,3,0,1,2],
+      "frameTicks": [6,8,6,8,6,8,6,8],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_susie_eat_cheese",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "behind": true,
+          "frames": [3,0,1,2,3,0,1,2]
+        },
+        {
+          "sprite": "spr_green_plate",
+          "frame": 0,
+          "x": 24,
+          "y": 22,
+          "behind": false
+        },
+        {
+          "sprite": "spr_cheese_smallening",
+          "frame": 1,
+          "x": 27,
+          "y": 14,
+          "behind": false
+        },
+        {
+          "sprite": "spr_susie_eat_cheese_front",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "frames": [3,0,1,2,3,0,1,2]
+        }
+      ],
+      "sceneCanvas": true
+    },
+    "cheeseLast": {
+      "sprite": "spr_ralsei_eat_cheese",
+      "frames": [3,0,1,2,3,0,1,2],
+      "frameTicks": [6,8,6,8,6,8,6,8],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_susie_eat_cheese",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "behind": true,
+          "frames": [3,0,1,2,3,0,1,2]
+        },
+        {
+          "sprite": "spr_green_plate",
+          "frame": 0,
+          "x": 24,
+          "y": 22,
+          "behind": false
+        },
+        {
+          "sprite": "spr_cheese_smallening",
+          "frame": 2,
+          "x": 27,
+          "y": 14,
+          "behind": false
+        },
+        {
+          "sprite": "spr_susie_eat_cheese_front",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "frames": [3,0,1,2,3,0,1,2]
+        }
+      ],
+      "sceneCanvas": true
+    },
+    "cheeseEmpty": {
+      "sprite": "spr_ralsei_eat_cheese",
+      "frames": [3,0],
+      "frameTicks": [9,20],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "props": [
+        {
+          "sprite": "spr_susie_eat_cheese",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "behind": true,
+          "frames": [3,0]
+        },
+        {
+          "sprite": "spr_green_plate",
+          "frame": 0,
+          "x": 24,
+          "y": 22,
+          "behind": false
+        },
+        {
+          "sprite": "spr_cheese_smallening",
+          "frame": 3,
+          "x": 27,
+          "y": 14,
+          "behind": false
+        },
+        {
+          "sprite": "spr_susie_eat_cheese_front",
+          "x": 29,
+          "y": -14,
+          "frame": 0,
+          "frames": [3,0]
+        }
+      ],
+      "fadeOutTicks": 7,
+      "sceneCanvas": true
+    },
+    "blackStageReady": {
+      "sprite": "spr_ralseib_idle",
+      "frames": [0,1],
+      "frameTicks": [5,5],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": -1,
+      "offsetY": -2
+    },
+    "lullabyNotes": {
+      "sprite": "spr_ralseib_sing",
+      "frames": [0,1,2],
+      "frameTicks": [5,5,5],
+      "speed": 1,
+      "minLoops": 4,
+      "maxLoops": 4,
+      "offsetX": -1,
+      "offsetY": -2
+    },
+    "twirlTurn": {
+      "sprite": "spr_ralsei_pirouette_hat",
+      "frames": [0,1,2,3,4,5,6],
+      "frameTicks": [6,6,6,6,6,6,6],
+      "speed": 1,
+      "minLoops": 2,
+      "maxLoops": 2,
+      "offsetX": -9,
+      "offsetY": -2
+    },
+    "blackStageRest": {
+      "sprite": "spr_ralseib_idle",
+      "frames": [1,0],
+      "frameTicks": [6,7],
+      "speed": 1,
+      "minLoops": 1,
+      "maxLoops": 1,
+      "offsetX": -1,
+      "offsetY": -2
+    }
+  },
+  "actions": {
+    "soloPose": ["soloPose0","soloPose1","soloPose2","soloPose3","soloPose4","soloPose5"],
+    "wind": ["wind"],
+    "glasses": ["glasses"],
+    "ears": ["ears"],
+    "wave": ["waveStart","waveLoop","waveEnd"],
+    "pourTea": ["teaReachCup","teaPour","teaReturnCup"],
+    "treeStar": ["treePickStar","treeLiftStar","treeAdmire"],
+    "cheese": ["cheeseSet","cheeseBite","cheeseTaste","cheeseLast","cheeseEmpty"],
+    "lullaby": ["blackStageReady","lullabyNotes","blackStageRest"],
+    "pirouette": ["twirlTurn"]
+  },
+  "events": [
+    {
+      "action": "pourTea",
+      "menuChapter": 4,
+      "form": "white",
+      "label": "倒茶"
+    },
+    {
+      "action": "cheese",
+      "menuChapter": 5,
+      "form": "white",
+      "label": "吃奶酪"
+    },
+    {
+      "action": "treeStar",
+      "menuChapter": 5,
+      "form": "white",
+      "label": "装饰小树"
+    },
+    {
+      "action": "lullaby",
+      "menuChapter": 1,
+      "form": "black",
+      "label": "摇篮曲"
+    },
+    {
+      "action": "pirouette",
+      "menuChapter": 5,
+      "form": "black",
+      "label": "单足旋转"
+    },
+    {
+      "action": "soloPose",
+      "menuChapter": 5,
+      "form": "white",
+      "label": "旋转Pose"
+    }
+  ],
+  "ambient": {
+    "playForFleetHead": true,
+    "playForFleetMembers": true,
+    "playForDispersedFleet": true,
+    "playOutsideFleet": true,
+    "intervalSecondsMin": 10,
+    "intervalSecondsMax": 60,
+    "avoidRecentCount": 1,
+    "playSolo": true
+  },
+  "menuHotkey": "Ctrl+Alt+Shift+R",
+  "fleetHotkey": "Ctrl+G",
+  "menuHotkeyAllModes": true
+}

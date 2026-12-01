@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:b5121cbb4bda1a0c7843ea770851707a2e8a31d668170f24e7eddd9141d00c04",
+  "kind": "sprite",
+  "name": "spr_ralsei_funnyface",
+  "width": 27,
+  "height": 40,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    26,
+    39
+  ],
+  "speed": 3.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/67/67666dbb67a0a84960325036a1395a5a6d1b7f3bf3c5c1ae81761ceead28e515.png",
+      "pixel_sha256": "67666dbb67a0a84960325036a1395a5a6d1b7f3bf3c5c1ae81761ceead28e515",
+      "width": 27,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        27,
+        40
+      ],
+      "source": [
+        905,
+        1627,
+        27,
+        40
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/44/44392bb180eac8ef9bf043c05ddaa759ef0dcba1bca29da084e1ae491ecb9e12.png",
+      "pixel_sha256": "44392bb180eac8ef9bf043c05ddaa759ef0dcba1bca29da084e1ae491ecb9e12",
+      "width": 27,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        27,
+        40
+      ],
+      "source": [
+        905,
+        96,
+        27,
+        40
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/e9/e912509e64816290b42cd170be3dd564a6f75057440e706adb2f6fc77e3da1eb.png",
+      "pixel_sha256": "e912509e64816290b42cd170be3dd564a6f75057440e706adb2f6fc77e3da1eb",
+      "width": 27,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        21,
+        40
+      ],
+      "source": [
+        1448,
+        237,
+        21,
+        40
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 4656
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

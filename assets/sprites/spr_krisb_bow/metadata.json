@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:c3aec5824378a397eb805495dbd818892198fb0a1b37105f3666953ac68cfa57",
+  "kind": "sprite",
+  "name": "spr_krisb_bow",
+  "width": 32,
+  "height": 40,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    5,
+    4,
+    29,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/35/350683d8467a1d4e6c5717b6d061139cefc7da9ff15562abc1f16a9ff413a6ee.png",
+      "pixel_sha256": "350683d8467a1d4e6c5717b6d061139cefc7da9ff15562abc1f16a9ff413a6ee",
+      "width": 32,
+      "height": 40,
+      "target": [
+        0,
+        0,
+        32,
+        40
+      ],
+      "source": [
+        1695,
+        1510,
+        32,
+        40
+      ],
+      "texture_page": 8
+    }
+  ],
+  "chapters": [
+    1,
+    2
+  ],
+  "resource_indices": {
+    "1": 452,
+    "2": 1417
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

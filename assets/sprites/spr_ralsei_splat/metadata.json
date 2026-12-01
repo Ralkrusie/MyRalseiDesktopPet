@@ -1,0 +1,52 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:fbbaa573fb82417fdca2f0ec267428e79edfc68c4b266fb7f98587e24aeea274",
+  "kind": "sprite",
+  "name": "spr_ralsei_splat",
+  "width": 47,
+  "height": 30,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    46,
+    29
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/5d/5ddf4638c0f23c586ede23f73671fa2bd00686a2f2bf7c1e24bd039d6fd0d745.png",
+      "pixel_sha256": "5ddf4638c0f23c586ede23f73671fa2bd00686a2f2bf7c1e24bd039d6fd0d745",
+      "width": 47,
+      "height": 30,
+      "target": [
+        0,
+        0,
+        47,
+        30
+      ],
+      "source": [
+        1366,
+        1654,
+        47,
+        30
+      ],
+      "texture_page": 28
+    }
+  ],
+  "chapters": [
+    3,
+    4,
+    5
+  ],
+  "resource_indices": {
+    "3": 4171,
+    "4": 4765,
+    "5": 6613
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

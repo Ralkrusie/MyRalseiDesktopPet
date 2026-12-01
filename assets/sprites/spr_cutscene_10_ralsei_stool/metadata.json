@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:c208dabd5be9f5a706bf01f0eda6260710d7496bc94f2279f0212bedcd3af63a",
+  "kind": "sprite",
+  "name": "spr_cutscene_10_ralsei_stool",
+  "width": 37,
+  "height": 23,
+  "origin": [
+    11,
+    -15
+  ],
+  "bbox": [
+    0,
+    0,
+    36,
+    22
+  ],
+  "speed": 15.0,
+  "speed_type": "FramesPerSecond",
+  "frames": [
+    {
+      "image": "images/df/df1947f12c720fbca36013a1d4c44e4c4454eee99ef48f521b25c8367015d5ff.png",
+      "pixel_sha256": "df1947f12c720fbca36013a1d4c44e4c4454eee99ef48f521b25c8367015d5ff",
+      "width": 37,
+      "height": 23,
+      "target": [
+        0,
+        0,
+        37,
+        23
+      ],
+      "source": [
+        1016,
+        959,
+        37,
+        23
+      ],
+      "texture_page": 23
+    }
+  ],
+  "chapters": [
+    2
+  ],
+  "resource_indices": {
+    "2": 54
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

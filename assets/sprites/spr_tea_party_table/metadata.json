@@ -1,0 +1,50 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:c8bbb96899c503f26c3c3ca6cb5654c7d1b11408a55e60c58d5eb374d4a86293",
+  "kind": "sprite",
+  "name": "spr_tea_party_table",
+  "width": 73,
+  "height": 43,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    72,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/e5/e5aeaa39feadac59a15c6757e324f991088d6b164f69916d6646977cc8fe4da2.png",
+      "pixel_sha256": "e5aeaa39feadac59a15c6757e324f991088d6b164f69916d6646977cc8fe4da2",
+      "width": 73,
+      "height": 43,
+      "target": [
+        0,
+        0,
+        73,
+        43
+      ],
+      "source": [
+        575,
+        798,
+        73,
+        43
+      ],
+      "texture_page": 35
+    }
+  ],
+  "chapters": [
+    4,
+    5
+  ],
+  "resource_indices": {
+    "4": 5066,
+    "5": 6129
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

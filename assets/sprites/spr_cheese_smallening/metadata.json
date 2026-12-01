@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:63ded1e80cba6d3653c50c85e63b2875f74a499943e5b384eb9ed8d374b41fbb",
+  "kind": "sprite",
+  "name": "spr_cheese_smallening",
+  "width": 21,
+  "height": 20,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    19
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/25/25f12f07738e9f9ecb66b801cb5c0a2fb3942c4eab4c30c598ad4ab48838bfba.png",
+      "pixel_sha256": "25f12f07738e9f9ecb66b801cb5c0a2fb3942c4eab4c30c598ad4ab48838bfba",
+      "width": 21,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        21,
+        20
+      ],
+      "source": [
+        1173,
+        1161,
+        21,
+        20
+      ],
+      "texture_page": 53
+    },
+    {
+      "image": "images/5e/5e851986138c4e302c5e3450868396d6a43c39f76089f8f0af4b11e573f8bf65.png",
+      "pixel_sha256": "5e851986138c4e302c5e3450868396d6a43c39f76089f8f0af4b11e573f8bf65",
+      "width": 21,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        21,
+        20
+      ],
+      "source": [
+        462,
+        1118,
+        21,
+        20
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/c6/c656ef08dde88c9a769bcb7ab55851dbfa962d2c09311f2693234c4dd29b9308.png",
+      "pixel_sha256": "c656ef08dde88c9a769bcb7ab55851dbfa962d2c09311f2693234c4dd29b9308",
+      "width": 21,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        21,
+        20
+      ],
+      "source": [
+        807,
+        1165,
+        21,
+        20
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/6e/6ea1dd33a0161ab39f85f9a5079ff4dd5550c59b7d37a053b61041ea86f629cf.png",
+      "pixel_sha256": "6ea1dd33a0161ab39f85f9a5079ff4dd5550c59b7d37a053b61041ea86f629cf",
+      "width": 21,
+      "height": 20,
+      "target": [
+        0,
+        0,
+        21,
+        20
+      ],
+      "source": [
+        1000,
+        645,
+        21,
+        20
+      ],
+      "texture_page": 58
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7727
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

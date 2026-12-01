@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:133f9daca930305dca5a0b1d5a664f67868f90ceca10a716f44afc57442c96d0",
+  "kind": "sprite",
+  "name": "spr_ralsei_walku_windl",
+  "width": 22,
+  "height": 41,
+  "origin": [
+    2,
+    -3
+  ],
+  "bbox": [
+    4,
+    31,
+    20,
+    39
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/83/835dc483f2db1dd6b716a79dbae08a1168bfec79047ed9756c66a2864178d577.png",
+      "pixel_sha256": "835dc483f2db1dd6b716a79dbae08a1168bfec79047ed9756c66a2864178d577",
+      "width": 22,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        22,
+        41
+      ],
+      "source": [
+        696,
+        1767,
+        22,
+        41
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/c2/c299cee6c8fd678fdf0d0117f9c8bc3604e0e3b997f4bfdef746c4e56ec81944.png",
+      "pixel_sha256": "c299cee6c8fd678fdf0d0117f9c8bc3604e0e3b997f4bfdef746c4e56ec81944",
+      "width": 22,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        22,
+        41
+      ],
+      "source": [
+        696,
+        637,
+        22,
+        41
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/df/dfe927d36c044e78f28511066971f0a8a4e33bfaeae59de49944cc754a8133f2.png",
+      "pixel_sha256": "dfe927d36c044e78f28511066971f0a8a4e33bfaeae59de49944cc754a8133f2",
+      "width": 22,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        22,
+        41
+      ],
+      "source": [
+        696,
+        1335,
+        22,
+        41
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/0b/0b4e159d1bc955fa4102c011051068f7df80ca7d4ed8025ae8067065e85c3ffc.png",
+      "pixel_sha256": "0b4e159d1bc955fa4102c011051068f7df80ca7d4ed8025ae8067065e85c3ffc",
+      "width": 22,
+      "height": 41,
+      "target": [
+        0,
+        0,
+        22,
+        41
+      ],
+      "source": [
+        696,
+        804,
+        22,
+        41
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 1761
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f0bdf9deee94e6af992860a54a54a8db16984429ecd8376b2b6f521fcf6e294b",
+  "kind": "sprite",
+  "name": "spr_tea_party_ralsei_cake_shock",
+  "width": 27,
+  "height": 38,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    0,
+    20,
+    37
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/13/1366862e5ac3b159282f2e9c4d86b355319efc42579ef0b5e6ca4f8c5839db62.png",
+      "pixel_sha256": "1366862e5ac3b159282f2e9c4d86b355319efc42579ef0b5e6ca4f8c5839db62",
+      "width": 27,
+      "height": 38,
+      "target": [
+        0,
+        0,
+        21,
+        38
+      ],
+      "source": [
+        897,
+        2,
+        21,
+        38
+      ],
+      "texture_page": 39
+    }
+  ],
+  "chapters": [
+    4
+  ],
+  "resource_indices": {
+    "4": 1674
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

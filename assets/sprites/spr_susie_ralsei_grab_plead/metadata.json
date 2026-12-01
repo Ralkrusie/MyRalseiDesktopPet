@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:6fad1a71f5154831a232c128a014bd8987ecfd9998585f95dce58217f874d057",
+  "kind": "sprite",
+  "name": "spr_susie_ralsei_grab_plead",
+  "width": 41,
+  "height": 44,
+  "origin": [
+    -31,
+    0
+  ],
+  "bbox": [
+    1,
+    1,
+    38,
+    42
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/7e/7ec11426baabf8adbeec5429665df8aaa6dad4f3e267bff391afeb9a68732cc8.png",
+      "pixel_sha256": "7ec11426baabf8adbeec5429665df8aaa6dad4f3e267bff391afeb9a68732cc8",
+      "width": 41,
+      "height": 44,
+      "target": [
+        1,
+        1,
+        38,
+        42
+      ],
+      "source": [
+        176,
+        1007,
+        38,
+        42
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/76/76a894d8f253e3bc6c769959c450deb0efb8c74475772169eb1c7b6a6ff24b4e.png",
+      "pixel_sha256": "76a894d8f253e3bc6c769959c450deb0efb8c74475772169eb1c7b6a6ff24b4e",
+      "width": 41,
+      "height": 44,
+      "target": [
+        1,
+        1,
+        38,
+        42
+      ],
+      "source": [
+        176,
+        1053,
+        38,
+        42
+      ],
+      "texture_page": 29
+    },
+    {
+      "image": "images/1e/1ed289772f90819dfe3c734a3292e13ab0493f87260f041a9afe20e87d4cfbc2.png",
+      "pixel_sha256": "1ed289772f90819dfe3c734a3292e13ab0493f87260f041a9afe20e87d4cfbc2",
+      "width": 41,
+      "height": 44,
+      "target": [
+        1,
+        1,
+        38,
+        42
+      ],
+      "source": [
+        176,
+        422,
+        38,
+        42
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    3
+  ],
+  "resource_indices": {
+    "3": 368
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}
