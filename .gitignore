@@ -1,7 +1,19 @@
 data/
 *.pdb
 __pycache__/
-verification/**/*.bak
+/verification/
 /.*-build*/
 /.fleet-tools-trial/
 /pet.config.json.bak
+
+# Local reviews and planning notes
+/Ralsei-场景审核.html
+/HANDOFF_V5.md
+/ROADMAP.md
+/tools/ReviewGallery.cs
+/tools/scene-notes.json
+
+# Local builds and release packages
+/Ralsei*.exe
+/Ralsei-64.exe.config
+/Ralsei-*.zip

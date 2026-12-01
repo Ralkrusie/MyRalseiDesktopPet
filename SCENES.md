@@ -1,6 +1,6 @@
 # Ralsei 桌宠场景图鉴
 
-[动图审核页](Ralsei-场景审核.html) 收录白羊和黑羊的 59 个场景，可搜索编号、拖动进度、改名和试听。桌宠右键菜单按 `I` 进入「场景动画」，再按编号点播。例如 `B6` 表示第二章的「换下管家服」。菜单也收录三个白羊动作，`B9` 挥挥手、`CD` 推眼镜、`D0` 摆弄耳朵。右键动画名称可加入「收藏动画」，双击角色可切换形态。
+桌宠右键菜单按 `I` 进入「场景动画」，再按编号点播。例如 `B6` 表示第二章的「换下管家服」。菜单也收录三个白羊动作，`B9` 挥挥手、`CD` 推眼镜、`D0` 摆弄耳朵。右键动画名称可加入「收藏动画」，双击角色可切换形态。
 
 ## 第一章
 
@@ -9,7 +9,7 @@
 | `A1` | 坐下 | 黑羊 | 2.57 | chapter1/gml_Object_obj_elevatorcontroller_Step_0.gml:456–505、640–663。电梯上行时黑羊从正面坐下，固定在 sit 第 2 帧；抵达后按 -0.25 收起坐姿，再换正面原图。节选黑羊镜头，缩短电梯里的对白。 |
 | `A2` | 战斗胜利 | 黑羊 | 2.57 | chapter1/gml_Object_obj_heroparent_Create_0.gml:125–139、gml_Object_obj_heroparent_Draw_0.gml:170–186。胜利状态从第 0 帧起以 0.334 帧/tick 播完戴帽 victory 全部 17 帧，随后改用右向站姿。桌宠取每张 3 ticks，沿同一原点展示尾段轻微起伏。 |
 | `A3` | 被Kris拥抱 | 黑羊 | 3.68 | chapter1/gml_Object_obj_dummyenemy_Step_0.gml:879–997。选拥抱 Ralsei 时 Kris 从左侧靠近，目标相对黑羊原点为 (-24,+10) 个游戏像素；原游戏将图放大两倍。黑羊转左脸红，Kris 以 0.25 张/tick 伸手、停留、以 -0.25 松手，再返回。桌宠截短行程并保留 15 ticks 的接近和退回。 |
-| `A4` | 行深礼 | 黑羊 | 2.90 | chapter1/gml_Object_obj_checkers_enemy_Step_0.gml:455–547、gml_Object_obj_checkers_enemy_Draw_0.gml:37–48。二人同时俯身，戴冠棋子随后以 0.5 帧/tick 回礼；对话结束后一齐恢复。此处同框取三人，压紧战斗站位并保留首轮回礼。 桌宠按审核意见保留两次棋子回礼。 第一次回礼末帧停 4 tick，第二次保留 12 tick。 |
+| `A4` | 行深礼 | 黑羊 | 2.90 | chapter1/gml_Object_obj_checkers_enemy_Step_0.gml:455–547、gml_Object_obj_checkers_enemy_Draw_0.gml:37–48。二人同时俯身，戴冠棋子随后以 0.5 帧/tick 回礼；对话结束后一齐恢复。此处同框取三人，压紧战斗站位并保留首轮回礼。 桌宠保留两次棋子回礼。 第一次回礼末帧停 4 tick，第二次保留 12 tick。 |
 | `A5` | 治疗祷言 | 黑羊 | 2.55 | chapter1/gml_Object_obj_heroparent_Create_0.gml:125–139、gml_Object_obj_heroparent_Draw_0.gml:14–18、37–43、101–121，gml_Object_obj_heroparent_Alarm_4.gml:1–7、gml_GlobalScript_scr_spell.gml:36–64。使用第一章戴帽的 spellready，按每帧五拍蓄力两轮，随即出手。出手图每两拍推进一张，第 15 拍闹钟执行咒语、清除施法状态，所以取 0–7 帧，随后恢复战斗待机。脚边光环、抬手时的金色小星均在角色原帧上；节选施术者一侧，受术对象在画外。 |
 | `A6` | 摇篮曲 | 黑羊 | 2.78 | 对 Ponman 唱摇篮曲。三张原帧带着口形和粉色音符，每张 5 ticks，桌宠取四轮，开头和末尾各留一小段无音符的姿势。 |
 
