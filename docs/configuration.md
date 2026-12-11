@@ -6,6 +6,8 @@
 
 | 配置项 | 默认值 | 含义 |
 | --- | --- | --- |
+| `obsEnabled` | false | 启动本机 OBS 浏览器源，同步所选屏幕上的桌宠。 |
+| `showObsMenu` | false | 在桌宠和托盘的一级菜单显示「OBS 采集显示器」。 |
 | `interaction.hoverDelaySeconds` | 0.45 | 鼠标停留多久开始注视，单位为秒 |
 | `interaction.petCooldownSeconds` | 4 | 两次抚摸回应的最短间隔，单位为秒 |
 | `interaction.followHoverFadeSeconds` | 0.18 | 降低和恢复不透明度的渐变时长，范围 0–3 秒。0 表示立即切换。 |

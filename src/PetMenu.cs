@@ -70,11 +70,12 @@ namespace RalseiPet
             followSettings.DropDownItems.Add(through);
             followSettings.DropDownOpening += delegate { through.Checked = FleetClickThrough; };
             var companions = BuildCompanionManagementMenu();
+            var obsDisplay = BuildObsDisplayMenu();
             result.Items.AddRange(new ToolStripItem[] {
                 identity, dismissMenu, new ToolStripSeparator(), followMouse, followSettings, first, join, directAdd, tail, sendTail, last, styles, manager, fleetGhost,
                 departureSeparator, leave, sendBack,
                 new ToolStripSeparator(), scenes, favorites, BuildMovementMenu(), appearance,
-                new ToolStripSeparator(), companions, settings,
+                new ToolStripSeparator(), companions, obsDisplay, settings,
                 new ToolStripMenuItem("退出桌宠程序(&X)", null, delegate { ExitApplication(); }) { Name = "exitApplication" }
             });
             foreach (ToolStripItem item in result.Items)
@@ -88,6 +89,7 @@ namespace RalseiPet
                 first.Available = member && (head || FleetDispersed);
                 last.Available = member && !head && !FleetDispersed;
                 identity.Available = companions.Available = config.multiplayerEnabled;
+                obsDisplay.Available = config.showObsMenu;
                 followMouse.Available = followSettings.Available = !config.multiplayerEnabled;
                 followMouse.Checked = saved.isFollowingMouse;
                 join.Available = config.multiplayerEnabled && !member;

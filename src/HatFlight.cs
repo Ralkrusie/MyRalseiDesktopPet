@@ -70,6 +70,10 @@ namespace RalseiPet
             get { CreateParams cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x20 | 0x08000000 | 0x80; return cp; }
         }
         byte shownAlpha;
+        internal void AddObsSprite(ObsSnapshot snapshot)
+        {
+            if (Visible) snapshot.Add(Handle, surface, Location, shownAlpha);
+        }
         internal bool ContainsInk(Point screen)
         {
             return Visible && surface.ContainsInk(screen.X - Left, screen.Y - Top);

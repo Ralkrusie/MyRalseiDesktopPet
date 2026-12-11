@@ -145,12 +145,22 @@ namespace RalseiPet
             Log("window", new { x = Left, y = Top, width = Width, height = Height, scale = saved.scale, form = saved.form,
                 extendedStyle = Native.GetWindowLong(Handle, -20), style = Native.GetWindowLong(Handle, -16) });
             timer.Start();
-            if (!IsInvitedCompanion) companionRoster.Restore();
+            if (!IsInvitedCompanion)
+            {
+                companionRoster.Restore();
+                if (config.obsEnabled || StartObsForSession) EnableObs();
+            }
         }
         protected override void OnPaintBackground(PaintEventArgs e) { }
         protected override void OnPaint(PaintEventArgs e) { }
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == EnableObsMessage && !IsInvitedCompanion && !closing)
+            {
+                BeginInvoke((Action)EnableObs);
+                m.Result = new IntPtr(1);
+                return;
+            }
             if (m.Msg == OpenThroughMenu)
             {
                 if (clickThrough && !EffectiveGhostMode) ShowPetMenu(rightRelease);
@@ -413,9 +423,27 @@ namespace RalseiPet
             }
             catch (Exception ex) { MessageBox.Show(this, "配置未应用，继续使用原配置。\n\n" + ex.Message, WindowTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
-        void ApplyConfig(PetConfig candidate, AssetBank replacement)
+        void ApplyConfig(PetConfig candidate, AssetBank replacement, Action persist = null)
         {
             bool modeChanged = config.multiplayerEnabled != candidate.multiplayerEnabled;
+            ObsOverlay started = null;
+            try
+            {
+                if (candidate.obsEnabled && obsOverlay == null) started = new ObsOverlay(this);
+                if (persist != null) persist();
+            }
+            catch
+            {
+                if (started != null) started.Dispose();
+                replacement.Dispose();
+                throw;
+            }
+            if (started != null) obsOverlay = started;
+            if (config.obsEnabled && !candidate.obsEnabled && obsOverlay != null)
+            {
+                obsOverlay.Dispose();
+                obsOverlay = null;
+            }
             AssetBank previous = companionRoster.PrimaryCompanion.assets;
             foreach (PetWindow member in Companions) member.PrepareConfigChange();
             foreach (PetWindow member in Companions)
@@ -613,6 +641,7 @@ namespace RalseiPet
             if (disposing)
             {
                 closing = true;
+                if (obsOverlay != null) { obsOverlay.Dispose(); obsOverlay = null; }
                 if (!IsInvitedCompanion) companionRoster.CloseCompanions();
                 StopSceneSound();
                 ReleaseMouseHook();

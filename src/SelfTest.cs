@@ -13,6 +13,51 @@ namespace RalseiPet
             if (!ok) throw new Exception("FAILED: " + name);
             checks.Add(name);
         }
+        static void TestObsOverlay()
+        {
+            var primary = System.Windows.Forms.Screen.PrimaryScreen;
+            Check(PetWindow.ObsDisplayBounds(null, null) == primary.Bounds, "An unconfigured OBS source follows the primary display");
+            foreach (var screen in System.Windows.Forms.Screen.AllScreens)
+            {
+                Check(PetWindow.ObsDisplayBounds(null, screen.DeviceName) == screen.Bounds,
+                    "OBS uses the selected desktop bounds for " + screen.DeviceName);
+                const string prefix = @"\\.\DISPLAY";
+                if (screen.DeviceName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    Check(PetWindow.ObsDisplayBounds(screen.DeviceName.Substring(prefix.Length), "disconnected") == screen.Bounds,
+                        "A pinned OBS URL overrides the menu display for " + screen.DeviceName);
+            }
+            Check(PetWindow.ObsDisplayBounds(null, "disconnected").IsEmpty,
+                "A disconnected selected display leaves the OBS source transparent");
+            var monitor = new Rectangle(-1600, 120, 1600, 900);
+            var known = new HashSet<int>();
+            var reader = new System.Web.Script.Serialization.JavaScriptSerializer();
+            using (var bitmap = new Bitmap(2, 1))
+            {
+                bitmap.SetPixel(1, 0, Color.FromArgb(128, 255, 0, 0));
+                using (var surface = new Surface(bitmap, 2))
+                {
+                    var snapshot = new ObsSnapshot(monitor, known);
+                    snapshot.Add(new IntPtr(1), surface, new Point(-1500, 220), 255);
+                    var initial = reader.Deserialize<Dictionary<string, object>>(snapshot.Encode(true));
+                    var images = (Dictionary<string, object>)initial["images"];
+                    using (var stream = new MemoryStream(Convert.FromBase64String((string)images[surface.FrameId.ToString()])))
+                    using (var png = new Bitmap(stream))
+                        Check(png.Size == new Size(4, 2) && png.GetPixel(0, 0).A == 0 && png.GetPixel(2, 1).A == 128 &&
+                            png.GetPixel(2, 1).R >= 254, "OBS exports scaled sprite pixels with their original alpha");
+
+                    snapshot = new ObsSnapshot(monitor, known);
+                    snapshot.Add(new IntPtr(1), surface, new Point(-1400, 320), 89);
+                    snapshot.Add(new IntPtr(2), surface, new Point(-1300, 320), 0);
+                    snapshot.Add(new IntPtr(3), surface, new Point(100, 320), 255);
+                    var moved = reader.Deserialize<Dictionary<string, object>>(snapshot.Encode(false));
+                    var sprites = (System.Collections.ArrayList)moved["sprites"];
+                    var sprite = (Dictionary<string, object>)sprites[0];
+                    Check(sprites.Count == 1 && (int)sprite["x"] == 200 && (int)sprite["y"] == 200 &&
+                        (int)sprite["alpha"] == 89 && ((Dictionary<string, object>)moved["images"]).Count == 0,
+                        "OBS updates position and opacity on a cached frame and omits invisible or off-monitor pets");
+                }
+            }
+        }
         public static int Run(string root)
         {
             string report = Path.Combine(root, "verification", "self-test.json");
@@ -34,6 +79,7 @@ namespace RalseiPet
                 TestEvents(config);
                 TestWalking(config);
                 TestInteraction(config);
+                TestObsOverlay();
 
                 ClickTracker clicks = new ClickTracker();
                 Size tolerance = new Size(4, 4);

@@ -20,6 +20,9 @@ namespace RalseiPet
 menuHotkey 菜单快捷键|选择组合键。在鼠标所在的位置打开桌宠菜单。
 fleetHotkey 舰队解散／舰队集合|同一个组合键切换舰队状态。集合会打断所有队员的动作，队外伙伴继续原来的活动。
 multiplayerEnabled 多人模式|开启后可以邀请伙伴、组建舰队。关闭时只显示一只桌宠，再开启会恢复伙伴和舰队名单。
+obsEnabled 启用 OBS 浏览器源|在 OBS 的浏览器来源中使用 http://127.0.0.1:17645/，同步桌宠的位置、动画和透明度。
+showObsMenu 在一级菜单显示 OBS 设置|在桌宠右键菜单和托盘菜单显示「OBS 采集显示器」，方便直播时切屏。
+obsDisplayName 采集显示器|选择默认网址要同步的屏幕。带有 ?display= 编号的网址始终使用指定屏幕。
 playSolo 自动播放收藏动画|单宠待机或跟随停稳后，随机播放适合当前形态的收藏动画。
 fleetFollowStyle 跟随方式|选择普通、弹簧或路径跟随，与右键菜单同步。
 fleetClickThrough 跟随时左键穿透|跟随时，左键可以点击桌宠下方的窗口。

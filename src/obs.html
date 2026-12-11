@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Ralsei 桌宠 · OBS</title>
+<style>
+  html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent }
+  canvas { display: block; image-rendering: pixelated }
+</style>
+<canvas></canvas>
+<script>
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const images = new Map();
+  const events = new EventSource('/events' + location.search);
+  let state = null;
+  let pending = false;
+
+  function paint() {
+    pending = false;
+    if (canvas.width !== innerWidth || canvas.height !== innerHeight) {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    if (state && state.sprites.some(s => !images.get(s.id)?.naturalWidth)) return;
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!state || !state.width || !state.height) return;
+    ctx.scale(canvas.width / state.width, canvas.height / state.height);
+    ctx.imageSmoothingEnabled = false;
+    for (const sprite of state.sprites) {
+      ctx.globalAlpha = sprite.alpha / 255;
+      ctx.drawImage(images.get(sprite.id), sprite.x, sprite.y, sprite.w, sprite.h);
+    }
+  }
+
+  function schedulePaint() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(paint);
+    }
+  }
+
+  events.onmessage = event => {
+    state = JSON.parse(event.data);
+    if (state.reset) images.clear();
+    for (const [id, png] of Object.entries(state.images)) {
+      const image = new Image();
+      image.onload = schedulePaint;
+      image.src = 'data:image/png;base64,' + png;
+      images.set(Number(id), image);
+    }
+    schedulePaint();
+  };
+  events.onerror = () => { state = null; images.clear(); schedulePaint(); };
+  addEventListener('resize', schedulePaint);
+</script>
+</html>

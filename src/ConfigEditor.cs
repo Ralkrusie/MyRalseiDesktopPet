@@ -25,7 +25,7 @@ namespace RalseiPet
                     PetConfig candidate = PetConfig.LoadText(root, draft);
                     CheckMenuShortcut(candidate);
                     AssetBank replacement = new AssetBank(root, candidate);
-                    try
+                    ApplyConfig(candidate, replacement, delegate
                     {
                         if (File.ReadAllText(path) != original)
                             throw new IOException("文件已被其他程序修改。请关闭并重新打开设置窗口，以载入文件里的修改。");
@@ -37,12 +37,10 @@ namespace RalseiPet
                             original = draft;
                         }
                         finally { if (File.Exists(temp)) File.Delete(temp); }
-                    }
-                    catch { replacement.Dispose(); throw; }
-                    ApplyConfig(candidate, replacement);
+                    });
                 }, config, companionRoster.PrimaryCompanion.saved.windEnabled, SetWindEnabled, companionRoster.PrimaryCompanion.saved.automaticIdle))
                 {
-                    dialog.BindFleetSettings(this);
+                    dialog.BindPetSettings(this);
                     if (dialog.ShowDialog(this) == DialogResult.Retry) ReloadConfig();
                 }
             }
@@ -75,11 +73,16 @@ namespace RalseiPet
         bool initialThrough;
         readonly Dictionary<string,object> fleetDraft = new Dictionary<string,object>();
 
-        internal void BindFleetSettings(PetWindow owner)
+        readonly Dictionary<string,object> obsDraft = new Dictionary<string,object>();
+        string initialObsDisplay;
+        bool ObsDisplayChanged { get { return fleetSettingsOwner != null && (string)obsDraft["obsDisplayName"] != initialObsDisplay; } }
+
+        internal void BindPetSettings(PetWindow owner)
         {
             fleetSettingsOwner = owner;
             fleetDraft["fleetFollowStyle"] = initialStyle = owner.FleetFollowStyle;
             fleetDraft["fleetClickThrough"] = initialThrough = owner.FleetClickThrough;
+            obsDraft["obsDisplayName"] = initialObsDisplay = owner.ObsDisplayName;
         }
         bool FleetSettingsChanged
         {
@@ -158,7 +161,7 @@ namespace RalseiPet
                 AutoSize = true, Location = new Point(D(65), D(30)) });
             int top = 80;
             NavGroup("常用设置", ref top, "外观与声音", "鼠标与移动", "收藏播放", "快捷键");
-            var advanced = new List<string> { "跟随参数", "移动参数", "风向系统", "动画播放" };
+            var advanced = new List<string> { "跟随参数", "移动参数", "风向系统", "动画播放", "OBS" };
             if (ExtensionGroups().Any()) advanced.Add("扩展参数");
             NavGroup("高级设置", ref top, advanced.ToArray());
             var openFile = new Button { Text = "打开配置文件…", AutoSize = true, Name = "openConfigFile",
@@ -174,7 +177,7 @@ namespace RalseiPet
             reload.FlatAppearance.BorderColor = openFile.FlatAppearance.BorderColor;
             reload.Click += delegate {
                 if (!Commit()) return;
-                if ((Json.Encode(data) != lastSaved || FleetSettingsChanged || (bool)windDraft["windEnabled"] != lastSavedWind) &&
+                if ((Json.Encode(data) != lastSaved || FleetSettingsChanged || ObsDisplayChanged || (bool)windDraft["windEnabled"] != lastSavedWind) &&
                     MessageBox.Show(this, "放弃此窗口中未保存的修改并重新读取配置？", "重新读取配置",
                         MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
                 DialogResult = DialogResult.Retry;
@@ -243,6 +246,8 @@ namespace RalseiPet
             AddMissing(data, "menuHotkeyAllModes", defaults.menuHotkeyAllModes);
             AddMissing(data, "fleetHotkey", animationCatalog.fleetHotkey);
             AddMissing(data, "multiplayerEnabled", animationCatalog.multiplayerEnabled);
+            AddMissing(data, "obsEnabled", defaults.obsEnabled);
+            AddMissing(data, "showObsMenu", defaults.showObsMenu);
             AddMissing(data, "sceneSoundsEnabled", defaults.sceneSoundsEnabled);
             AddMissing(data, "muteGhostSounds", defaults.muteGhostSounds);
             AddMissing(data, "opacityPercent", defaults.opacityPercent);
@@ -296,7 +301,7 @@ namespace RalseiPet
                 bool wind = (bool)windDraft["windEnabled"];
                 bool windChanged = saveWind != null && wind != lastSavedWind;
                 feedback.ForeColor = Accent;
-                if (current == lastSaved && !windChanged && !FleetSettingsChanged) { feedback.Text = "没有待保存的修改"; return; }
+                if (current == lastSaved && !windChanged && !FleetSettingsChanged && !ObsDisplayChanged) { feedback.Text = "没有待保存的修改"; return; }
                 if (current != lastSaved)
                 {
                     save(Format(data,0) + Environment.NewLine);
@@ -309,6 +314,12 @@ namespace RalseiPet
                     lastSavedWind = wind;
                 }
                 SaveFleetSettings();
+                if (ObsDisplayChanged)
+                {
+                    string display = (string)obsDraft["obsDisplayName"];
+                    fleetSettingsOwner.SaveObsDisplay(display);
+                    initialObsDisplay = display;
+                }
                 feedback.Text = "已保存并应用  " + DateTime.Now.ToString("HH:mm:ss");
             }
             catch (Exception ex)
@@ -365,6 +376,11 @@ namespace RalseiPet
             var m = Map("movement"); var i = Map("interaction");
             switch (name)
             {
+                case "OBS":
+                    Group("浏览器源", data, "obsEnabled");
+                    if (fleetSettingsOwner != null) Group("屏幕", obsDraft, "obsDisplayName");
+                    Group("菜单", data, "showObsMenu");
+                    break;
                 case "外观与声音":
                     Group("伙伴", data, "multiplayerEnabled");
                     var appearance = GroupCard("桌宠外观");
@@ -682,6 +698,15 @@ namespace RalseiPet
         Control MakeInput(Dictionary<string,object> source,string key,string label)
         {
             object v = source[key];
+            if (key == "obsDisplayName")
+            {
+                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(230),
+                    DisplayMember = "Value", ValueMember = "Key", DataSource = PetWindow.ObsDisplayChoices((string)v) };
+                box.BindingContext = new BindingContext();
+                box.SelectedValue = (string)v;
+                box.SelectionChangeCommitted += delegate { source[key] = (string)box.SelectedValue; };
+                return box;
+            }
             if (key == "menuHotkey" || key == "fleetHotkey") return MenuKey.Editor(v as string, D, value => source[key] = value);
             if (key == "fleetFollowStyle")
             {

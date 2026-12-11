@@ -23,6 +23,9 @@ namespace RalseiPet
         [DllImport("gdi32.dll")] internal static extern bool DeleteDC(IntPtr dc);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern IntPtr FindWindow(string className, string title);
         [DllImport("user32.dll")] internal static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] internal static extern IntPtr SendMessageTimeout(IntPtr hwnd, int msg, IntPtr w, IntPtr l, uint flags, uint timeout, out IntPtr result);
+        internal delegate bool EnumWindowProc(IntPtr window, IntPtr parameter);
+        [DllImport("user32.dll")] internal static extern bool EnumWindows(EnumWindowProc callback, IntPtr parameter);
         [DllImport("user32.dll")] internal static extern bool SetForegroundWindow(IntPtr hwnd);
         [DllImport("user32.dll")] internal static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
         [DllImport("user32.dll")] internal static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
@@ -42,7 +45,7 @@ namespace RalseiPet
 
     internal sealed class Surface : IDisposable
     {
-        IntPtr dc, bitmap, previous;
+        IntPtr dc, bitmap, previous, bits;
         readonly int width, height;
         readonly int scale;
         readonly bool[] ink;
@@ -59,7 +62,6 @@ namespace RalseiPet
                 dc = Native.CreateCompatibleDC(IntPtr.Zero);
                 if (dc == IntPtr.Zero) throw new Win32Exception();
                 Native.BitmapInfo info = new Native.BitmapInfo { size = 40, width = width, height = -height, planes = 1, bitCount = 32 };
-                IntPtr bits;
                 bitmap = Native.CreateDIBSection(dc, ref info, 0, out bits, IntPtr.Zero, 0);
                 if (bitmap == IntPtr.Zero) throw new Win32Exception();
                 byte[] pixels = AssetBank.ScalePixels(frame, scale);
@@ -81,6 +83,23 @@ namespace RalseiPet
         {
             return x >= 0 && x < width && y >= 0 && y < height && ink[(y / scale) * (width / scale) + x / scale];
         }
+        static int nextFrameId;
+        internal readonly int FrameId = System.Threading.Interlocked.Increment(ref nextFrameId);
+        string obsPng;
+        internal string ObsPng()
+        {
+            if (obsPng == null)
+            {
+                using (var image = new Bitmap(width, height, width * 4, System.Drawing.Imaging.PixelFormat.Format32bppPArgb, bits))
+                using (var stream = new System.IO.MemoryStream())
+                {
+                    image.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                    obsPng = Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length);
+                }
+            }
+            return obsPng;
+        }
+        internal System.Drawing.Size PixelSize { get { return new System.Drawing.Size(width, height); } }
         public void Present(IntPtr hwnd, System.Drawing.Point location, byte alpha = 255)
         {
             Native.Point dest = new Native.Point(location.X, location.Y), origin = new Native.Point(0, 0);

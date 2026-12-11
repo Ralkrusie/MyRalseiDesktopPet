@@ -14,19 +14,31 @@ namespace RalseiPet
             try
             {
                 if (Array.IndexOf(args, "--self-test") >= 0) return SelfTest.Run(root);
+                bool obs = Array.IndexOf(args, "--obs") >= 0;
                 bool first;
                 using (Mutex mutex = new Mutex(true, "Local\\RalseiDesktopPetV1", out first))
                 {
                     if (!first)
                     {
                         IntPtr existing = Native.FindWindow(null, PetWindow.WindowTitle);
-                        if (existing != IntPtr.Zero) Native.PostMessage(existing, 0x8001, IntPtr.Zero, IntPtr.Zero);
+                        if (obs)
+                        {
+                            IntPtr result;
+                            if (existing == IntPtr.Zero || Native.SendMessageTimeout(existing, PetWindow.EnableObsMessage,
+                                IntPtr.Zero, IntPtr.Zero, 2, 1500, out result) == IntPtr.Zero || result == IntPtr.Zero)
+                                MessageBox.Show("请先从托盘退出正在运行的桌宠，再启动新版 Ralsei.exe。", PetWindow.WindowTitle);
+                        }
+                        else if (existing != IntPtr.Zero) Native.PostMessage(existing, 0x8001, IntPtr.Zero, IntPtr.Zero);
                         return 0;
                     }
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
                     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-                    using (PetWindow pet = new PetWindow(root, Array.IndexOf(args, "--trace") >= 0, Array.IndexOf(args, "--inspect") >= 0)) Application.Run(pet);
+                    using (PetWindow pet = new PetWindow(root, Array.IndexOf(args, "--trace") >= 0, Array.IndexOf(args, "--inspect") >= 0))
+                    {
+                        pet.StartObsForSession = obs;
+                        Application.Run(pet);
+                    }
                     mutex.ReleaseMutex();
                 }
                 return 0;

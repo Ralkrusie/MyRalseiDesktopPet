@@ -45,10 +45,11 @@ namespace RalseiPet
             };
             var manage = new FleetManagementMenu(this);
             var exitGhost = new ToolStripMenuItem("退出幽魂") { Name = "exitGhost" };
+            var obsDisplay = BuildObsDisplayMenu();
             var dismissMenu = new ToolStripMenuItem("什么也不做", null, delegate { trayMenu.Close(); })
                 { Name = "dismissMenu", ShortcutKeyDisplayString = "Esc" };
             trayMenu.Items.AddRange(new ToolStripItem[] { dismissMenu, new ToolStripSeparator(), exitGhost, toggle, choose, manage, BuildCompanionManagementMenu(),
-                new ToolStripMenuItem("全局设置…", null, delegate { EditConfig(); }),
+                obsDisplay, new ToolStripMenuItem("全局设置…", null, delegate { EditConfig(); }),
                 new ToolStripSeparator(), new ToolStripMenuItem("退出桌宠程序", null, delegate { ExitApplication(); }) });
             trayMenu.Opening += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
                 if (!config.multiplayerEnabled)
@@ -58,6 +59,7 @@ namespace RalseiPet
                     return;
                 }
                 menuFollowPointer = pointerPosition();
+                obsDisplay.Available = config.showObsMenu;
                 FillGhostRecovery(exitGhost);
                 choose.Available = FleetMembers.Count == 0;
                 manage.Available = toggle.Available = FleetMembers.Count > 0;

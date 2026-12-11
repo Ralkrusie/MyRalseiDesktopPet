@@ -1,5 +1,7 @@
 {
   "multiplayerEnabled": false,
+  "obsEnabled": false,
+  "showObsMenu": false,
   "sceneSoundsEnabled": false,
   "muteGhostSounds": true,
   "finalFrameHoldEnabled": true,

@@ -90,6 +90,8 @@ namespace RalseiPet
     public sealed class PetConfig
     {
         public bool multiplayerEnabled { get; set; }
+        public bool obsEnabled { get; set; }
+        public bool showObsMenu { get; set; }
         public int defaultScale { get; set; }
         public int opacityPercent { get; set; }
         public bool sceneSoundsEnabled { get; set; }
@@ -367,6 +369,7 @@ namespace RalseiPet
         public bool soloFollowEnabled { get; set; }
         public bool fleetClickThrough { get; set; }
         public bool ghostMode { get; set; }
+        public string obsDisplayName { get; set; }
         // The main profile records the order.
         public List<int> fleetSlots { get; set; }
         public bool fleetDispersed { get; set; }
