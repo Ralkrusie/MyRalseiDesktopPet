@@ -8,6 +8,7 @@ namespace RalseiPet
     {
         const int MenuHotKeyId = 1;
         const int FleetHotKeyId = 3;
+        const string MenuFallback = "Ctrl+Alt+Shift+R";
         NotifyIcon trayIcon;
         PetMenu trayMenu;
         Icon trayImage;
@@ -31,7 +32,7 @@ namespace RalseiPet
         {
             trayImage = Icon.ExtractAssociatedIcon(typeof(PetWindow).Assembly.Location);
             trayMenu = new PetMenu();
-            var toggle = new ToolStripMenuItem("舰队解散", null, delegate { ToggleFleetGathering(); }) { Name = "trayToggleFleetGathering" };
+            var toggle = GatheringItem("trayToggleFleetGathering");
             var choose = new ToolStripMenuItem("选择队首并开始跟随") { Name = "chooseFleetHead" };
             choose.DropDownItems.Add("选择桌宠");
             choose.DropDownOpening += delegate {
@@ -63,8 +64,7 @@ namespace RalseiPet
                 FillGhostRecovery(exitGhost);
                 choose.Available = FleetMembers.Count == 0;
                 manage.Available = toggle.Available = FleetMembers.Count > 0;
-                toggle.Text = FleetDispersed ? "舰队集合" : "舰队解散";
-                toggle.ShortcutKeyDisplayString = fleetShortcut ?? "";
+                SetGatheringCaption(toggle, "");
             };
             trayMenu.Closed += delegate { if (!MenuVisible) menuFollowPointer = null; };
             trayIcon = new NotifyIcon { Icon = trayImage, ContextMenuStrip = trayMenu, Text = WindowTitle };
@@ -89,10 +89,10 @@ namespace RalseiPet
             }
             foreach (PetWindow member in Companions)
             {
-                if (member.saved.isFollowingMouse || !member.saved.ghostMode) continue;
+                if (member.FollowingMouse || !member.saved.ghostMode) continue;
                 PetWindow target = member;
                 group.DropDownItems.Add(new ToolStripMenuItem(target.CompanionName, null, delegate {
-                    if (!target.IsDisposed && !target.closing && !target.saved.isFollowingMouse)
+                    if (!target.IsDisposed && !target.closing && !target.FollowingMouse)
                         target.SetPersonalGhost(false);
                 }) { Tag = target });
             }
@@ -133,7 +133,7 @@ namespace RalseiPet
                 MessageBox.Show(this, "无法保存伙伴幽魂设置。\n" + ex.Message, WindowTitle);
                 return;
             }
-            if (config.multiplayerEnabled && saved.isFollowingMouse) return;
+            if (config.multiplayerEnabled && FollowingMouse) return;
             RefreshGhostEffects();
             UpdateMenuShortcut();
             if (enabled) ShowGhostRecoveryHint(config.multiplayerEnabled ? CompanionName : "桌宠");
@@ -181,11 +181,13 @@ namespace RalseiPet
         void CheckMenuShortcut(PetConfig candidate)
         {
             if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.CheckMenuShortcut(candidate); return; }
-            if (candidate.multiplayerEnabled && candidate.fleetHotkey != config.fleetHotkey && !CanRegisterKey(candidate.fleetHotkey))
-                throw new InvalidOperationException("舰队解散／舰队集合快捷键 " + candidate.fleetHotkey + " 已被占用。");
-            if (candidate.menuHotkey == config.menuHotkey && candidate.menuHotkeyAllModes == config.menuHotkeyAllModes) return;
+            bool followChanged = candidate.fleetHotkey != config.fleetHotkey;
+            if (followChanged && !CanRegisterKey(candidate.fleetHotkey))
+                throw new InvalidOperationException("跟随／舰队快捷键 " + candidate.fleetHotkey + " 已被占用。");
+            if (candidate.menuHotkey == config.menuHotkey && candidate.menuHotkeyAllModes == config.menuHotkeyAllModes &&
+                !(followChanged && candidate.fleetHotkey == menuShortcut)) return;
             if (CanRegisterKey(candidate.menuHotkey) || (candidate.menuHotkey == MenuKey.Default &&
-                (!candidate.multiplayerEnabled || candidate.fleetHotkey != "Ctrl+Alt+Shift+R") && CanRegisterKey("Ctrl+Alt+Shift+R"))) return;
+                candidate.fleetHotkey != MenuFallback && CanRegisterKey(MenuFallback))) return;
             throw new InvalidOperationException("菜单快捷键 " + candidate.menuHotkey + " 已被占用。");
         }
         bool CanRegisterKey(string combination)
@@ -197,32 +199,36 @@ namespace RalseiPet
             return true;
         }
 
-        void UpdateMenuShortcut()
+        void UpdateMenuShortcut(bool retryUnavailable = false)
         {
-            if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.UpdateMenuShortcut(); return; }
+            if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.UpdateMenuShortcut(retryUnavailable); return; }
+            if (retryUnavailable)
+            {
+                if (menuShortcut == null) requestedShortcut = null;
+                if (fleetShortcut == null) requestedFleetKey = null;
+            }
             bool active = config.menuHotkeyAllModes;
             foreach (PetWindow member in Companions)
                 if (member.EffectiveGhostMode) { active = true; break; }
-            if (!active || requestedShortcut != config.menuHotkey || (config.multiplayerEnabled && menuShortcut == config.fleetHotkey)) ReleaseMenuShortcut();
-            bool hasFleet = config.multiplayerEnabled && FleetMembers.Count > 0;
-            if (!hasFleet || requestedFleetKey != config.fleetHotkey) ReleaseFleetShortcut();
-            if (hasFleet && requestedFleetKey == null)
+            if (!active || requestedShortcut != config.menuHotkey || menuShortcut == config.fleetHotkey) ReleaseMenuShortcut();
+            if (!CanToggleFollowGathering || requestedFleetKey != config.fleetHotkey) ReleaseFleetShortcut();
+            if (CanToggleFollowGathering && requestedFleetKey == null)
             {
                 requestedFleetKey = config.fleetHotkey;
                 if (RegisterMenuKey(FleetHotKeyId, config.fleetHotkey)) fleetShortcut = config.fleetHotkey;
-                else trayIcon.ShowBalloonTip(3500, "舰队快捷键不可用", config.fleetHotkey + " 已被占用。可在托盘菜单中选择「舰队解散」或「舰队集合」。", ToolTipIcon.Info);
+                else trayIcon.ShowBalloonTip(3500, "跟随快捷键不可用", config.fleetHotkey + " 已被占用。可从托盘菜单选择「" + FollowGatheringCommand + "」。", ToolTipIcon.Info);
             }
             if (active && requestedShortcut == null)
             {
                 requestedShortcut = config.menuHotkey;
                 if (RegisterMenuKey(MenuHotKeyId, config.menuHotkey))
                     menuShortcut = config.menuHotkey;
-                else if (config.menuHotkey == MenuKey.Default && (!config.multiplayerEnabled || config.fleetHotkey != "Ctrl+Alt+Shift+R") && RegisterMenuKey(MenuHotKeyId, "Ctrl+Alt+Shift+R"))
-                    menuShortcut = "Ctrl+Alt+Shift+R";
+                else if (config.menuHotkey == MenuKey.Default && config.fleetHotkey != MenuFallback && RegisterMenuKey(MenuHotKeyId, MenuFallback))
+                    menuShortcut = MenuFallback;
                 else trayIcon.ShowBalloonTip(3500, "菜单快捷键不可用", config.menuHotkey + " 已被占用。单击托盘图标可打开菜单。", ToolTipIcon.Info);
             }
             PetWindow target = TrayAccessTarget;
-            trayIcon.Text = (target.EffectiveGhostMode ? (!config.multiplayerEnabled ? "桌宠" : target.saved.isFollowingMouse ? "舰队" : target.CompanionName) +
+            trayIcon.Text = (target.EffectiveGhostMode ? (!config.multiplayerEnabled ? "桌宠" : target.FollowingMouse ? "舰队" : target.CompanionName) +
                 " · 幽魂形态\n单击可退出幽魂" : "Ralsei 桌宠 · 单击打开菜单") +
                 (menuShortcut != null ? " · " + menuShortcut : active ? " · 快捷键不可用" : "");
         }
@@ -244,6 +250,7 @@ namespace RalseiPet
 
         protected override void OnHandleDestroyed(EventArgs e)
         {
+            if (cursorLockDetector != null) cursorLockDetector.Reset();
             ReleaseMenuShortcut();
             ReleaseFleetShortcut();
             base.OnHandleDestroyed(e);

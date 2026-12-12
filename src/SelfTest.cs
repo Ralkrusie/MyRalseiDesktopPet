@@ -13,6 +13,82 @@ namespace RalseiPet
             if (!ok) throw new Exception("FAILED: " + name);
             checks.Add(name);
         }
+        static void TestCursorLock()
+        {
+            var detector = new CursorLockEvidence();
+            var game = new IntPtr(1);
+            var desktop = new Rectangle(-1920, 0, 3840, 1080);
+            var client = new Rectangle(-1800, 50, 1200, 800);
+            var center = new Point(-1200, 450);
+            var pin = new Rectangle(-1500, 300, 1, 1);
+            Check(detector.Sample(0, game, pin, desktop, client, false, pin.Location, false) &&
+                !detector.NeedsMotion, "A point clip locks immediately, including off-center on a secondary monitor");
+            Check(!detector.Sample(.1, game, desktop, desktop, client, false, center, false) &&
+                !detector.Sample(10, game, desktop, desktop, client, false, center, false),
+                "An ordinary pointer parked at the window center stays unlocked");
+            Check(!detector.Sample(11, game, client, desktop, client, false, center, false),
+                "Confining a visible pointer to a whole window alone is not a lock");
+            Check(!detector.Sample(12, game, client, desktop, client, true, center, false) &&
+                detector.Sample(12.3, game, client, desktop, client, true, center, false) && !detector.NeedsMotion,
+                "A game hiding and centering its pointer in an explicit client clip locks while the mouse is idle");
+            Check(!detector.Sample(13, game, desktop, desktop, client, true, center, false),
+                "Releasing a client clip clears its evidence even while the pointer remains hidden");
+
+            var fullscreen = new Rectangle(0, 0, 1920, 1080);
+            center = new Point(960, 540);
+            Check(!detector.Sample(14, game, fullscreen, fullscreen, fullscreen, true, center, false) &&
+                !detector.Sample(20, game, fullscreen, fullscreen, fullscreen, true, center, false),
+                "A fullscreen app hiding an idle cursor is not enough to pause follow");
+            Check(!detector.Sample(20.1, game, fullscreen, fullscreen, fullscreen, true, center, true) &&
+                detector.Sample(20.2, game, fullscreen, fullscreen, fullscreen, true, center, true) &&
+                detector.Sample(45, game, fullscreen, fullscreen, fullscreen, true, center, false) &&
+                !detector.NeedsMotion, "Repeated relative motion at a fixed cursor confirms a lock that survives idle time");
+            Check(!detector.Sample(45.1, game, fullscreen, fullscreen, fullscreen, false, center, false),
+                "Revealing the cursor for a game menu releases the lock at the same position");
+            var anchor = new Point(640, 505);
+            detector.Sample(46, game, fullscreen, fullscreen, fullscreen, true, anchor, false);
+            detector.Sample(46.1, game, fullscreen, fullscreen, fullscreen, true, anchor, true);
+            Check(detector.Sample(46.2, game, fullscreen, fullscreen, fullscreen, true, anchor, true) &&
+                detector.Sample(46.3, game, fullscreen, fullscreen, fullscreen, true, center, true) &&
+                !detector.Sample(47, game, fullscreen, fullscreen, fullscreen, true, center, true),
+                "An off-center lock tolerates a brief cursor excursion and releases after ordinary movement resumes");
+            detector.Sample(47.1, game, fullscreen, fullscreen, fullscreen, true, center, true);
+            Check(!detector.Sample(47.2, new IntPtr(2), fullscreen, fullscreen, fullscreen, true, center, true),
+                "Alt-Tab discards motion evidence belonging to the previous foreground window");
+            Check(!detector.Sample(48, game, fullscreen, fullscreen, fullscreen, true, Point.Empty, true) &&
+                !detector.Sample(48.1, game, fullscreen, fullscreen, fullscreen, true, Point.Empty, true) &&
+                !detector.NeedsMotion, "Pushing a hidden pointer against a screen edge does not imply a lock");
+            detector.Sample(49, game, fullscreen, fullscreen, fullscreen, false, center, false);
+            detector.Sample(49.1, game, fullscreen, fullscreen, fullscreen, false, center, true);
+            Check(!detector.Sample(49.2, game, fullscreen, fullscreen, fullscreen, false, anchor, true) &&
+                detector.Sample(49.3, game, fullscreen, fullscreen, fullscreen, false, center, true) &&
+                detector.Sample(49.4, game, fullscreen, fullscreen, fullscreen, true, center, false),
+                "A visible cursor repeatedly warped back to center stays locked when the pet lets the game hide it");
+            Check(detector.Sample(49.5, game, fullscreen, fullscreen, fullscreen, true, Point.Empty, true) &&
+                !detector.Sample(50, game, fullscreen, fullscreen, fullscreen, true, Point.Empty, true),
+                "One excursion to the edge is tolerated, while staying there clears the lock");
+            anchor = new Point(-1400, 315);
+            Check(!detector.Sample(51, game, client, desktop, client, false, anchor, false) && !detector.NeedsMotion &&
+                !detector.Sample(51.2, game, client, desktop, client, false, anchor, false) && detector.NeedsMotion &&
+                !detector.Sample(51.3, game, client, desktop, client, false, anchor, true) &&
+                detector.Sample(51.4, game, client, desktop, client, false, anchor, true) &&
+                !detector.Sample(51.5, game, desktop, desktop, client, false, anchor, false) && !detector.NeedsMotion,
+                "A visible off-center warp can lock inside an explicit client clip and releases with the clip");
+        }
+        static void TestFollowShortcut(string root)
+        {
+            var profile = Json.Read<Dictionary<string, object>>(Path.Combine(root, "pet.config.json"));
+            profile["multiplayerEnabled"] = false;
+            profile["menuHotkey"] = profile["fleetHotkey"] = "Ctrl+Alt+G";
+            string text = Json.Encode(profile);
+            PetConfig migrated = PetConfig.LoadText(root, text, true);
+            Check(migrated.menuHotkey == "Ctrl+Alt+G" && migrated.fleetHotkey == "Ctrl+Alt+Shift+G",
+                "An old solo profile keeps its menu binding when its unused fleet shortcut conflicts");
+            bool rejected = false;
+            try { PetConfig.LoadText(root, text); }
+            catch (InvalidDataException) { rejected = true; }
+            Check(rejected, "New solo settings reject conflicting menu and follow shortcuts");
+        }
         static void TestObsOverlay()
         {
             var primary = System.Windows.Forms.Screen.PrimaryScreen;
@@ -66,6 +142,8 @@ namespace RalseiPet
             try
             {
                 PetConfig config = PetConfig.Load(root);
+                TestCursorLock();
+                TestFollowShortcut(root);
                 TestWindClock(config);
                 TestUpWindPoses();
                 Clip varied = new Clip { frames = new[] { 1, 0, 1 }, frameTicks = new[] { 3.0, 9.0, 6.0 }, speed = 2 };

@@ -75,6 +75,10 @@ internal static partial class MovementCheck
             FleetAction(head, "JoinFleet"); FleetAction(edge, "JoinFleet"); FleetAction(still, "JoinFleet");
             CheckFleet(1, 0, 2);
             PetWindow[] fleet = { head, edge, still };
+            FleetAction(edge, "SetPointerLocked", true);
+            Check(!Preference<bool>(edge, "SyncMouse") && !Preference<bool>(edge, "FleetDispersed") &&
+                fleet.All(p => Field<object>(p, "follow") != null), "A continuous fleet stays gathered when a game captures the pointer");
+            FleetAction(edge, "SetPointerLocked", false);
             CheckParkedSpringChain(fleet);
             FleetAction(head, "ToggleFleetGhost");
             Check(ActivePets().All(p => Preference<bool>(p, "EffectiveGhostMode")) &&
@@ -85,7 +89,10 @@ internal static partial class MovementCheck
             Profile(head).homeY = home.Y;
             Point outsiderStart = CompanionFeet(free);
             Point[] start = fleet.Select(CompanionFeet).ToArray();
+            Field<PetConfig>(edge, "config").interaction.dispersalSpeedMultiplier = .75;
             FleetAction(edge, "DisperseFleet");
+            Check(fleet.All(p => Field<double>(p, "landingSpeed") == 1.5),
+                "Pinned and unpinned fleet members use the selected dispersal speed multiplier");
             Check(FleetSlots().SequenceEqual(new[] { 1, 0, 2 }) && ActivePets().Length == 0 &&
                 Preference<bool>(head, "FleetDispersed"), "Dispersing suspends all fleet members and preserves the ordered roster");
             Check(!Preference<bool>(head, "EffectiveGhostMode") && Preference<bool>(still, "EffectiveGhostMode"),
@@ -115,6 +122,11 @@ internal static partial class MovementCheck
                 roamed |= Field<object>(edge, "leg") != null;
                 return wandered && roamed && Field<object>(still, "leg") == null;
             }, "Scattered pets resume nearby walking, edge roaming or standing independently");
+            FleetAction(edge, "SetPointerLocked", true);
+            FleetAction(edge, "SetPointerLocked", false);
+            Pump(150);
+            Check(State.fleetDispersed && fleet.All(p => Field<object>(p, "follow") == null),
+                "Unlock leaves an explicitly dispersed fleet in its independent activities");
             FleetAction(edge, "RemoveFleetTail"); FleetAction(free, "JoinFleet");
             Check(FleetSlots().SequenceEqual(new[] { 1, 0, 3 }) && ActivePets().Length == 0 &&
                 Field<object>(free,"follow") == null, "Editing the dispersed roster leaves every pet in its independent activity");
@@ -139,7 +151,7 @@ internal static partial class MovementCheck
             FleetAction(edge, "PlayAction", action, true);
             FleetAction(free, "SwitchForm", "black");
             FleetAction(still, "PlayAction", action);
-            FleetAction(head, "ToggleFleetGathering");
+            FleetAction(head, "ToggleFollowGathering");
             CheckFleet(1, 0, 3);
             Check(ActivePets().All(p => Field<object>(p,"follow") != null && Field<object>(p,"leg") == null &&
                 Field<string>(p,"action") != action && !Preference<bool>(p,"SwitchingForm")) &&
@@ -147,6 +159,42 @@ internal static partial class MovementCheck
             FleetAction(head, "DisperseFleet"); FleetAction(edge, "GatherFleet");
             Check(ActivePets().All(p => Field<object>(p,"landingFlight") == null && Field<object>(p,"follow") != null),
                 "Gathering mid-flight redirects every member into active follow");
+            PetWindow[] gathered = { head, edge, free };
+            FleetAction(head, "DisperseFleet");
+            OpenMemberThroughTray(head);
+            NamedCommand("fleetManagement", "fleetFollowStyle", "syncMouse");
+            Check(!State.fleetDispersed && gathered.All(p => Preference<bool>(p, "SyncMouse") && Field<object>(p, "follow") != null),
+                "Selecting mouse sync from fleet management gathers the roster immediately");
+            config.movement.nearbyPauseMin = config.movement.nearbyPauseMax = config.movement.edgePause = 1;
+            Point center = new Point(work.Left + work.Width / 3, pointer.Y);
+            FleetAction(head, "SetCenter", center);
+            int radius = config.movement.nearbyRadius * Profile(head).scale;
+            FleetAction(head, "PlaceFeet", new Point(center.X + radius + 60, center.Y));
+            int leftEdge = work.Left + AssetBank.Center * Profile(edge).scale;
+            FleetAction(edge, "PlaceFeet", new Point(leftEdge + 50, center.Y));
+            Point stillFeet = CompanionFeet(free);
+            FleetAction(edge, "SetPointerLocked", true);
+            Check(FleetSlots().SequenceEqual(new[] {1, 0, 3}) && Preference<bool>(edge, "FleetDispersed") &&
+                !State.fleetDispersed && gathered.All(p => Field<object>(p, "follow") == null) &&
+                Field<object>(still, "landingFlight") == null, "Capture releases synced members without changing the saved fleet order");
+            Until(() => CompanionFeet(edge).X == leftEdge && Field<object>(edge, "leg") != null,
+                "The edge-roaming member returns to the nearest edge and patrols", 8000);
+            Until(() => Math.Abs(CompanionFeet(head).X - center.X) <= radius && Math.Abs(CompanionFeet(head).Y - center.Y) <= radius &&
+                Field<object>(head, "leg") != null, "The nearby-walking member resumes walking inside its original range", 8000);
+            Check(Profile(head).centerX == center.X && Profile(head).centerY == center.Y && Profile(head).homeX == home.X &&
+                Profile(head).homeY == home.Y && CompanionFeet(free) == stillFeet && Field<object>(free, "landingFlight") == null,
+                "Nearby sync preserves the walking center and fixed home while the still member stays where it stopped");
+            FleetAction(edge, "SetPointerLocked", false);
+            Until(() => FleetSlots().SequenceEqual(new[] {1, 0, 3}) && gathered.All(p => Field<object>(p, "follow") != null),
+                "Unlock gathers the same members with their original head");
+            SelectPet(edge);
+            FleetAction(edge, "SetPointerLocked", true);
+            FleetAction(edge, "ToggleFollowGathering");
+            FleetAction(edge, "SetPointerLocked", false);
+            Check(State.fleetDispersed && Preference<bool>(edge, "SyncMouse") && gathered.All(p => Field<object>(p, "follow") == null),
+                "Manually stopping the synced fleet keeps its activities and policy after the game releases the cursor");
+            OpenMemberThroughTray(edge);
+            NamedCommand("fleetFollowStyle", "continuousFollow");
             FleetAction(head, "DisperseFleet");
             FleetAction(head, "SetFleetFollowStyle", FollowStyle.Path);
             Point gatherStart = CompanionFeet(head);

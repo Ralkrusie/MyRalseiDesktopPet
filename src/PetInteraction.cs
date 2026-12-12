@@ -8,9 +8,12 @@ namespace RalseiPet
     {
         readonly PointerAttention attention = new PointerAttention();
         readonly Func<Point> pointerPosition;
+        readonly CursorLockDetector cursorLockDetector;
+        bool pointerLocked;
         MouseFollow follow;
         MouseFollow landingFlight;
         Point landingTarget;
+        bool landingForActivity;
         bool gatheringIntoPathFormation, gatheringFleet;
         const double FleetFlightSpeed = 2;
         double landingSpeed;
@@ -27,6 +30,38 @@ namespace RalseiPet
         int quickSingles;
 
         string HeldPose { get { return saved.form + (facing < 0 ? "HeldLeft" : "Held"); } }
+        bool PointerLocked { get { return SyncMouse && companionRoster.PrimaryCompanion.pointerLocked; } }
+        bool FollowingMouse { get { return saved.isFollowingMouse && !PointerLocked; } }
+
+        bool ReadPointerLock()
+        {
+            if (cursorLockDetector == null) return pointerLocked;
+            if (SyncMouse && CanToggleFollowGathering) return cursorLockDetector.Poll(Handle, Now);
+            cursorLockDetector.Reset();
+            return false;
+        }
+
+        // Only the primary polls the system. Injected test pointers supply their own lock events.
+        void PollPointerLock()
+        {
+            if (cursorLockDetector != null && !closing) SetPointerLocked(ReadPointerLock());
+        }
+
+        void SetPointerLocked(bool locked)
+        {
+            if (pointerLocked == locked) return;
+            pointerLocked = locked;
+            if (!SyncMouse) return;
+            companionRoster.ApplyPointerLock(locked);
+            if (!locked) ReleaseGameClicks();
+            RefreshOpenFollowMenus();
+        }
+
+        void ReleaseGameClicks()
+        {
+            foreach (PetWindow member in Companions)
+                if (member.passingGameClicks) member.UpdateClickThrough();
+        }
 
         void ShowPose(string key)
         {
@@ -74,8 +109,8 @@ namespace RalseiPet
             if (leg != null || !action.EndsWith("Idle") || clicks.Pressed || clicks.Pending ||
                 MenuVisible || MouseButtons != MouseButtons.None)
             { attention.Reset(); return false; }
-            if (saved.isFollowingMouse) { StartFollow(); return true; }
-            if (EffectiveGhostMode) return false;
+            if (FollowingMouse) { StartFollow(); return true; }
+            if (EffectiveGhostMode || passingGameClicks) return false;
             Point mouse = pointerPosition();
             Point local = new Point((int)Math.Floor((mouse.X - Left) / (double)saved.scale),
                                     (int)Math.Floor((mouse.Y - Top) / (double)saved.scale));
@@ -97,11 +132,12 @@ namespace RalseiPet
         }
         void StartFollow(bool gathering = false)
         {
+            if (!saved.hasCenter && saved.movementMode == Walking.Nearby) SetCenter(Feet);
             clicks.Clear(); attention.Reset(); PauseWalking(); StopAction("follow");
             StartIdle();
             lastFleetSize = lastFleetIndex = lastFollowColumns = 0;
             followAirborne = true;
-            gatheringFleet = gathering;
+            gatheringFleet = gathering && config.multiplayerEnabled;
             gatheringIntoPathFormation = gathering && FleetFollowStyle == FollowStyle.Path;
             wasParkedForFavorites = false;
             followPose = null;
@@ -109,12 +145,12 @@ namespace RalseiPet
             UpdateFollow();
             Log("follow-start", new { x = Feet.X, y = Feet.Y, mode = saved.movementMode });
         }
-        void EndFollow(bool keepAnimation = false)
+        void EndFollow(bool keepAnimation = false, bool preserveCenter = false)
         {
             if (follow == null) return;
             follow = null;
             gatheringFleet = gatheringIntoPathFormation = false;
-            if (saved.movementMode == Walking.Nearby && (Walking.Clamp(Feet, TravelRange) != Feet ||
+            if (!preserveCenter && !UsesSyncActivity && saved.movementMode == Walking.Nearby && (Walking.Clamp(Feet, TravelRange) != Feet ||
                 !WorkArea.Contains(LastFootPixel(CenterPoint)))) SetCenter(Feet);
             if (!config.actions.ContainsKey(action) && !(keepAnimation && !Double.IsInfinity(animation.totalSeconds))) StartIdle();
             ScheduleWalk(); SaveState();
@@ -126,8 +162,14 @@ namespace RalseiPet
             string clip = saved.form + (facing < 0 ? "HaltLeft" : "HaltRight");
             StartAnimation("follow-halt", new[] { clip });
         }
-        void FlyToLanding(Point target, double speed = 1)
+        void FlyAfterDispersal(Point target, bool resumeActivity = false)
         {
+            double speed = (resumeActivity ? 1 : FleetFlightSpeed) * config.interaction.dispersalSpeedMultiplier;
+            FlyToLanding(target, speed, resumeActivity);
+        }
+        void FlyToLanding(Point target, double speed = 1, bool resumeActivity = false)
+        {
+            landingForActivity = resumeActivity;
             landingSpeed = speed;
             landingTarget = target;
             if (target.X != Feet.X) facing = Math.Sign(target.X - Feet.X);
@@ -147,9 +189,10 @@ namespace RalseiPet
                 return;
             }
             landingFlight = null;
-            SetCenter(Feet);
+            if (!landingForActivity) SetCenter(Feet);
             StartHalt();
-            ScheduleWalk();
+            if (landingForActivity) nextWalkAt = Now;
+            else ScheduleWalk();
             scheduler.DeferAmbient(Now);
             SaveState();
         }
@@ -340,7 +383,7 @@ namespace RalseiPet
             bool parked = follow.HaltReady && !follow.Moving && (pathHover || !followAirborne);
             if (parked && !wasParkedForFavorites) scheduler.DeferAmbient(Now);
             wasParkedForFavorites = parked;
-            if (saved.isFollowingMouse && parked && !MenuVisible &&
+            if (FollowingMouse && parked && !MenuVisible &&
                 !clicks.Pressed && !clicks.Pending && MouseButtons == MouseButtons.None)
             {
                 string next = NextFavorite("parked");

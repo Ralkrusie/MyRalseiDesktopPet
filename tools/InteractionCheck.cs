@@ -16,6 +16,11 @@ internal static partial class MovementCheck
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hwnd, int id);
 
+    static void SendFollowHotkey(Keys key)
+    {
+        SendMessage(pet.Handle, 0x0312, (IntPtr)3, (IntPtr)(((int)key << 16) | 3)); // WM_HOTKEY, Ctrl+Alt
+    }
+
     static void TrayClick(ContextMenuStrip expected = null)
     {
         if (expected == null) expected = menu;
@@ -60,7 +65,7 @@ internal static partial class MovementCheck
         choose.DropDownItems[0].PerformClick(); tray.Close();
         Check(new PetConfig().fleetHotkey == "Ctrl+Alt+G" && State.isFollowingMouse && Read<string>("fleetShortcut") == initialKey,
             "The default fleet chord is Ctrl+Alt+G; choosing the head registers the configured chord");
-        PostMessage(pet.Handle, 0x0312, (IntPtr)3, (IntPtr)(((int)Keys.F7 << 16) | 3));
+        SendFollowHotkey(Keys.F7);
         Until(() => State.fleetDispersed, "The global shortcut disperses the active fleet");
         tray.Show(pet, new Point(5, 5));
         Check(!choose.Available && toggle.Available && toggle.Text == "舰队集合", "The same tray row now offers gathering");
@@ -81,9 +86,9 @@ internal static partial class MovementCheck
             "The global settings form applies fleet style, pass-through and the rebound shortcut");
         Check(RegisterHotKey(pet.Handle, 77, 3, (uint)Keys.F7), "Rebinding releases the previous global key");
         UnregisterHotKey(pet.Handle, 77);
-        PostMessage(pet.Handle, 0x0312, (IntPtr)3, (IntPtr)(((int)Keys.F8 << 16) | 3));
+        SendFollowHotkey(Keys.F8);
         Until(() => State.fleetDispersed, "The rebound shortcut disperses");
-        PostMessage(pet.Handle, 0x0312, (IntPtr)3, (IntPtr)(((int)Keys.F8 << 16) | 3));
+        SendFollowHotkey(Keys.F8);
         Until(() => State.isFollowingMouse, "The same rebound shortcut gathers");
         pet.Close(); pet.Dispose();
     }

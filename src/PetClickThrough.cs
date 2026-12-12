@@ -11,12 +11,10 @@ namespace RalseiPet
         const int TransparentStyle = 0x20;
         Native.MouseHook rightButtonHook;
         IntPtr hookHandle;
-        bool clickThrough;
+        bool clickThrough, passingGameClicks;
         PetWindow rightMenuTarget;
         byte shownAlpha = 255;
-        // Only the main window advances the fade. Every follower presents the same
-        // sample, even when their animation timers and current frames differ.
-        byte groupAlpha = 255;
+        byte fadeAlpha = 255;
         byte fadeFrom = 255, fadeTarget = 255;
         double fadeStarted;
         bool hoveredLastFrame;
@@ -25,8 +23,7 @@ namespace RalseiPet
         {
             get
             {
-                if (EffectiveGhostMode) return config.DisplayAlpha(config.interaction.followHoverOpacityPercent);
-                return saved.isFollowingMouse && FleetClickThrough ? companionRoster.PrimaryCompanion.groupAlpha : config.DisplayAlpha(100);
+                return EffectiveGhostMode ? config.DisplayAlpha(config.interaction.followHoverOpacityPercent) : fadeAlpha;
             }
         }
         bool ContainsShownInk(Point screen)
@@ -39,31 +36,38 @@ namespace RalseiPet
         void TickFollowOpacity()
         {
             double now = Now;
-            bool active = FleetClickThrough && (config.multiplayerEnabled ? !FleetDispersed && FleetMembers.Count != 0 : saved.isFollowingMouse);
+            bool active = FleetClickThrough && (config.multiplayerEnabled ? !FleetDispersed && FleetMembers.Count != 0 : FollowingMouse);
             bool hovered = false;
             if (active)
             {
                 Point screen = pointerPosition();
-                foreach (PetWindow member in FollowInputTargets)
+                foreach (PetWindow member in FollowMembers)
                     if (member.ContainsShownInk(screen)) { hovered = true; break; }
             }
             if (!active) hoverEnded = double.NegativeInfinity;
             else if (!hovered && hoveredLastFrame) hoverEnded = now;
             hoveredLastFrame = hovered;
             bool hold = hovered || now - hoverEnded < config.interaction.followHoverHoldSeconds;
-            byte target = config.DisplayAlpha(hold ? config.interaction.followHoverOpacityPercent : 100);
+            // Use one clock sample for the fleet, including pets fading back after leaving it.
+            foreach (PetWindow member in Companions)
+                member.AdvanceOpacity(now, active && hold);
+        }
+
+        void AdvanceOpacity(double now, bool hoverDimmed)
+        {
+            bool dim = FollowingMouse && (hoverDimmed || (SyncMouse && config.interaction.dimWhileSyncFollowing));
+            byte target = config.DisplayAlpha(dim || EffectiveGhostMode ? config.interaction.followHoverOpacityPercent : 100);
             if (target != fadeTarget)
             {
-                fadeFrom = groupAlpha;
+                fadeFrom = shownAlpha;
                 fadeTarget = target;
                 fadeStarted = now;
             }
             double duration = config.interaction.followHoverFadeSeconds;
-            double t = !active || duration == 0 ? 1 : Math.Min(1, (now - fadeStarted) / duration);
-            groupAlpha = (byte)Math.Round(fadeFrom + (target - fadeFrom) * t * t * (3 - 2 * t));
-            foreach (PetWindow member in FollowInputTargets) member.ApplyCurrentOpacity();
+            double t = EffectiveGhostMode || duration == 0 ? 1 : Math.Min(1, (now - fadeStarted) / duration);
+            fadeAlpha = (byte)Math.Round(fadeFrom + (target - fadeFrom) * t * t * (3 - 2 * t));
+            if (fadeAlpha != shownAlpha) ApplyCurrentOpacity();
         }
-        System.Collections.Generic.IList<PetWindow> FollowInputTargets { get { return config.multiplayerEnabled ? FleetMembers : Companions; } }
 
         void ApplyCurrentOpacity()
         {
@@ -86,7 +90,10 @@ namespace RalseiPet
         void UpdateClickThrough()
         {
             if (closing) return;
-            bool enable = EffectiveGhostMode || (saved.isFollowingMouse && FleetClickThrough);
+            // Changing the resume preference mid-flight must not intercept the
+            // game's next click. Keep passing input until this capture ends.
+            passingGameClicks = PointerLocked && (passingGameClicks || saved.isFollowingMouse);
+            bool enable = EffectiveGhostMode || passingGameClicks || (FollowingMouse && FleetClickThrough);
             if (enable != clickThrough)
             {
                 int style = Native.GetWindowLong(Handle, -20);
@@ -95,12 +102,12 @@ namespace RalseiPet
             }
             companionRoster.PrimaryCompanion.RefreshCompanionMouseHook();
         }
-        bool NeedsRightMenu { get { return loaded && !closing && clickThrough && saved.isFollowingMouse && !EffectiveGhostMode; } }
+        bool NeedsRightMenu { get { return loaded && !closing && clickThrough && FollowingMouse && !EffectiveGhostMode; } }
         void RefreshCompanionMouseHook()
         {
             bool needed = false;
             if (!closing && FleetClickThrough)
-                foreach (PetWindow member in FollowInputTargets)
+                foreach (PetWindow member in FollowMembers)
                     if (member.NeedsRightMenu) { needed = true; break; }
             if (!needed)
             {
@@ -123,7 +130,7 @@ namespace RalseiPet
                 if (msg == 0x204 && (MouseButtons & ~MouseButtons.Right) == 0)
                 {
                     rightMenuTarget = null;
-                    foreach (PetWindow member in FollowInputTargets)
+                    foreach (PetWindow member in FollowMembers)
                     {
                         Surface surface;
                         if (!member.NeedsRightMenu || !member.Enabled || member.MenuVisible || member.SwitchingForm ||

@@ -183,12 +183,18 @@ namespace RalseiPet
         public InteractionConfig interaction { get; set; }
         public static PetConfig Load(string root)
         {
-            return LoadText(root, File.ReadAllText(Path.Combine(root, "pet.config.json")));
+            return LoadText(root, File.ReadAllText(Path.Combine(root, "pet.config.json")), true);
         }
-        internal static PetConfig LoadText(string root, string text)
+        internal static PetConfig LoadText(string root, string text, bool readExisting = false)
         {
             PetConfig c = new JavaScriptSerializer().Deserialize<PetConfig>(text);
             Require(c != null, "配置为空。");
+            // Older solo settings never validated the unused fleet shortcut. Keep the
+            // existing menu binding and supply a usable follow shortcut on upgrade.
+            MenuKey parsed;
+            if (readExisting && !c.multiplayerEnabled &&
+                (c.fleetHotkey == c.menuHotkey || !MenuKey.TryParse(c.fleetHotkey, out parsed)))
+                c.fleetHotkey = null;
             if (c.interaction == null) c.interaction = new InteractionConfig();
             // Profiles saved before the scene review can contain their own chapter rules.
             var retired = new HashSet<string> { "e1Cloak", "e1CellRise", "e1RealHero", "e2TakeAlong",
@@ -234,11 +240,8 @@ namespace RalseiPet
             Require(c.defaultScale >= 1 && c.defaultScale <= 8, "defaultScale 必须是 1–8 的整数。");
             Require(Finite(c.finalFrameHoldSeconds) && c.finalFrameHoldSeconds >= 0, "finalFrameHoldSeconds 必须是非负的秒数。");
             MenuKey.Parse(c.menuHotkey);
-            if (c.multiplayerEnabled)
-            {
-                MenuKey.Parse(c.fleetHotkey);
-                Require(c.fleetHotkey != c.menuHotkey, "打开菜单与舰队解散／舰队集合需要使用不同的快捷键。");
-            }
+            MenuKey.Parse(c.fleetHotkey);
+            Require(c.fleetHotkey != c.menuHotkey, "打开菜单与切换跟随状态需要使用不同的快捷键。");
             Require(Finite(c.windIntervalSeconds) && c.windIntervalSeconds > 0, "windIntervalSeconds 必须是大于 0 的秒数，当前为 " + c.windIntervalSeconds);
             Require(c.windCalmProbability >= 0 && c.windCalmProbability <= 1, "windCalmProbability 必须在 0–1 之间，当前为 " + c.windCalmProbability);
             Require(Finite(c.gameFramesPerSecond) && c.gameFramesPerSecond > 0 && c.gameFramesPerSecond <= 240, "gameFramesPerSecond 必须在 0–240 之间。");
@@ -367,6 +370,7 @@ namespace RalseiPet
         public string movementMode { get; set; }
         public bool isFollowingMouse { get; set; }
         public bool soloFollowEnabled { get; set; }
+        public bool syncMouse { get; set; }
         public bool fleetClickThrough { get; set; }
         public bool ghostMode { get; set; }
         public string obsDisplayName { get; set; }

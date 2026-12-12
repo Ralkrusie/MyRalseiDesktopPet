@@ -71,7 +71,10 @@ namespace RalseiPet
         double Now { get { return clock.Elapsed.TotalSeconds; } }
 
         public PetWindow(string root, bool tracing, bool inspectable)
-            : this(root, tracing, inspectable, () => Cursor.Position) { }
+            : this(root, tracing, inspectable, () => Cursor.Position)
+        {
+            cursorLockDetector = new CursorLockDetector();
+        }
 
         internal PetWindow(string root, bool tracing, bool inspectable, Func<Point> pointerPosition)
             : this(root, tracing, inspectable, pointerPosition, null, 0, null) { }
@@ -87,7 +90,7 @@ namespace RalseiPet
             this.inspectable = inspectable;
             statePath = Path.Combine(root, "data", "state.json");
             config = IsInvitedCompanion ? companionRoster.PrimaryCompanion.config : PetConfig.Load(root);
-            groupAlpha = fadeFrom = fadeTarget = shownAlpha = config.DisplayAlpha(100);
+            fadeAlpha = fadeFrom = fadeTarget = shownAlpha = config.DisplayAlpha(100);
             assets = IsInvitedCompanion ? companionRoster.PrimaryCompanion.assets : new AssetBank(root, config);
             saved = initialState ?? PetState.Load(statePath, config.defaultScale);
             if (!IsInvitedCompanion) companionRoster.LoadProfiles();
@@ -115,7 +118,15 @@ namespace RalseiPet
             ClampToScreen();
             if (!IsInvitedCompanion) CreateTrayIcon();
             timer.Interval = 10;
-            timer.Tick += delegate { if (!IsInvitedCompanion) TickFollowOpacity(); TickAnimation(); };
+            timer.Tick += delegate
+            {
+                if (!IsInvitedCompanion)
+                {
+                    PollPointerLock();
+                    TickFollowOpacity();
+                }
+                TickAnimation();
+            };
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
         }
 
@@ -137,9 +148,9 @@ namespace RalseiPet
             base.OnShown(e);
             loaded = true;
             UpdateClickThrough();
-            UpdateMenuShortcut();
             if (!IsInvitedCompanion) trayIcon.Visible = true;
-            if (!saved.isFollowingMouse) RestoreMovement();
+            UpdateMenuShortcut();
+            if (!FollowingMouse) RestoreMovement();
             StartIdle();
             SaveState();
             Log("window", new { x = Left, y = Top, width = Width, height = Height, scale = saved.scale, form = saved.form,
@@ -155,6 +166,8 @@ namespace RalseiPet
         protected override void OnPaint(PaintEventArgs e) { }
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == 0x00FF && cursorLockDetector != null)
+                cursorLockDetector.ObserveRawMouse(m.LParam); // WM_INPUT still needs default processing.
             if (m.Msg == EnableObsMessage && !IsInvitedCompanion && !closing)
             {
                 BeginInvoke((Action)EnableObs);
@@ -163,7 +176,7 @@ namespace RalseiPet
             }
             if (m.Msg == OpenThroughMenu)
             {
-                if (clickThrough && !EffectiveGhostMode) ShowPetMenu(rightRelease);
+                if (NeedsRightMenu) ShowPetMenu(rightRelease);
                 return;
             }
             if (m.Msg == 0x0312 && m.WParam.ToInt32() == MenuHotKeyId)
@@ -173,10 +186,10 @@ namespace RalseiPet
             }
             if (m.Msg == 0x0312 && m.WParam.ToInt32() == FleetHotKeyId)
             {
-                if (config.multiplayerEnabled && fleetShortcut != null && FleetMembers.Count > 0)
+                if (fleetShortcut != null && CanToggleFollowGathering)
                 {
                     CloseCompanionMenus();
-                    ToggleFleetGathering();
+                    ToggleFollowGathering();
                 }
                 return;
             }
@@ -246,8 +259,10 @@ namespace RalseiPet
             }
             else
             {
-                bool canStart = action.EndsWith("Idle") && !clicks.Pressed && !clicks.Pending && (MouseButtons & MouseButtons.Right) == 0 && !MenuVisible;
-                string next = canStart && MouseButtons == MouseButtons.None ? NextFavorite(saved.movementMode) : null;
+                // Buttons held to aim or mine belong to the game during a synchronized activity.
+                var buttons = passingGameClicks ? MouseButtons.None : MouseButtons;
+                bool canStart = action.EndsWith("Idle") && !clicks.Pressed && !clicks.Pending && (buttons & MouseButtons.Right) == 0 && !MenuVisible;
+                string next = canStart && buttons == MouseButtons.None ? NextFavorite(saved.movementMode) : null;
                 if (next != null) PlayAction(next, true);
                 else if (canStart && saved.movementMode != Walking.Still && Now >= nextWalkAt)
                     BeginWalk();
@@ -470,9 +485,9 @@ namespace RalseiPet
         void ResumeAfterConfigChange()
         {
             RefreshGhostEffects();
-            if (!IsInvitedCompanion) UpdateMenuShortcut();
+            if (!IsInvitedCompanion) UpdateMenuShortcut(retryUnavailable: true);
             ResetScheduler();
-            if (!saved.isFollowingMouse) RestoreMovement();
+            if (!FollowingMouse) RestoreMovement();
             StartIdle();
             SaveState();
             Log("config-reloaded", new { });
@@ -592,6 +607,7 @@ namespace RalseiPet
         }
         void SaveState()
         {
+            if (companionRoster.UpdatingPointerLock) return;
             try { WriteState(); }
             catch (Exception ex)
             {

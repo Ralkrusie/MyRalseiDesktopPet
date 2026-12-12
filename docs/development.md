@@ -7,7 +7,7 @@
 .\Ralsei.exe
 ```
 
-构建脚本使用系统的 C# 编译器。运行时请将 `Ralsei.exe`、`Ralsei.exe.config`、`pet.config.json` 和 `assets` 放在同一目录。
+构建脚本使用系统的 C# 编译器，统一更新项目根目录的 `Ralsei.exe`。如果文件被占用，脚本会弹窗提示。请从桌宠或托盘菜单选择「退出桌宠程序」，再点「重试」继续更新同一文件。无人值守构建可传入 `-NoPrompt`，占用时会返回错误。运行时请将 `Ralsei.exe`、`Ralsei.exe.config`、`pet.config.json` 和 `assets` 放在同一目录。
 
 ## 本地自测
 

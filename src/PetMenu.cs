@@ -35,8 +35,7 @@ namespace RalseiPet
             var sendTail = BuildTailCommand(true);
             var directAdd = BuildAddMembersMenu();
             var manager = new FleetManagementMenu(this);
-            var styles = new ToolStripMenuItem("跟随方式(&J)") { Name = "fleetFollowStyle" };
-            AddStyleChoices(styles);
+            var styles = BuildFollowSettings("跟随方式(&J)", "fleetFollowStyle");
             var fleetGhost = FleetGhostItem("directFleetGhost");
             // Partner zero can grow a solo fleet without closing this menu.
             EventHandler returnFromFleetEdit = delegate {
@@ -62,9 +61,8 @@ namespace RalseiPet
             var ghost = new ToolStripMenuItem("个人幽魂形态(&Y)", null, delegate { TogglePersonalGhost(); }) { Name = "ghostMode" };
             appearance.DropDownItems.AddRange(new ToolStripItem[] { forms, sizes, ghost });
             var settings = new ToolStripMenuItem("全局设置(&S)…", null, delegate { EditConfig(); }) { Name = "settings" };
-            var followMouse = new ToolStripMenuItem("跟随鼠标(&K)", null, delegate { SetSoloFollow(!saved.isFollowingMouse); }) { Name = "soloFollow" };
-            var followSettings = new ToolStripMenuItem("跟随设置(&J)") { Name = "soloFollowSettings" };
-            AddStyleChoices(followSettings);
+            var followMouse = GatheringItem("soloFollow");
+            var followSettings = BuildFollowSettings("跟随设置(&J)", "soloFollowSettings");
             followSettings.DropDownItems.Add(new ToolStripSeparator());
             var through = new ToolStripMenuItem("跟随时左键穿透(&T)", null, delegate { SetFleetClickThrough(!FleetClickThrough); }) { Name = "followThrough" };
             followSettings.DropDownItems.Add(through);
@@ -91,7 +89,7 @@ namespace RalseiPet
                 identity.Available = companions.Available = config.multiplayerEnabled;
                 obsDisplay.Available = config.showObsMenu;
                 followMouse.Available = followSettings.Available = !config.multiplayerEnabled;
-                followMouse.Checked = saved.isFollowingMouse;
+                styles.ShortcutKeyDisplayString = followSettings.ShortcutKeyDisplayString = FollowSettingsSummary;
                 join.Available = config.multiplayerEnabled && !member;
                 join.Text = (FleetMembers.Count == 0 ? "跟随鼠标" : "加入队尾") + "(&K)";
                 departureSeparator.Available = sendBack.Available = member && IsInvitedCompanion;
@@ -124,7 +122,7 @@ namespace RalseiPet
                 int pos = FleetMembers.IndexOf(this);
                 if (pos < 0) return CompanionName + (FleetMembers.Count > 0 ? " · 舰队外" : "") + " · 自由活动";
                 return CompanionName + (pos == 0 ? " · 队首 " : " · 队员 ") + (pos + 1) + "/" + FleetMembers.Count +
-                    (FleetDispersed ? " · 舰队已解散" : " · 跟随中");
+                    (FleetManuallyDispersed ? " · 舰队已解散" : PointerLocked ? " · 鼠标锁定，" + ActivityName(saved.movementMode) : " · 跟随中");
             }
         }
 
@@ -139,6 +137,7 @@ namespace RalseiPet
             menu.Items["fleetManagement"].Enabled = IsFleetMember;
             menu.Items["sendBackCompanion"].Enabled = IsInvitedCompanion && IsFleetMember;
             RefreshTailCommands(menu.Items);
+            SetGatheringCaption((ToolStripMenuItem)menu.Items["soloFollow"], "(&K)");
             SetGatheringCaption((ToolStripMenuItem)menu.Items["toggleFleetGatheringFirst"]);
             SetGatheringCaption((ToolStripMenuItem)menu.Items["toggleFleetGatheringLast"]);
             menu.Items["toggleFleetGatheringFirst"].Enabled = menu.Items["toggleFleetGatheringLast"].Enabled = IsFleetMember;
@@ -147,8 +146,30 @@ namespace RalseiPet
             var ghost = (ToolStripMenuItem)((ToolStripMenuItem)menu.Items["appearance"]).DropDownItems["ghostMode"];
             ghost.Checked = saved.ghostMode;
             ghost.Text = config.multiplayerEnabled ? "个人幽魂形态(&Y)" : "幽魂形态(&Y)";
-            ghost.ShortcutKeyDisplayString = config.multiplayerEnabled && saved.isFollowingMouse ? "离队或解散后生效" : "";
+            ghost.ShortcutKeyDisplayString = config.multiplayerEnabled && FollowingMouse ? "离队或解散后生效" : "";
             ghost.ToolTipText = config.multiplayerEnabled ? "跟随时使用舰队幽魂设置。个人幽魂可从托盘的「退出幽魂」中关闭。" : "左右键穿透。可从托盘打开菜单关闭幽魂形态。";
+        }
+
+        void RefreshOpenFollowMenus()
+        {
+            if (trayMenu != null && trayMenu.Visible)
+            {
+                SetGatheringCaption((ToolStripMenuItem)trayMenu.Items["trayToggleFleetGathering"], "");
+                RefreshOpenFleetManagement(trayMenu.Items);
+            }
+            foreach (PetWindow member in Companions)
+                if (member.MenuVisible)
+                {
+                    member.RefreshFleetMenu();
+                    member.RefreshOpenFleetManagement(member.menu.Items);
+                }
+        }
+
+        void RefreshOpenFleetManagement(ToolStripItemCollection items)
+        {
+            var manager = (ToolStripMenuItem)items["fleetManagement"];
+            if (manager.DropDown.Visible)
+                SetGatheringCaption((ToolStripMenuItem)manager.DropDownItems["toggleFleetGathering"]);
         }
 
         void OpenMemberMenu(PetWindow target, ToolStripItem source)

@@ -8,14 +8,30 @@ namespace RalseiPet
     {
         ToolStripMenuItem GatheringItem(string name)
         {
-            return new ToolStripMenuItem("", null, delegate { ToggleFleetGathering(); }) { Name = name };
+            return new ToolStripMenuItem("", null, delegate { ToggleFollowGathering(); }) { Name = name };
         }
 
-        void SetGatheringCaption(ToolStripMenuItem item)
+        string FollowGatheringCommand
         {
-            item.Text = (FleetDispersed ? "舰队集合" : "舰队解散") + "(&G)";
+            get
+            {
+                if (!config.multiplayerEnabled)
+                {
+                    if (PointerLocked) return saved.soloFollowEnabled ? "解锁后保持自由活动" : "解锁后跟随鼠标";
+                    if (SyncMouse) return saved.soloFollowEnabled ? "关闭鼠标同步" : "开启鼠标同步";
+                    return saved.soloFollowEnabled ? "停止跟随鼠标" : "开始跟随鼠标";
+                }
+                if (PointerLocked) return FleetManuallyDispersed ? "解锁后集合" : "解锁后保持解散";
+                return FleetManuallyDispersed ? "舰队集合" : "舰队解散";
+            }
+        }
+
+        void SetGatheringCaption(ToolStripMenuItem item, string mnemonic = "(&G)")
+        {
+            item.Text = FollowGatheringCommand + mnemonic;
             item.ShortcutKeyDisplayString = companionRoster.PrimaryCompanion.fleetShortcut ?? "";
-            item.Enabled = FleetMembers.Count > 0;
+            item.ToolTipText = SyncMouse ? "开启同步后，鼠标自由时跟随，鼠标锁定时切回「活动与落点」中选好的活动。" : "";
+            item.Enabled = CanToggleFollowGathering;
         }
 
         FleetEditItem BuildTailCommand(bool sendBack)
@@ -150,19 +166,41 @@ namespace RalseiPet
             }) { Name = "endFleet" };
         }
 
-        void AddStyleChoices(ToolStripMenuItem group)
+        string FollowSettingsSummary
         {
+            get { return (SyncMouse ? "同步鼠标" : "持续跟随") + " · " + StyleName(FleetFollowStyle); }
+        }
+
+        static string StyleName(FollowStyle style)
+        {
+            return style == FollowStyle.Direct ? "普通跟随" : style == FollowStyle.Spring ? "弹簧跟随" : "路径跟随";
+        }
+
+        ToolStripMenuItem BuildFollowSettings(string caption, string name)
+        {
+            var group = new ToolStripMenuItem(caption) { Name = name };
+            var continuous = new ToolStripMenuItem("持续跟随(&C)", null, delegate { SetSyncMouse(false); }) {
+                Name = "continuousFollow", ToolTipText = "立即开始跟随，游戏锁住鼠标时也继续跟随。"
+            };
+            var sync = new ToolStripMenuItem("同步鼠标(&M)", null, delegate { SetSyncMouse(true); }) {
+                Name = "syncMouse", ToolTipText = "立即启用同步。鼠标自由时跟随，锁定时切回「活动与落点」中选好的活动。"
+            };
+            group.DropDownItems.AddRange(new ToolStripItem[] { continuous, sync, new ToolStripSeparator() });
             foreach (FollowStyle choice in Enum.GetValues(typeof(FollowStyle)))
             {
                 var style = choice;
-                string label = style == FollowStyle.Direct ? "普通跟随(&1)" : style == FollowStyle.Spring ? "弹簧跟随(&2)" : "路径跟随(&3)";
+                string label = StyleName(style) + "(&" + (1 + (int)style) + ")";
                 group.DropDownItems.Add(new ToolStripMenuItem(label, null, delegate { SetFleetFollowStyle(style); })
                     { Name = "fleetFollowStyle" + style, Tag = style });
             }
             group.DropDownOpening += delegate {
+                continuous.Checked = !SyncMouse;
+                sync.Checked = SyncMouse;
+                continuous.Enabled = sync.Enabled = CanToggleFollowGathering;
                 foreach (ToolStripItem row in group.DropDownItems)
                     if (row.Tag is FollowStyle) ((ToolStripMenuItem)row).Checked = (FollowStyle)row.Tag == FleetFollowStyle;
             };
+            return group;
         }
 
         ToolStripMenuItem BuildAllSizesMenu()
@@ -194,8 +232,7 @@ namespace RalseiPet
             internal FleetManagementMenu(PetWindow pet) : base("舰队管理(&Q)…")
             {
                 Name = "fleetManagement";
-                var styles = new ToolStripMenuItem("跟随方式(&S)") { Name = "fleetFollowStyle" };
-                pet.AddStyleChoices(styles);
+                var styles = pet.BuildFollowSettings("跟随方式(&S)", "fleetFollowStyle");
                 var through = new ToolStripMenuItem("跟随时左键穿透(&T)", null, delegate {
                     pet.SetFleetClickThrough(!pet.FleetClickThrough);
                 }) { Name = "followThrough", ToolTipText = "指针碰到任一队员时，正在跟随的舰队成员一起变淡。" };
@@ -212,17 +249,10 @@ namespace RalseiPet
                 DropDownOpening += delegate {
                     pet.RefreshTailCommands(DropDownItems);
                     pet.SetGatheringCaption(gather);
-                    styles.ShortcutKeyDisplayString = StyleName(pet.FleetFollowStyle);
-                    foreach (ToolStripMenuItem choice in styles.DropDownItems)
-                        choice.Checked = (FollowStyle)choice.Tag == pet.FleetFollowStyle;
+                    styles.ShortcutKeyDisplayString = pet.FollowSettingsSummary;
                     through.Checked = pet.FleetClickThrough;
                     pet.RefreshFleetGhost(ghost);
                 };
-            }
-
-            static string StyleName(FollowStyle style)
-            {
-                return style == FollowStyle.Direct ? "普通跟随" : style == FollowStyle.Spring ? "弹簧跟随" : "路径跟随";
             }
         }
 

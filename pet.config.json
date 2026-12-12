@@ -17,7 +17,8 @@
     "followPathFastCursorSpeed": 400,
     "hoverDelaySeconds": 0.45,
     "petCooldownSeconds": 4,
-    "followHoverOpacityPercent": 25,
+    "dimWhileSyncFollowing": true,
+    "followHoverOpacityPercent": 50,
     "followHoverFadeSeconds": 0.2,
     "followHoverHoldSeconds": 2,
     "followHaltDelaySeconds": 0.1,
@@ -30,7 +31,8 @@
     "followSpringDamping": 0.55,
     "followSpringMaxSpeed": 1000,
     "followSpringWakePixels": 20,
-    "followSpringPassSpeed": 650
+    "followSpringPassSpeed": 650,
+    "dispersalSpeedMultiplier": 1.5
   },
   "movement": {
     "pixelsPerSecond": 24,

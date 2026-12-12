@@ -377,7 +377,9 @@ internal static partial class MovementCheck
         var rows = menu.Items.Cast<ToolStripItem>().Where(x => x.Available).ToArray();
         var visible = rows.Select(x => x is ToolStripSeparator ? "|" : x.Name);
         var expected = new[] { "identity", "dismissMenu", "|" }.Concat(commands).Concat(new[] {
-            "|", "events", "favorites", "", "appearance", "|", "companionManagement", "settings", "exitApplication" });
+            "|", "events", "favorites", "", "appearance", "|", "companionManagement" })
+            .Concat(Field<PetConfig>(member, "config").showObsMenu ? new[] { "obsDisplay" } : new string[0])
+            .Concat(new[] { "settings", "exitApplication" });
         Check(rows[0] == header && rows[1].Name == "dismissMenu" && rows[1].Text == "什么也不做" && rows[1].Enabled && !header.Enabled &&
             header.Text.StartsWith("伙伴" + Slot(member)) && header.Text.Contains(identity) && visible.SequenceEqual(expected),
             member.Text + " shows " + identity + " with " + String.Join(", ", visible));
@@ -738,6 +740,7 @@ internal static partial class MovementCheck
     {
         var config = PetConfig.Load(root);
         config.opacityPercent = 80;
+        config.interaction.dimWhileSyncFollowing = true;
         config.interaction.followHoverOpacityPercent = 30;
         config.interaction.followHoverFadeSeconds = .16;
         config.interaction.followHoverHoldSeconds = .27;
@@ -825,6 +828,24 @@ internal static partial class MovementCheck
             Pump(80);
             Check(two.All(p => Field<byte>(p, "shownAlpha") == 61), "The whole fleet holds the low opacity briefly after the pointer leaves");
             Until(() => two.All(p => Field<byte>(p, "shownAlpha") == 204), "All fleet members fade back together after leaving the sprite");
+            FleetCommand("followThrough");
+            FleetAction(two[0], "SetSyncMouse", true);
+            Func<bool> fadingTogether = () => {
+                byte alpha = Field<byte>(two[0], "shownAlpha");
+                return alpha > 61 && alpha < 204 && Field<byte>(two[1], "shownAlpha") == alpha;
+            };
+            Until(fadingTogether, "Sync follow fades both pets through intermediate opacity without click-through");
+            Until(() => two.All(p => Field<byte>(p, "shownAlpha") == 61), "Sync follow reaches the configured low opacity");
+            FleetAction(two[0], "SetPointerLocked", true);
+            Until(fadingTogether, "Mouse capture smoothly restores both pets");
+            Until(() => two.All(p => Field<byte>(p, "shownAlpha") == 204), "Captured pets recover their normal opacity");
+            FleetAction(two[0], "SetPointerLocked", false);
+            Until(fadingTogether, "Releasing the mouse fades the followers again");
+            Check(Field<byte>(Member(2), "shownAlpha") == 204, "The idle companion stays bright during sync transitions");
+            FleetAction(two[0], "SetSyncMouse", false);
+            FleetCommand("followThrough");
+            pointer = new Point(work.Left + 2, work.Top + 2);
+            Until(() => two.All(p => Field<byte>(p, "shownAlpha") == 204), "Leaving sync during a fade restores normal opacity");
             CheckSharedGhost(two, Member(2));
             CloseTestCompanions();
             OpenTestCompanions();
@@ -943,10 +964,55 @@ internal static partial class MovementCheck
         });
     }
 
+    static void CheckSoloSyncActivity()
+    {
+        NamedCommand("soloFollowSettings", "syncMouse");
+        FleetAction(pet, "SelectMode", "edge");
+        Check(State.soloFollowEnabled && Read<object>("follow") != null && State.movementMode == "edge",
+            "Choosing mouse sync starts follow and lets the pet preselect edge roaming");
+        int top = work.Top + AssetBank.Ground * scale;
+        FleetAction(pet, "PlaceFeet", new Point(pointer.X, top + 60));
+        FleetAction(pet, "SetPointerLocked", true);
+        Until(() => CompanionFeet(pet).Y == top && Read<object>("leg") != null,
+            "A synced pet goes to the nearest work-area edge and starts patrolling", 8000);
+        Check(Read<object>("follow") == null && Read<bool>("clickThrough") && Read<IntPtr>("hookHandle") == IntPtr.Zero &&
+            State.soloFollowEnabled, "Sync keeps the follow preference and passes both game buttons through");
+        FleetAction(pet, "SetPointerLocked", false);
+        Until(() => Read<object>("follow") != null && Read<object>("leg") == null && Read<IntPtr>("hookHandle") != IntPtr.Zero,
+            "Unlock leaves the patrol, resumes cursor pursuit and restores right-click menu access");
+        FleetAction(pet, "SetPointerLocked", true);
+        FleetAction(pet, "SelectMode", "still");
+        Point parked = CompanionFeet(pet);
+        SendFollowHotkey(Keys.F7);
+        Pump(120);
+        Check(Preference<bool>(pet, "SyncMouse") && State.movementMode == "still" && CompanionFeet(pet) == parked &&
+            Read<object>("landingFlight") == null && Read<object>("leg") == null,
+            "Selecting still during capture and switching follow off keeps the pet in place even with a saved home");
+        FleetAction(pet, "SetPointerLocked", false);
+        Pump(120);
+        Check(!State.soloFollowEnabled && Read<object>("follow") == null && !Read<bool>("clickThrough"),
+            "Unlock preserves the manual stop and restores personal input");
+        FleetAction(pet, "SetPointerLocked", true);
+        SendFollowHotkey(Keys.F7);
+        Check(State.soloFollowEnabled && Read<object>("follow") == null && State.movementMode == "still",
+            "Enabling sync during capture keeps the current activity until release");
+        FleetAction(pet, "SetPointerLocked", false);
+        Until(() => Read<object>("follow") != null, "Unlock honors the queued solo follow request");
+        FleetAction(pet, "EndFollow", true, false);
+        FleetAction(pet, "PlayAction", "wave");
+        NamedCommand("soloFollowSettings", "syncMouse");
+        Check(Read<object>("follow") != null && Read<string>("action") != "wave",
+            "Explicitly selecting sync resumes pursuit during a manual animation");
+    }
+
     internal static void TestModeSwitch(string report)
     {
         work = Screen.PrimaryScreen.WorkingArea;
         pointer = new Point(work.Left + work.Width / 2, work.Top + work.Height / 2);
+        var settings = PetConfig.Load(root);
+        const string shortcut = "Ctrl+Alt+F7";
+        settings.fleetHotkey = shortcut;
+        Json.WriteAtomic(Path.Combine(root, "pet.config.json"), settings);
         OpenTestCompanions();
         Check(Pets().Length == 1 && MenuRow("soloFollow").Available && !menu.Items["fleetManagement"].Available &&
             !menu.Items["companionManagement"].Available, "Solo mode presents follow controls without fleet or companion commands");
@@ -957,16 +1023,36 @@ internal static partial class MovementCheck
         }
         UseGlobalSettings(delegate(Form dialog) {
             ((Button)dialog.Controls.Find("nav快捷键", true).Single()).PerformClick();
-            Check(dialog.Controls.Find("fleetHotkey", true).Length == 0, "Solo settings omit the gathering shortcut");
+            var editor = dialog.Controls.Find("fleetHotkey", true).Single();
+            Check(editor.Controls.OfType<ComboBox>().Select(key => key.Text).SequenceEqual(new[] {"Ctrl+Alt", "F7"}),
+                "Solo settings show the existing custom fleetHotkey");
             ((Button)dialog.Controls.Find("nav收藏播放", true).Single()).PerformClick();
             Check(dialog.Controls.Find("playSolo", true).Length == 1 && dialog.Controls.Find("playForFleetHead", true).Length == 0,
                 "Solo settings provide one favorite playback switch");
         });
-        NamedCommand("soloFollow");
-        Check(State.isFollowingMouse && State.soloFollowEnabled && FleetSlots().Length == 0, "Solo follow starts without creating a fleet");
+        Check(Read<string>("fleetShortcut") == shortcut, "The existing custom key is registered while solo follow is off");
+        SendFollowHotkey(Keys.F7);
+        Check(State.isFollowingMouse && State.soloFollowEnabled && FleetSlots().Length == 0, "The hotkey starts solo follow without creating a fleet");
+        FleetAction(pet, "SetPointerLocked", true);
+        Pump(120);
+        Check(!Preference<bool>(pet, "SyncMouse") && Read<object>("follow") != null,
+            "Continuous follow is the default and keeps pursuing the cursor during capture");
+        FleetAction(pet, "SetPointerLocked", false);
+        var beforeScatter = CompanionFeet(pet);
+        SendFollowHotkey(Keys.F7);
+        Check(!State.soloFollowEnabled && Read<object>("landingFlight") != null && Read<Point>("landingTarget") != beforeScatter,
+            "The same hotkey sends a solo pet without a home to a new landing spot");
+        SendFollowHotkey(Keys.F7);
+        Check(Read<object>("follow") != null && Read<object>("landingFlight") == null, "The hotkey can gather a solo pet during its scatter flight");
         if (State.fleetClickThrough) NamedCommand("soloFollowSettings", "followThrough");
         NamedCommand("soloFollowSettings", "followThrough");
         Check(Read<bool>("clickThrough") && Read<IntPtr>("hookHandle") != IntPtr.Zero, "Solo follow enables pass-through and the right-click hook");
+        Point home = new Point(work.Left + work.Width / 4, pointer.Y);
+        Profile(pet).hasHome = true; Profile(pet).homeX = home.X; Profile(pet).homeY = home.Y;
+        SendFollowHotkey(Keys.F7);
+        Check(Read<object>("landingFlight") != null && Read<Point>("landingTarget") == home && !State.soloFollowEnabled,
+            "Manually stopping solo follow flies to its fixed home");
+        CheckSoloSyncActivity();
         NamedCommand("soloFollowSettings", "followThrough");
         NamedCommand("appearance", "ghostMode");
         Check(Preference<bool>(pet, "EffectiveGhostMode"), "Personal ghost mode applies while solo following");
@@ -979,6 +1065,9 @@ internal static partial class MovementCheck
         SetMultiplayer(true);
         Check(!State.isFollowingMouse && MenuRow("joinFleet").Available && !menu.Items["soloFollow"].Available,
             "Enabling multiplayer opens the independent fleet controls");
+        Check(Read<string>("fleetShortcut") == null && RegisterHotKey(pet.Handle, 77, 3, (uint)Keys.F7),
+            "Switching to an empty fleet releases the shared hotkey");
+        UnregisterHotKey(pet.Handle, 77);
         NamedCommand("joinFleet");
         NamedCommand("addMembers", "inviteFleetMember");
         CheckFleet(0, 1);
@@ -987,15 +1076,17 @@ internal static partial class MovementCheck
         SetMultiplayer(false);
         SelectPet(Member(0));
         Check(Pets().Length == 1 && State.isFollowingMouse && FleetSlots().Length == 0 &&
-            State.fleetSlots.SequenceEqual(new[] {0, 1}) && Read<string>("fleetShortcut") == null,
-            "Disabling from an invited companion restores solo follow and parks the fleet and shortcut");
+            State.fleetSlots.SequenceEqual(new[] {0, 1}) && Read<string>("fleetShortcut") == shortcut,
+            "Disabling from an invited companion restores solo follow and its hotkey and preserves the fleet roster");
         CloseTestCompanions();
         OpenTestCompanions();
-        Check(Pets().Length == 1 && State.isFollowingMouse && !MenuRow("fleetManagement").Available,
-            "Restart in solo mode keeps additional windows closed");
+        Check(Pets().Length == 1 && State.isFollowingMouse && !MenuRow("fleetManagement").Available && Read<string>("fleetShortcut") == shortcut &&
+            MenuRow("soloFollowSettings", "syncMouse").Checked, "Restart restores the chosen sync policy, follow toggle and shortcut");
         NamedCommand("soloFollow");
-        Check(!State.isFollowingMouse && !State.soloFollowEnabled, "Solo follow stops directly");
-        NamedCommand("soloFollow");
+        Check(!State.isFollowingMouse && !State.soloFollowEnabled && MenuRow("soloFollowSettings", "syncMouse").Checked &&
+            Read<object>("landingFlight") == null, "Switching off sync preserves the chosen policy and the still activity");
+        NamedCommand("soloFollowSettings", "continuousFollow");
+        Check(State.soloFollowEnabled && !Preference<bool>(pet, "SyncMouse"), "Selecting continuous follow from the menu enables it directly");
         Move("原地陪伴");
         Check(!State.isFollowingMouse && !State.soloFollowEnabled && State.movementMode == "still",
             "Choosing a solo activity immediately stops following");

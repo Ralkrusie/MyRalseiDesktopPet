@@ -18,7 +18,7 @@ namespace RalseiPet
 
         const string Fields = @"
 menuHotkey 菜单快捷键|选择组合键。在鼠标所在的位置打开桌宠菜单。
-fleetHotkey 舰队解散／舰队集合|同一个组合键切换舰队状态。集合会打断所有队员的动作，队外伙伴继续原来的活动。
+fleetHotkey 切换跟随状态|单人时开启或关闭所选的跟随模式，多人时解散或集合当前舰队。同步鼠标时，这个键也可决定解锁后是否恢复跟随。
 multiplayerEnabled 多人模式|开启后可以邀请伙伴、组建舰队。关闭时只显示一只桌宠，再开启会恢复伙伴和舰队名单。
 obsEnabled 启用 OBS 浏览器源|在 OBS 的浏览器来源中使用 http://127.0.0.1:17645/，同步桌宠的位置、动画和透明度。
 showObsMenu 在一级菜单显示 OBS 设置|在桌宠右键菜单和托盘菜单显示「OBS 采集显示器」，方便直播时切屏。
@@ -40,8 +40,9 @@ windCalmProbability 无风概率|每次抽取风况时，无风的机会占多�
 interaction 鼠标互动与跟随|调整悬停、抚摸、穿透和各跟随方式。
 hoverDelaySeconds 看向鼠标前的等待时间|指针在待机角色附近停留多久，角色才看向它。可设为 0.1–5 秒。
 petCooldownSeconds 两次摸头的最短间隔|触发摸头动作后，再等 1–60 秒才能触发下一次。
-followHoverOpacityPercent 穿透不透明度|开启跟随穿透后，指针碰到任何队员时整支舰队使用这个比例。幽魂形态始终使用它。例如整体不透明度为 80%、这里为 50%，实际显示为 40%。
-followHoverFadeSeconds 变淡和恢复所用时间|跟随穿透时，每次渐变用 0–3 秒。填 0 会立即切换不透明度。
+dimWhileSyncFollowing 同步鼠标跟随时淡化|在「同步鼠标」下，跟随期间使用下方比例，停止跟随后恢复原有外观。只调整透明度。
+followHoverOpacityPercent 淡化不透明度|同步跟随淡化、穿透时鼠标碰到桌宠、幽魂形态共用此比例。例如整体不透明度为 80%、这里为 50%，实际显示为 40%。
+followHoverFadeSeconds 变淡和恢复所用时间|同步跟随和鼠标悬停共用此渐变时长。范围为 0–3 秒，填 0 会立即切换。
 followHoverHoldSeconds 移开鼠标后保持多久|跟随穿透时，移开指针后继续保持较淡的外观。填 0 秒会立即开始恢复。
 followPathFastCursorSpeed 暂缓停靠的鼠标速度|路径跟随时，鼠标达到这个速度就暂缓停靠。数值越小，越容易触发。单位为屏幕像素/秒，填 0 可关闭。
 followPathSlowDelaySeconds 鼠标减速后再等多久|路径跟随时，鼠标低于上面设定的速度后，再等这么多秒才恢复停靠判断。
@@ -56,6 +57,7 @@ followGap 基础跟随距离|调大后，普通跟随可以在离鼠标更远的
 followResumeMargin 重新起步的额外距离|普通跟随停稳后，调大余量能让鼠标多移动一段再起步。可填 2–200 个原图像素。
 followMinSpeedMultiplier 靠近鼠标时的速度|普通跟随接近停靠点时，按基础移动速度的这个倍数前进。填大于 0 的数，且不能超过远距离追赶的倍数。
 followMaxSpeedMultiplier 远距离追赶的速度上限|普通跟随时，鼠标越远，角色追得越快。最高可设为基础移动速度的 1–50 倍。
+dispersalSpeedMultiplier 解散飞行速度|单宠和舰队共用。调整解散时飞回落点、向外飞散，以及同步鼠标时返回活动范围的速度。可设 0.1–10 倍，1 倍为原速。
 followSpringHz 弹簧拉回的快慢|鼠标把绳子拉紧后，数值越大，角色越快被拉向鼠标。可设为 1–20 Hz。
 followSpringDamping 松绳后的滑行|阻尼越小，松绳后滑得越远。想让角色更快停住就调大。可填 0.2–2。
 followSpringMaxSpeed 弹簧跟随的速度上限|角色每秒最多移动 20–3000 个原图像素。桌宠放大后，同样的速度会走过更长的屏幕距离。

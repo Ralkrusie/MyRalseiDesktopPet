@@ -124,7 +124,11 @@ namespace RalseiPet
             data = (Dictionary<string,object>)new JavaScriptSerializer().DeserializeObject(original);
             // Read chapter names and legacy defaults from the same file as the draft.
             // An invalid external edit can still be corrected using the running catalog.
-            try { animationCatalog = PetConfig.LoadText(Path.GetDirectoryName(configPath), original); }
+            try
+            {
+                animationCatalog = PetConfig.LoadText(Path.GetDirectoryName(configPath), original, true);
+                data["fleetHotkey"] = animationCatalog.fleetHotkey;
+            }
             catch (Exception) { if (appliedConfig == null) throw; animationCatalog = appliedConfig; }
             SupplyOptionalFields(defaultFavoritePlayback);
             lastSaved = Json.Encode(data);
@@ -386,8 +390,8 @@ namespace RalseiPet
                     var appearance = GroupCard("桌宠外观");
                     AddRow(appearance, data, "defaultScale");
                     AddRow(appearance, data, "opacityPercent");
-                    AddRow(appearance, i, "followHoverOpacityPercent");
                     FitCardToRows(appearance);
+                    Group("淡化与幽魂", i, "dimWhileSyncFollowing followHoverOpacityPercent followHoverFadeSeconds");
                     Group("声音", data, "sceneSoundsEnabled muteGhostSounds");
                     break;
                 case "鼠标与移动":
@@ -397,7 +401,7 @@ namespace RalseiPet
                     break;
                 case "快捷键":
                     Group("打开桌宠菜单", data, "menuHotkey menuHotkeyAllModes");
-                    if ((bool)data["multiplayerEnabled"]) Group("舰队", data, "fleetHotkey");
+                    Group("鼠标跟随", data, "fleetHotkey");
                     break;
                 case "收藏播放":
                     Group("待机时自动播放收藏", Map("ambient"), (bool)data["multiplayerEnabled"] ?
@@ -504,7 +508,8 @@ namespace RalseiPet
                 case "通用设置":
                     if (fleetSettingsOwner != null) Group("跟随设置", fleetDraft, "fleetFollowStyle fleetClickThrough");
                     Group("停靠", i, "followHaltDelaySeconds");
-                    Group("跟随时左键穿透", i, "followHoverFadeSeconds followHoverHoldSeconds");
+                    Group("解散与归位", i, "dispersalSpeedMultiplier");
+                    Group("跟随时左键穿透", i, "followHoverHoldSeconds");
                     break;
                 case "普通跟随":
                     Group("重新起步", i, "followResumeMargin");
@@ -606,6 +611,7 @@ namespace RalseiPet
                 case "intervalSecondsMin": case "intervalSecondsMax": case "edgePause":
                 case "nearbyPauseMin": case "nearbyPauseMax": return "秒";
                 case "opacityPercent": case "followHoverOpacityPercent": case "windCalmProbability": return "%";
+                case "dispersalSpeedMultiplier":
                 case "followMinSpeedMultiplier": case "followMaxSpeedMultiplier": case "hoverSpeedMultiplier": return "倍";
                 case "followGap": case "followResumeMargin": case "followPathHorizontalDistance":
                 case "followPathVerticalOffset": case "followPathBobAmplitude": case "nearbyRadius":
@@ -655,7 +661,6 @@ namespace RalseiPet
             if (!(bool)data["multiplayerEnabled"])
             {
                 if (key == "followFinishIdleAnimation") info = new[] { "播完收藏动画再跟随", "停稳时先播完当前收藏，再继续追随鼠标。" };
-                if (key == "followHoverOpacityPercent") info = new[] { "穿透不透明度", "跟随穿透时指针碰到桌宠，或开启幽魂形态时，使用此不透明度比例。" };
                 if (key == "followPathHorizontalDistance") info = new[] { "悬浮时离鼠标的水平距离", "桌宠在鼠标一侧悬浮。距离以原图像素为单位，随桌宠大小缩放。" };
                 if (key == "followPathVerticalOffset") info = new[] { "悬浮时相对鼠标的高度", "负数上移，正数下移。范围为 −200 到 200 个原图像素。" };
             }

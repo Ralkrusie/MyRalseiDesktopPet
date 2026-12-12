@@ -8,12 +8,15 @@
 | --- | --- | --- |
 | `obsEnabled` | false | 启动本机 OBS 浏览器源，同步所选屏幕上的桌宠。 |
 | `showObsMenu` | false | 在桌宠和托盘的一级菜单显示「OBS 采集显示器」。 |
+| `fleetHotkey` | `Ctrl+Alt+G` | 单人时开始或停止跟随，多人时集合或解散已有舰队。在「全局设置 → 快捷键」修改，两种模式共用。 |
+| `interaction.dispersalSpeedMultiplier` | 1 | 解散飞行速度相对原速的倍率，可设 0.1–10。单宠和舰队共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
 | `interaction.hoverDelaySeconds` | 0.45 | 鼠标停留多久开始注视，单位为秒 |
 | `interaction.petCooldownSeconds` | 4 | 两次抚摸回应的最短间隔，单位为秒 |
-| `interaction.followHoverFadeSeconds` | 0.18 | 降低和恢复不透明度的渐变时长，范围 0–3 秒。0 表示立即切换。 |
+| `interaction.followHoverFadeSeconds` | 0.18 | 同步跟随淡化和鼠标悬停淡化共用的渐变时长，降低和恢复各用此时长。范围 0–3 秒，0 表示立即切换。 |
 | `interaction.followHoverHoldSeconds` | 0.5 | 指针离开所有队员的可见像素后，舰队保持低不透明度的秒数。再次碰到队员会重新计时。设为 0 可直接开始恢复。 |
 | `opacityPercent` | 100 | 全局不透明度，整数 0–100，作用于角色和飞帽。悬停不透明度按此基础值的百分比计算。 |
-| `interaction.followHoverOpacityPercent` | 50 | 左键穿透时的悬停不透明度，整数 0–100。0 为完全透明，100 为完全不透明。 |
+| `interaction.dimWhileSyncFollowing` | false | 「同步鼠标」模式中，实际跟随鼠标的桌宠使用淡化不透明度。鼠标锁定、停止跟随或舰队解散时恢复原有外观。此开关只影响显示。 |
+| `interaction.followHoverOpacityPercent` | 50 | 同步跟随淡化、跟随穿透时的悬停淡化和幽魂形态共用的比例，整数 0–100。100 表示使用整体不透明度。 |
 | `interaction.followPathSlowDelaySeconds` | 0.06 | 最后一次快速采样后，恢复停靠判断的等待秒数。设为 0 表示在第一次慢速采样时立即恢复。 |
 | `interaction.followPathFastCursorSpeed` | 650 | 路径跟随把鼠标判为快速移动的速度，单位为屏幕像素/秒。调低更容易触发，设为 0 关闭快速掠过判断。 |
 | `interaction.followPathHorizontalDistance` | 35 | 路径跟随的环绕距离，范围 1–200。多人舰队用它调整椭圆环的间距，并为各只伙伴的实际体形留出空间。 |

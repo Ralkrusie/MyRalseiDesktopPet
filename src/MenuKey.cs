@@ -25,15 +25,26 @@ namespace RalseiPet
 
         internal static MenuKey Parse(string value)
         {
+            MenuKey result;
+            if (TryParse(value, out result)) return result;
+            throw new InvalidDataException("快捷键格式无效。请选择组合键，例如 Ctrl+Alt+R。");
+        }
+
+        internal static bool TryParse(string value, out MenuKey result)
+        {
             int split = value == null ? -1 : value.LastIndexOf('+');
             if (split > 0)
             {
                 int group = Array.IndexOf(modifiers, value.Substring(0, split));
                 string key = value.Substring(split + 1);
                 if (group >= 0 && keys.Contains(key))
-                    return new MenuKey { Mask = masks[group], Key = key.Length == 1 ? (uint)key[0] : (uint)(Keys)Enum.Parse(typeof(Keys),key) };
+                {
+                    result = new MenuKey { Mask = masks[group], Key = key.Length == 1 ? (uint)key[0] : (uint)(Keys)Enum.Parse(typeof(Keys),key) };
+                    return true;
+                }
             }
-            throw new InvalidDataException("菜单快捷键格式无效。请选择组合键，例如 Ctrl+Alt+R。");
+            result = null;
+            return false;
         }
 
         internal static Control Editor(string value, Func<int,int> scale, Action<string> change)

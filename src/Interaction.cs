@@ -14,6 +14,7 @@ namespace RalseiPet
         public int followPathVerticalOffset { get; set; }
         public double followPathBobAmplitude { get; set; }
         public double followPathBobPeriodSeconds { get; set; }
+        public bool dimWhileSyncFollowing { get; set; }
         public int followHoverOpacityPercent { get; set; }
         public double followHoverFadeSeconds { get; set; }
         public double followHoverHoldSeconds { get; set; }
@@ -21,6 +22,7 @@ namespace RalseiPet
         public int followGap { get; set; }
         public int followResumeMargin { get; set; }
         public double followHaltDelaySeconds { get; set; }
+        public double dispersalSpeedMultiplier { get; set; }
         public bool followFinishIdleAnimation { get; set; }
         public double followMinSpeedMultiplier { get; set; }
         public double followMaxSpeedMultiplier { get; set; }
@@ -40,6 +42,7 @@ namespace RalseiPet
             followPathVerticalOffset = -5; followPathBobAmplitude = 1.25; followPathBobPeriodSeconds = 2.8;
             followSeconds = 10; followHaltDelaySeconds = 0.2; followGap = 14; followResumeMargin = 14;
             followMinSpeedMultiplier = 0.65; followMaxSpeedMultiplier = 5;
+            dispersalSpeedMultiplier = 1;
             followSpringHz = 1.5; followSpringDamping = .55; followSpringMaxSpeed = 900; followSpringWakePixels = 24;
             followSpringPassSpeed = 650;
         }
@@ -58,6 +61,7 @@ namespace RalseiPet
             CheckRange("followHoverHoldSeconds", followHoverHoldSeconds, 0, double.MaxValue);
             CheckRange("followSeconds", followSeconds, 1, 60);
             CheckRange("followHaltDelaySeconds", followHaltDelaySeconds, 0, 3);
+            CheckRange("dispersalSpeedMultiplier", dispersalSpeedMultiplier, .1, 10);
             CheckRange("followMaxSpeedMultiplier", followMaxSpeedMultiplier, 1, 50);
             CheckRange("followSpringHz", followSpringHz, 1, 20);
             CheckRange("followSpringDamping", followSpringDamping, .2, 2);

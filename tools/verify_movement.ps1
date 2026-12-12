@@ -29,6 +29,7 @@ try {
     $testConfig = Join-Path $testDir 'pet.config.json'
     $settings = Get-Content -LiteralPath $testConfig -Raw -Encoding UTF8 | ConvertFrom-Json
     $settings | Add-Member -Force -NotePropertyName multiplayerEnabled -NotePropertyValue ($Suite -notin 'solo','movement')
+    $settings | Add-Member -Force -NotePropertyName obsEnabled -NotePropertyValue $false
     [IO.File]::WriteAllText($testConfig, ($settings | ConvertTo-Json -Depth 100), [Text.UTF8Encoding]::new($false))
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $runner = Join-Path $testDir 'MovementCheck.exe'

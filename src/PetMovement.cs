@@ -10,7 +10,16 @@ namespace RalseiPet
         WalkLeg leg;
         double nextWalkAt;
         int facing = 1, facingReferenceX;
-        Rectangle TravelRange { get { return Walking.Range(saved.movementMode, CenterPoint, WorkArea, saved.scale, config.movement); } }
+        bool UsesSyncActivity { get { return SyncMouse && (!config.multiplayerEnabled || IsFleetMember); } }
+        Rectangle TravelRange
+        {
+            get
+            {
+                Rectangle work = UsesSyncActivity && saved.hasCenter && saved.movementMode == Walking.Nearby ?
+                    Screen.FromPoint(LastFootPixel(CenterPoint)).WorkingArea : WorkArea;
+                return Walking.Range(saved.movementMode, CenterPoint, work, saved.scale, config.movement);
+            }
+        }
         Point Feet { get { return Walking.Feet(LogicalLocation, saved.scale); } }
         // If two monitors meet at the baseline, the last visible row belongs to the upper monitor.
         static Point LastFootPixel(Point feet) { return new Point(feet.X, feet.Y - 1); }
@@ -26,6 +35,13 @@ namespace RalseiPet
         }
         void RestoreMovement()
         {
+            if (UsesSyncActivity)
+            {
+                if (!FollowingMouse) ReturnToActivityRange();
+                PrepareEventLayout(action);
+                ScheduleWalk();
+                return;
+            }
             Rectangle work = WorkArea;
             if (!saved.hasCenter || !work.Contains(LastFootPixel(CenterPoint))) SetCenter(Feet);
             if (saved.movementMode == Walking.Edge) PlaceFeet(Walking.Dock(Feet, Walking.Bounds(work, saved.scale)));
@@ -37,6 +53,37 @@ namespace RalseiPet
             }
             PrepareEventLayout(action);
             ScheduleWalk();
+        }
+        void ResumeSelectedActivity()
+        {
+            if (!loaded || closing) return;
+            ClearFleetGesture();
+            EndFollow(preserveCenter: true);
+            leg = null;
+            landingFlight = null;
+            StopAction("resume-activity");
+            StartIdle();
+            RefreshGhostEffects();
+            ScheduleWalk();
+            ReturnToActivityRange();
+            if (landingFlight == null && saved.movementMode != Walking.Still) BeginWalk();
+            SaveState();
+        }
+        void ReturnToActivityRange()
+        {
+            Point feet = Feet;
+            Point target = feet;
+            if (saved.movementMode == Walking.Edge)
+                target = Walking.Dock(feet, Walking.Bounds(WorkArea, saved.scale));
+            else if (saved.movementMode == Walking.Nearby)
+            {
+                Point center = saved.hasCenter ? CenterPoint : feet;
+                Rectangle work = Screen.FromPoint(LastFootPixel(center)).WorkingArea;
+                // The cursor may have taken the pet to another monitor. Its walking range stays at its own center.
+                SetCenter(Walking.Fit(center, work, saved.scale));
+                target = Walking.Clamp(feet, Walking.Range(Walking.Nearby, CenterPoint, work, saved.scale, config.movement));
+            }
+            if (target != feet) FlyAfterDispersal(target, resumeActivity: true);
         }
         void ScheduleWalk()
         {
@@ -61,22 +108,26 @@ namespace RalseiPet
             ToolStripItem recall = group.DropDownItems.Add("回到固定落点(&C)", null, delegate { Recall(); });
             group.DropDownOpening += delegate
             {
+                string prefix = FollowingMouse ? (SyncMouse ? "鼠标锁定时：" : config.multiplayerEnabled ? "离开跟随后：" : "") : "";
                 foreach (ToolStripItem item in group.DropDownItems)
                     if (item.Tag is string)
                     {
                         var mode = (string)item.Tag;
-                        item.Text = (config.multiplayerEnabled && saved.isFollowingMouse ? "离开跟随后：" : "") + ModeLabel(mode);
+                        item.Text = prefix + ModeLabel(mode);
                         ((ToolStripMenuItem)item).Checked = saved.movementMode == mode;
                     }
-                recall.Text = config.multiplayerEnabled && saved.isFollowingMouse ? "这只离队并回到固定落点(&C)" : "回到固定落点(&C)";
+                recall.Text = config.multiplayerEnabled && FollowingMouse ? "这只离队并回到固定落点(&C)" : "回到固定落点(&C)";
                 recall.Enabled = saved.hasHome;
             };
             return group;
         }
         static string ModeLabel(string mode)
         {
-            if (mode == Walking.Still) return "原地陪伴(&1)";
-            return mode == Walking.Edge ? "桌边漫游(&3)" : "附近散步(&2)";
+            return ActivityName(mode) + (mode == Walking.Still ? "(&1)" : mode == Walking.Edge ? "(&3)" : "(&2)");
+        }
+        static string ActivityName(string mode)
+        {
+            return mode == Walking.Still ? "原地陪伴" : mode == Walking.Edge ? "桌边漫游" : "附近散步";
         }
         void AddMode(ToolStripMenuItem group, string mode)
         {
@@ -85,7 +136,16 @@ namespace RalseiPet
         }
         void SelectMode(string mode)
         {
-            if (config.multiplayerEnabled && saved.isFollowingMouse)
+            if (UsesSyncActivity)
+            {
+                if (mode == Walking.Nearby && (!saved.isFollowingMouse || !saved.hasCenter)) SetCenter(Feet);
+                if (mode == Walking.Edge && saved.movementMode != mode) saved.edgeClockwise = random.Next(2) == 0;
+                saved.movementMode = mode;
+                if (FollowingMouse) SaveState();
+                else ResumeSelectedActivity();
+                return;
+            }
+            if (config.multiplayerEnabled && FollowingMouse)
             {
                 saved.movementMode = mode;
                 SaveState();
@@ -104,7 +164,7 @@ namespace RalseiPet
         void Recall()
         {
             if (!saved.hasHome) return;
-            if (saved.isFollowingMouse && config.multiplayerEnabled && !companionRoster.RemoveFromFleet(this)) return;
+            if (FollowingMouse && config.multiplayerEnabled && !companionRoster.RemoveFromFleet(this)) return;
             if (!config.multiplayerEnabled) saved.isFollowingMouse = saved.soloFollowEnabled = false;
             EndFollow(true);
             RefreshGhostEffects();
@@ -132,11 +192,17 @@ namespace RalseiPet
         {
             bool edge = saved.movementMode == Walking.Edge;
             Rectangle range = TravelRange;
-            Point target = edge ? Walking.NextCorner(Feet, range, saved.edgeClockwise) :
-                Walking.NearbyTarget(Feet, range, saved.scale, config.movement, random);
-            bool hover = edge && Feet.Y == range.Top && target.Y == Feet.Y;
-            ScheduleWalk();
             Point start = Feet;
+            if (UsesSyncActivity)
+            {
+                // A manual animation may have interrupted the return flight away from the activity area.
+                Point entry = edge ? Walking.Dock(start, range) : Walking.Clamp(start, range);
+                if (entry != start) { FlyAfterDispersal(entry, resumeActivity: true); return; }
+            }
+            Point target = edge ? Walking.NextCorner(start, range, saved.edgeClockwise) :
+                Walking.NearbyTarget(start, range, saved.scale, config.movement, random);
+            bool hover = edge && start.Y == range.Top && target.Y == start.Y;
+            ScheduleWalk();
             if (target == start) return;
             if (!action.EndsWith("Idle"))
             {
@@ -188,7 +254,7 @@ namespace RalseiPet
                 if (overlap == 0 && travel >= distance * distance * .90) break;
             }
             occupied.Add(BodyAt(target, saved.scale));
-            FlyToLanding(target, FleetFlightSpeed);
+            FlyAfterDispersal(target);
             Log("scatter", new { start, target, mode = saved.movementMode });
         }
         void UpdateWalking()

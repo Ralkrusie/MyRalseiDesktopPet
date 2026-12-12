@@ -15,14 +15,19 @@ namespace RalseiPet
         internal string CompanionName { get { return "伙伴" + companionSlot; } }
         internal IList<PetWindow> Companions { get { return companionRoster.Companions; } }
         internal IList<PetWindow> FleetMembers { get { return companionRoster.FleetMembers; } }
-        internal bool FleetDispersed { get { return config.multiplayerEnabled && companionRoster.PrimaryCompanion.saved.fleetDispersed; } }
+        IList<PetWindow> FollowMembers { get { return config.multiplayerEnabled ? FleetMembers : Companions; } }
+        bool CanToggleFollowGathering { get { return !config.multiplayerEnabled || FleetMembers.Count > 0; } }
+        bool FleetManuallyDispersed { get { return companionRoster.PrimaryCompanion.saved.fleetDispersed; } }
+        internal bool SyncMouse { get { return companionRoster.PrimaryCompanion.saved.syncMouse; } }
+        bool FollowEnabled { get { return config.multiplayerEnabled ? FleetMembers.Count > 0 && !FleetManuallyDispersed : saved.soloFollowEnabled; } }
+        internal bool FleetDispersed { get { return config.multiplayerEnabled && (FleetManuallyDispersed || (PointerLocked && FleetMembers.Count > 0)); } }
         internal bool IsFleetMember { get { return FleetMembers.Contains(this); } }
         internal bool IsFleetHead { get { return FleetMembers.Count != 0 && FleetMembers[0] == this; } }
         internal FollowStyle FleetFollowStyle { get { return companionRoster.PrimaryCompanion.saved.fleetFollowStyle; } }
         internal bool FleetClickThrough { get { return companionRoster.PrimaryCompanion.saved.fleetClickThrough; } }
         internal bool EffectiveGhostMode
         {
-            get { return config.multiplayerEnabled && saved.isFollowingMouse ? FleetGhostEnabled : saved.ghostMode; }
+            get { return config.multiplayerEnabled && FollowingMouse ? FleetGhostEnabled : saved.ghostMode; }
         }
         internal void InviteCompanion() { companionRoster.Invite(this); }
         internal void SendBackCompanion() { if (IsInvitedCompanion && !closing) Close(); }
@@ -30,18 +35,10 @@ namespace RalseiPet
         {
             companionRoster.PrimaryCompanion.Close();
         }
-        void SetSoloFollow(bool enabled)
-        {
-            saved.isFollowingMouse = saved.soloFollowEnabled = enabled;
-            if (!enabled) { ReturnToActivity(); return; }
-            StartFollow();
-            RefreshGhostEffects();
-            SaveState();
-        }
         internal void JoinFleet() { companionRoster.JoinFleet(this); }
         internal void LeaveFleet()
         {
-            bool active = saved.isFollowingMouse;
+            bool active = FollowingMouse;
             if (companionRoster.RemoveFromFleet(this) && active) ReturnToActivity();
         }
         internal void InviteFleetMember()
@@ -87,21 +84,21 @@ namespace RalseiPet
                 if (member.IsInvitedCompanion) { member.SaveState(); break; } // All invited partners share one roster file.
         }
 
-        internal void DisperseFleet() { companionRoster.DisperseFleet(this); }
-        internal void GatherFleet() { companionRoster.GatherFleet(this); }
+        internal void DisperseFleet() { if (FleetMembers.Count > 0) companionRoster.SetFollowChoice(this, false, SyncMouse); }
+        internal void GatherFleet() { if (FleetMembers.Count > 0) companionRoster.SetFollowChoice(this, true, SyncMouse); }
         internal void EndFleet() { companionRoster.EndFleet(this); }
-        internal void ToggleFleetGathering()
-        {
-            if (FleetDispersed) GatherFleet();
-            else DisperseFleet();
-        }
+        internal void ToggleFollowGathering() { companionRoster.SetFollowChoice(this, !FollowEnabled, SyncMouse); }
+        internal void SetSyncMouse(bool sync) { companionRoster.SetFollowChoice(this, true, sync); }
         internal void SetFleetFollowStyle(FollowStyle style) { companionRoster.SetFleetPreferences(this, style, FleetClickThrough); }
         internal void SetFleetClickThrough(bool enabled) { companionRoster.SetFleetPreferences(this, FleetFollowStyle, enabled); }
         void ReturnToActivity()
         {
             if (!loaded || closing) return;
+            if (SyncMouse) { ResumeSelectedActivity(); return; }
             ClearFleetGesture();
             EndFollow();
+            leg = null;
+            landingFlight = null;
             StopAction("leave-fleet");
             StartIdle();
             SetCenter(Feet);
@@ -146,6 +143,7 @@ namespace RalseiPet
             readonly PetState[] profiles = new PetState[MaxCompanions - 1];
             readonly string rosterPath;
             bool restored;
+            internal bool UpdatingPointerLock { get; private set; }
 
             internal CompanionRoster(PetWindow primaryCompanion, string root)
             {
@@ -384,6 +382,10 @@ namespace RalseiPet
                     return false;
                 }
                 SyncMembership();
+                // A roster edit can change which paused windows pass clicks to the game.
+                if (caller.PointerLocked)
+                    foreach (PetWindow member in windows)
+                        if (member.loaded) member.UpdateClickThrough();
                 if (PrimaryCompanion.loaded) PrimaryCompanion.UpdateMenuShortcut();
                 return true;
             }
@@ -394,11 +396,11 @@ namespace RalseiPet
                 if (PrimaryCompanion.saved.fleetSlots.Contains(member.companionSlot)) return true;
                 var order = new List<int>(PrimaryCompanion.saved.fleetSlots) { member.companionSlot };
                 if (!WriteFleetOrder(member, order)) return false;
-                if (member.saved.isFollowingMouse) StartFleetFollowing(member);
+                if (member.FollowingMouse) StartMemberFollowing(member);
                 return true;
             }
 
-            static void StartFleetFollowing(PetWindow member, bool gathering = false)
+            static void StartMemberFollowing(PetWindow member, bool gathering = false)
             {
                 if (!member.loaded || member.closing) return;
                 // Gathering has priority over a running scene, form change, held pointer or scatter flight.
@@ -415,22 +417,67 @@ namespace RalseiPet
                 return WriteFleetOrder(member, order);
             }
 
-            internal void DisperseFleet(PetWindow caller)
+            internal void SetFollowChoice(PetWindow caller, bool enabled, bool sync)
             {
-                if (fleetMembers.Count == 0 || caller.FleetDispersed) return;
-                if (!WriteFleetOrder(caller, PrimaryCompanion.saved.fleetSlots, true)) return;
+                if (!caller.CanToggleFollowGathering) return;
+                bool wasEnabled = caller.FollowEnabled, wasSync = caller.SyncMouse, wasLocked = caller.PointerLocked;
+                if (wasEnabled == enabled && wasSync == sync)
+                {
+                    // An explicit mode selection also resumes a pet interrupted by a menu action.
+                    if (enabled && !wasLocked) GatherMembers();
+                    return;
+                }
+                PetState main = PrimaryCompanion.saved;
+                main.syncMouse = sync;
+                if (caller.config.multiplayerEnabled)
+                {
+                    if (!WriteFleetOrder(caller, main.fleetSlots, !enabled))
+                    {
+                        main.syncMouse = wasSync;
+                        return;
+                    }
+                }
+                else
+                {
+                    main.isFollowingMouse = main.soloFollowEnabled = enabled;
+                    try { PrimaryCompanion.WriteState(); }
+                    catch (Exception ex)
+                    {
+                        main.syncMouse = wasSync;
+                        main.isFollowingMouse = main.soloFollowEnabled = wasEnabled;
+                        MessageBox.Show(caller, "无法保存跟随设置。\n" + ex.Message, WindowTitle);
+                        return;
+                    }
+                }
+
+                if (wasSync != sync) PrimaryCompanion.pointerLocked = PrimaryCompanion.ReadPointerLock();
+                bool wasFollowing = wasEnabled && !wasLocked;
+                if (enabled && !caller.PointerLocked) GatherMembers();
+                else if (wasFollowing || (wasSync != sync && enabled))
+                {
+                    if (sync) ResumeActivities();
+                    else ScatterMembers();
+                }
+                foreach (PetWindow member in PrimaryCompanion.FollowMembers) member.RefreshGhostEffects();
+                if (wasLocked && !caller.PointerLocked) PrimaryCompanion.ReleaseGameClicks();
+                PrimaryCompanion.RefreshOpenFollowMenus();
+            }
+
+            void ScatterMembers()
+            {
+                IList<PetWindow> members = PrimaryCompanion.FollowMembers;
                 var occupied = new List<Rectangle>();
                 foreach (var member in windows)
-                    if (!fleetMembers.Contains(member)) occupied.Add(BodyAt(member.Feet, member.saved.scale));
+                    if (!members.Contains(member)) occupied.Add(BodyAt(member.Feet, member.saved.scale));
                 var scatter = new List<PetWindow>();
-                foreach (var member in fleetMembers)
+                foreach (var member in members)
                 {
                     member.ReturnToActivity();
                     if (member.saved.hasHome)
                     {
                         Point home = member.HomeLanding();
                         occupied.Add(BodyAt(home, member.saved.scale));
-                        member.FlyToLanding(home, FleetFlightSpeed);
+                        member.FlyAfterDispersal(home);
                     }
                     else scatter.Add(member);
                 }
@@ -439,10 +486,29 @@ namespace RalseiPet
                     scatter[i].StartScatterFlight(angle + 2 * Math.PI * i / scatter.Count, occupied);
             }
 
-            internal void GatherFleet(PetWindow caller)
+            void ResumeActivities()
             {
-                if (caller.FleetDispersed && WriteFleetOrder(caller, PrimaryCompanion.saved.fleetSlots, false))
-                    foreach (PetWindow member in fleetMembers) StartFleetFollowing(member, true);
+                foreach (PetWindow member in PrimaryCompanion.FollowMembers) member.ResumeSelectedActivity();
+            }
+
+            void GatherMembers()
+            {
+                foreach (PetWindow member in PrimaryCompanion.FollowMembers)
+                    if (member.follow == null) StartMemberFollowing(member, true);
+            }
+
+            internal void ApplyPointerLock(bool locked)
+            {
+                if (!PrimaryCompanion.SyncMouse || !PrimaryCompanion.FollowEnabled) return;
+                // Leave the user's follow preference intact and avoid rewriting profiles for every pet in flight.
+                UpdatingPointerLock = true;
+                try
+                {
+                    if (locked) ResumeActivities();
+                    else GatherMembers();
+                }
+                finally { UpdatingPointerLock = false; }
+                PrimaryCompanion.UpdateMenuShortcut();
             }
 
             internal void EndFleet(PetWindow caller)
@@ -496,7 +562,7 @@ namespace RalseiPet
                 int index = member.companionSlot - 1;
                 List<int> previous = PrimaryCompanion.saved.fleetSlots;
                 bool? previousGhost = PrimaryCompanion.saved.fleetGhostMode;
-                bool previouslyDispersed = member.FleetDispersed;
+                bool previouslyDispersed = member.FleetManuallyDispersed;
                 bool wasMember = previous.Contains(member.companionSlot);
                 if (wasMember && !RemoveFromFleet(member)) return false;
                 profiles[index] = null;
