@@ -9,6 +9,12 @@
 
 构建脚本使用系统的 C# 编译器，统一更新项目根目录的 `Ralsei.exe`。如果文件被占用，脚本会弹窗提示。请从桌宠或托盘菜单选择「退出桌宠程序」，再点「重试」继续更新同一文件。无人值守构建可传入 `-NoPrompt`，占用时会返回错误。运行时请将 `Ralsei.exe`、`Ralsei.exe.config`、`pet.config.json` 和 `assets` 放在同一目录。
 
+## 制作 Windows 稳定版压缩包
+
+构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。脚本使用当前配置，只在包内关闭 OBS 和对应菜单，不带本地存档或原始导出目录。正式打包请使用发行版默认配置。
+
+公开发布前请先核对[素材分发权限](../ASSETS_NOTICE.md)。如增加随包分发的组件，请同步更新[第三方声明](../THIRD_PARTY_NOTICES.md)和打包清单。
+
 ## 本地自测
 
 运行 `.\Ralsei.exe --self-test` 可检查动画时序、像素对齐、交互手势和设置。结果写入本地的 `verification/self-test.json`。

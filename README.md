@@ -16,4 +16,8 @@
 
 [OBS 捕捉设置](docs/guide.md#obs-捕捉设置) · [使用手册](docs/guide.md) · [配置参数](docs/configuration.md) · [从源码构建](docs/development.md)
 
-Ralsei 及原作素材归《DELTARUNE》原权利人所有。
+## 许可证与素材
+
+本项目的原创代码采用 [MIT 许可证](LICENSE)。你可以修改、商用和分发这些代码，复制或分发代码或其实质性部分时请保留版权和许可声明。
+
+这是非官方同人项目。Ralsei 等角色、`assets/` 目录及嵌入程序的原作素材均不在 MIT 许可范围内，相关权利归各自权利人所有。详见[素材权利声明](ASSETS_NOTICE.md)和[第三方软件声明](THIRD_PARTY_NOTICES.md)。
