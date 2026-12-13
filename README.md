@@ -4,7 +4,9 @@ Ralsei 可以跟着鼠标跑、在桌边散步，或者停下来给你倒杯茶�
 
 **[新版 Windows、macOS 与 Linux 使用说明](docs/cross-platform.md)** · [从源码构建](docs/development.md)
 
-新版三端共用一套代码，打包后在 `cross/out` 中选择对应系统的文件。macOS 和 Linux 仍待实机验证。GitHub 的 **[Windows 下载](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/latest/download/Ralsei-DesktopPet-Windows.zip)** 目前仍为原 WinForms 版，菜单和存档位置与下文有区别。
+**[下载跨平台预发布版 v2.0.0-rc.1](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/tag/v2.0.0-rc.1)**，按系统和处理器选择程序包，完整解压到独立目录。Windows 已通过桌面测试，macOS 和 Linux 仍待实机验证。Mac 包未经签名和公证。
+
+日常使用可继续下载 **[Windows 稳定版 v1.2.0](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/download/v1.2.0/Ralsei-DesktopPet-Windows.zip)**。稳定版采用 WinForms，菜单和存档位置与下文有区别。
 
 右键点角色打开菜单。点第一项「什么也不做」或按 `Esc` 可以直接收起菜单。若已启用穿透或幽魂，可从托盘或菜单栏选择「退出幽魂」。将指针停在任一屏幕左上角 1 秒可以停止跟随并退出幽魂。
 

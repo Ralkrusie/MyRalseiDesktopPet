@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 
 
@@ -67,6 +68,10 @@ def bundle_icon() -> bytes:
 
 
 def prepare_mac_bundle(app: Path) -> None:
+    # macOS uses a numeric short version. The .NET product version also carries the RC suffix.
+    version = ET.parse(HERE / "Directory.Build.props").findtext("PropertyGroup/VersionPrefix")
+    if not version:
+        raise ValueError("Missing VersionPrefix for macOS bundle")
     contents = app / "Contents"
     resources = contents / "Resources"
     resources.mkdir()
@@ -78,7 +83,7 @@ def prepare_mac_bundle(app: Path) -> None:
         "CFBundleInfoDictionaryVersion": "6.0",
         "CFBundleName": "Ralsei",
         "CFBundlePackageType": "APPL",
-        "CFBundleShortVersionString": "1.0.0",
+        "CFBundleShortVersionString": version,
         "CFBundleVersion": "1",
         "NSHighResolutionCapable": True,
     }))
