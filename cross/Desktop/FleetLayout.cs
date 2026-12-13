@@ -4,7 +4,8 @@ using System.Drawing;
 
 namespace RalseiPet;
 
-internal readonly record struct FleetTarget(bool Grouped, Point Target, Rectangle Bounds, int Facing = 0, double Bob = 0);
+internal readonly record struct FleetTarget(bool Grouped, Point Target, Rectangle Bounds, int Facing = 0, double Bob = 0,
+    int Count = 0, int Index = 0, int Columns = 0);
 
 // Calculate the expensive parts once per frame, then advance spring links from
 // head to tail so each can follow its predecessor's actual position.
@@ -46,7 +47,7 @@ internal sealed class FleetLayout
         }
         if (style == FollowStyle.Spring)
             line[0].Tracker?.SetSpringFleetGeometry(line.Count, sum / line.Count,
-                FollowFormation.SpringSpacing(scale, options.followGap), work.Width);
+                FollowFormation.SpringSpacing(scale, options.followGap), line[0].Work.Width);
         if (style == FollowStyle.Path)
         {
             heading.Track(cursor);
@@ -61,6 +62,7 @@ internal sealed class FleetLayout
         int zoom = member.State.scale;
         var bounds = Walking.Bounds(work, zoom);
         Point target;
+        int columns = 0;
         switch (style)
         {
             case FollowStyle.Path:
@@ -82,9 +84,9 @@ internal sealed class FleetLayout
                 break;
             default:
                 target = new Point(cursor.X, cursor.Y + 20 * zoom);
-                FollowFormation.LooseSlot(cursor, work, line.Count, index, scale, ref target, ref bounds);
+                columns = FollowFormation.LooseSlot(cursor, work, line.Count, index, scale, ref target, ref bounds);
                 break;
         }
-        return new(true, target, bounds);
+        return new(true, target, bounds, Count: line.Count, Index: index, Columns: columns);
     }
 }

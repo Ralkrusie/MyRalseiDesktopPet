@@ -109,8 +109,9 @@ internal sealed partial class PetView
         var frame = image.Frame;
         if (frame != null && IsVisible && WindowState != WindowState.Minimized)
         {
-            int x = Position.X - image.Crop.Left * Zoom - bounds.X;
-            int y = Position.Y - image.Crop.Top * Zoom - bounds.Y;
+            var pos = Position;
+            int x = pos.X - image.Crop.Left * Zoom - bounds.X;
+            int y = pos.Y - image.Crop.Top * Zoom - bounds.Y;
             int w = frame.Width * Zoom, h = frame.Height * Zoom;
             if (bounds.Width > 0 && bounds.Height > 0 && x + w > 0 && y + h > 0 && x < bounds.Width && y < bounds.Height)
             {

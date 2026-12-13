@@ -7,7 +7,7 @@ namespace RalseiPet;
 // origin, but never changes the location saved for the next launch.
 internal readonly record struct Pose(string Clip, int Image, int Mix = 16, string Action = null, int Stage = 0, double StartedAt = 0);
 
-internal sealed class PetSession
+internal sealed partial class PetSession
 {
     readonly PetConfig config;
     readonly Random random;
@@ -20,7 +20,9 @@ internal sealed class PetSession
     MouseFollow flight;
     Point landing;
     double landingSpeed;
-    bool automatic, parked;
+    const double FleetFlightSpeed = 2;
+    bool automatic, parked, landingForActivity, gatheringFleet, gatheringPath, wasGroupedPath;
+    internal bool SyncActivity, MenuOpen;
     AnimationClock halt;
     string haltClip;
     double nextClick;
@@ -35,7 +37,10 @@ internal sealed class PetSession
     readonly Func<Point, Rectangle> workAt;
     public PetState State { get; }
     public Point Feet { get; private set; }
-    public Rectangle Work => workAt(new Point(Feet.X, Feet.Y - 1));
+    // A baseline on a monitor seam belongs to the screen with the last visible row.
+    Rectangle FeetArea(Point feet) => workAt(new Point(feet.X, feet.Y - 1));
+    Point Fit(Point feet) => Walking.Fit(feet, FeetArea(feet), State.scale);
+    public Rectangle Work => FeetArea(Feet);
     public Point Origin => Walking.Window(Feet, State.scale);
     public bool Following => follow != null;
     public bool Dragging { get; private set; }
@@ -45,6 +50,7 @@ internal sealed class PetSession
     int facing = 1;
     WalkLeg walk;
     MouseFollow follow;
+    (int Count, int Index, int Columns)? formation;
     ActionPlayback playback;
     double nextWalk, nextStroke;
     string poseName;
@@ -59,10 +65,9 @@ internal sealed class PetSession
         idle = new IdleScheduler(config, random, 0, weather ?? new DesktopWind(config, random, 0, state.windEnabled), state.favoriteAnimations);
         Feet = state.positioned ? Walking.Feet(new Point(state.x, state.y), state.scale)
             : new Point(primary.Right - primary.Width / 5, primary.Bottom - primary.Height / 6);
-        var savedCenter = state.hasCenter ? new Point(state.centerX, state.centerY) : Feet;
-        SetMode(state.movementMode, 0);
-        if (state.movementMode == Walking.Nearby && state.hasCenter)
-            center = Walking.Fit(savedCenter, workAt(savedCenter), state.scale);
+        if (state.isFollowingMouse) Feet = Fit(Feet);
+        else SetMode(state.movementMode, 0);
+        center = state.hasCenter ? Fit(new Point(state.centerX, state.centerY)) : Feet;
     }
 
     public void RecordPosition()
@@ -94,6 +99,7 @@ internal sealed class PetSession
         if (CurrentAction != null) idle.Finished(CurrentAction, now);
         playback = null;
         flight = null;
+        Switching = false;
         automatic = false;
         halt = null;
         standing = null;
@@ -108,7 +114,7 @@ internal sealed class PetSession
     {
         Interrupt(now);
         follow = null;
-        Dragging = false;
+        Dragging = positionOnly = false;
         var bounds = Walking.Bounds(Work, State.scale);
         Feet = Walking.Clamp(Feet, bounds);
         if (mode == Walking.Edge)
@@ -121,50 +127,90 @@ internal sealed class PetSession
         nextWalk = now;
     }
 
-    public void StartFollow(FollowStyle style, double now)
+    public void StartFollow(FollowStyle style, double now, bool gathering = false)
     {
         Interrupt(now);
-        Dragging = parked = false;
+        Dragging = positionOnly = parked = false;
+        gatheringFleet = gathering && config.multiplayerEnabled;
+        gatheringPath = gathering && style == FollowStyle.Path;
+        wasGroupedPath = Following && wasGroupedPath && style == FollowStyle.Path;
+        formation = null;
         State.fleetFollowStyle = style;
         follow = new MouseFollow(Feet, facing, State.scale, config, now, true, style);
     }
 
+    void FlyToLanding(Point target, double now, double speed, bool resumeActivity = false)
+    {
+        landing = target;
+        landingSpeed = speed;
+        landingForActivity = resumeActivity;
+        if (target.X != Feet.X) facing = Math.Sign(target.X - Feet.X);
+        flight = new MouseFollow(Feet, facing, State.scale, config, now, true, FollowStyle.Direct);
+    }
+
+    public void FlyHome(double now)
+    {
+        if (!State.hasHome) return;
+        SetMode(Walking.Still, now);
+        FlyToLanding(Fit(new Point(State.homeX, State.homeY)), now, 1);
+    }
+
+    // Follow may have crossed monitors. Return to the saved walking area,
+    // including when a manual animation interrupted an earlier return flight.
+    Rectangle TravelRange(bool sync)
+    {
+        var area = sync && State.movementMode == Walking.Nearby ? FeetArea(center) : Work;
+        return Walking.Range(State.movementMode, center, area, State.scale, config.movement);
+    }
+
+    bool ReturnToRange(Rectangle range, double now)
+    {
+        Point entry = State.movementMode == Walking.Edge ? Walking.Dock(Feet, range) : Walking.Clamp(Feet, range);
+        if (entry == Feet) return false;
+        FlyToLanding(entry, now, config.interaction.dispersalSpeedMultiplier, resumeActivity: true);
+        return true;
+    }
+
     public void Resume(double now, bool sync, Point? destination = null)
     {
-        Point start = Feet;
-        var previous = center;
-        SetMode(State.movementMode, now);
-        Point target = destination ?? Feet;
-        if (sync && State.movementMode == Walking.Nearby)
+        Interrupt(now);
+        follow = null;
+        Dragging = positionOnly = false;
+        ScheduleWalk(now);
+        if (sync)
         {
-            var area = workAt(previous);
-            center = Walking.Fit(previous, area, State.scale);
-            target = Walking.Clamp(start, Walking.Range(Walking.Nearby, center, area, State.scale, config.movement));
+            if (State.movementMode == Walking.Still) return;
+            if (State.movementMode == Walking.Nearby) center = Fit(center);
+            if (!ReturnToRange(TravelRange(true), now)) nextWalk = now;
         }
-        else if (destination.HasValue && State.movementMode == Walking.Edge)
-            target = Walking.Dock(target, Walking.Bounds(workAt(target), State.scale));
-        landing = Walking.Fit(target, workAt(new Point(target.X, target.Y - 1)), State.scale);
-        if (!sync) center = landing;
-        Feet = start;
-        if (landing != start)
+        else
         {
-            landingSpeed = config.interaction.dispersalSpeedMultiplier * (sync ? 1 : 2);
-            flight = new MouseFollow(start, facing, State.scale, config, now, true, FollowStyle.Direct);
+            center = Feet;
+            if (destination.HasValue)
+                FlyToLanding(Fit(destination.Value), now, FleetFlightSpeed * config.interaction.dispersalSpeedMultiplier);
         }
     }
 
-    public void SelectActivity(string mode, double now, bool preserveFollow)
+    public void SelectActivity(string mode, double now)
     {
-        if (mode == Walking.Nearby) center = Feet;
+        if (!SyncActivity)
+        {
+            if (Following) State.movementMode = mode;
+            else SetMode(mode, now);
+            return;
+        }
+        if (mode == Walking.Nearby && (!State.isFollowingMouse || !State.hasCenter)) center = Feet;
         if (mode == Walking.Edge && State.movementMode != mode) State.edgeClockwise = random.Next(2) == 0;
         State.movementMode = mode;
-        if (!preserveFollow) Resume(now, true);
+        if (!Following) Resume(now, true);
     }
 
     public void Resize(int scale, double now)
     {
         State.scale = Math.Clamp(scale, 1, 8);
+        Feet = Fit(Feet);
         if (Following) StartFollow(State.fleetFollowStyle, now);
+        else if (SyncActivity) Resume(now, true);
         else SetMode(State.movementMode, now);
     }
 
@@ -172,20 +218,6 @@ internal sealed class PetSession
     {
         Feet = feet;
         SetMode(Walking.Still, now);
-    }
-
-    public void Drag(Point feet, double now)
-    {
-        if (Feet.X != feet.X) facing = Math.Sign(feet.X - Feet.X);
-        Place(feet, now);
-        Dragging = true;
-    }
-
-    public void SwitchForm(double now)
-    {
-        bool remove = State.form == "black";
-        State.form = remove ? "white" : "black";
-        PlayClips(remove ? ["pullHat", "reveal"] : ["watchHat", "hatLands"], now);
     }
 
     public void Click(double now)
@@ -234,15 +266,25 @@ internal sealed class PetSession
     public Pose Tick(double now, Point? pointer, FleetTarget slot = default)
     {
         idle.AdvanceWind(now);
+        if (positionOnly && playback == null) return Still(State.form + "Idle", now);
         if (Dragging) return First(State.form + (facing < 0 ? "HeldLeft" : "Held"));
         if (flight != null)
         {
             bool arrived = flight.FlyTo(now, landing, landingSpeed);
-            Feet = Walking.Fit(flight.Position, workAt(new Point(flight.Position.X, flight.Position.Y - 1)), State.scale);
+            Feet = Fit(flight.Position);
             if (flight.Moving) facing = flight.Facing;
             if (!arrived) return Loop(State.form + "Float" + Side, now);
             flight = null;
-            if (State.movementMode != Walking.Edge) ScheduleWalk(now);
+            if (landingForActivity) nextWalk = now;
+            else { center = Feet; ScheduleWalk(now); }
+            idle.DeferAmbient(now);
+            StartHalt(now);
+        }
+        if (!Following && halt != null)
+        {
+            var step = halt.Sample(now);
+            if (!step.complete) return new Pose(haltClip, step.sourceFrame);
+            halt = null;
         }
         Pose? advanced = null;
         if (playback != null && Following && pointer.HasValue && automatic &&
@@ -260,6 +302,7 @@ internal sealed class PetSession
                     playback.SceneMix(config, sample, now), CurrentAction, sample.stage, playback.startedAt);
             Interrupt(now);
             ScheduleWalk(now);
+            if (positionOnly) return Still(State.form + "Idle", now);
         }
         if (Following && !pointer.HasValue) SetMode(Walking.Still, now);
         if (Following)
@@ -272,6 +315,7 @@ internal sealed class PetSession
             return result;
         }
         if (walk != null) return Walk(now);
+        if (MenuOpen) { attention.Reset(); return Still(State.form + "Idle", now); }
 
         if (pointer is Point cursor)
         {
@@ -293,6 +337,7 @@ internal sealed class PetSession
         if (State.movementMode != Walking.Still && now >= nextWalk)
         {
             BeginWalk(now);
+            if (flight != null) return Loop(State.form + "Float" + Side, now);
             if (walk != null) return Walk(now);
         }
         if (idle.WindDirection == 0) standing = null;
@@ -301,6 +346,7 @@ internal sealed class PetSession
 
     bool TryFavorite(double now)
     {
+        if (MenuOpen) return false;
         if (!State.automaticIdle || !PlayFavorites || idle.Next(now, State.form) is not string next) return false;
         Play(next, now);
         automatic = true;
@@ -341,15 +387,46 @@ internal sealed class PetSession
         return new Pose(clip, config.animations[clip].ImageIndex(poseClock.Sample(now).sequenceIndex));
     }
 
+    void StartHalt(double now)
+    {
+        haltClip = State.form + "Halt" + Side;
+        halt = new AnimationClock(config.animations[haltClip], config.gameFramesPerSecond, 1, now);
+        poseName = null;
+    }
+
     Pose Follow(double now, Point cursor, FleetTarget slot)
     {
         int scale = State.scale;
         var options = config.interaction;
         bool path = State.fleetFollowStyle == FollowStyle.Path;
-        var target = new Point(cursor.X, cursor.Y + (20 + (path ? options.followPathVerticalOffset : 0)) * scale);
-        var bounds = Walking.Bounds(workAt(cursor), scale);
-        if (slot.Grouped) { target = slot.Target; bounds = slot.Bounds; }
-        follow.Advance(now, target, bounds, slot.Grouped, cursor);
+        var target = slot.Grouped ? slot.Target :
+            new Point(cursor.X, cursor.Y + (20 + (path ? options.followPathVerticalOffset : 0)) * scale);
+        var bounds = slot.Grouped ? slot.Bounds : Walking.Bounds(workAt(cursor), scale);
+        // A parked follower needs a fresh aim when its slot changes. A roster
+        // edit must not interrupt another pet's gesture, form change or scene.
+        var next = (slot.Count, slot.Index, slot.Columns);
+        if (!path && formation.HasValue && formation.Value != next)
+            follow = new MouseFollow(Feet, facing, scale, config, now, true, State.fleetFollowStyle);
+        formation = next;
+        if (path && wasGroupedPath && !slot.Grouped) gatheringPath = true;
+        wasGroupedPath = path && slot.Grouped;
+        // Fly to the live path slot before starting path tracking and bobbing.
+        if (path && gatheringPath)
+        {
+            gatheringPath = !follow.GatherToPath(now, target, bounds, slot.Grouped, cursor,
+                gatheringFleet ? FleetFlightSpeed : 1);
+            Feet = Fit(follow.Position);
+            if (gatheringPath)
+            {
+                if (slot.Grouped) facing = slot.Facing;
+                else if (Math.Abs(target.X - Feet.X) > scale) facing = Math.Sign(target.X - Feet.X);
+                return Loop(State.form + "Float" + Side, now);
+            }
+            gatheringFleet = false;
+            follow.ChangePathSlot(Feet);
+        }
+        follow.Advance(now, target, bounds, slot.Grouped, path ? cursor : null, gatheringFleet ? FleetFlightSpeed : 1);
+        if (follow.HaltReady) gatheringFleet = false;
         var pos = follow.Position;
         if (path && slot.Grouped)
             pos.Y = Math.Clamp(pos.Y + (int)Math.Round(follow.PathArrival * slot.Bob), bounds.Top, bounds.Bottom);
@@ -359,7 +436,7 @@ internal sealed class PetSession
             double middle = Math.Clamp(pos.Y, bounds.Top + amplitude, bounds.Bottom - amplitude);
             pos.Y = (int)Math.Round(middle + amplitude * Math.Sin(Math.Tau * now / options.followPathBobPeriodSeconds));
         }
-        Feet = Walking.Fit(pos, workAt(new Point(pos.X, pos.Y - 1)), scale);
+        Feet = Fit(pos);
         if (path || follow.HaltReady) follow.LookAtRest(cursor.X, Feet.X - 10 * scale, Feet.X + 10 * scale);
         facing = path && slot.Grouped ? slot.Facing : follow.Facing;
         if (path || !follow.HaltReady || follow.Moving)
@@ -367,12 +444,7 @@ internal sealed class PetSession
             halt = null;
             return Loop(State.form + "Float" + Side, now);
         }
-        if (halt == null && poseName?.Contains("Float") == true)
-        {
-            haltClip = State.form + "Halt" + Side;
-            halt = new AnimationClock(config.animations[haltClip], config.gameFramesPerSecond, 1, now);
-            poseName = null;
-        }
+        if (halt == null && poseName?.Contains("Float") == true) StartHalt(now);
         if (halt != null)
         {
             var step = halt.Sample(now);
@@ -393,7 +465,8 @@ internal sealed class PetSession
     {
         bool edge = State.movementMode == Walking.Edge;
         int scale = State.scale;
-        var range = Walking.Range(State.movementMode, center, Work, scale, config.movement);
+        var range = TravelRange(SyncActivity);
+        if (SyncActivity && ReturnToRange(range, now)) return;
         Point target = edge ? Walking.NextCorner(Feet, range, State.edgeClockwise) :
             Walking.NearbyTarget(Feet, range, scale, config.movement, random);
         if (target == Feet) { ScheduleWalk(now); return; }
@@ -402,7 +475,7 @@ internal sealed class PetSession
         if (Feet.X != target.X) facing = Math.Sign(target.X - Feet.X);
         string clip;
         if (Feet.Y == target.Y) clip = State.form + (hover ? "Float" : "Walk") + Side;
-        else if (edge && State.form == "white")
+        else if (edge && State.form == "white" && (Feet.X == range.Left || Feet.X == range.Right))
         {
             clip = target.Y < Feet.Y ? "whiteClimb" : "whiteSlide";
             if (target.Y < Feet.Y && random.Next(2) == 0)

@@ -44,6 +44,16 @@ internal static class Program
         Json.WriteAtomic(target, state);
     }
 
+    internal static AppBuilder ConfigurePlatform<T>(string[] args) where T : Application, new()
+    {
+        var app = AppBuilder.Configure<T>().UsePlatformDetect();
+        // Software saves memory on small transparent windows. Large fleets
+        // may use less CPU with the platform renderer.
+        if (OperatingSystem.IsWindows() && Array.IndexOf(args, "--default-renderer") < 0)
+            app.With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] });
+        return app;
+    }
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -71,7 +81,7 @@ internal static class Program
                 return 0;
             }
             ObsRequest = request;
-            return AppBuilder.Configure<DesktopApp>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+            return ConfigurePlatform<DesktopApp>(args).StartWithClassicDesktopLifetime(args);
         }
         catch (Exception error)
         {

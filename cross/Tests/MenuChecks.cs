@@ -31,7 +31,8 @@ internal static class MenuChecks
         config.multiplayerEnabled = config.obsEnabled = config.sceneSoundsEnabled = false;
         Json.WriteAtomic(file, new PetState { scale = 3, form = "white", movementMode = Walking.Edge, hasHome = true,
             homeX = 100, homeY = 100, ghostMode = true, soloFollowEnabled = true, favoriteAnimations = ["wave"] });
-        var view = new PetView(root, config, file, new DesktopPointer(() => new System.Drawing.Point(330, 260)));
+        System.Drawing.Point? mouse = new(330, 260);
+        var view = new PetView(root, config, file, new DesktopPointer(() => mouse));
         var menu = view.ContextMenu;
         void Open()
         {
@@ -66,6 +67,18 @@ internal static class MenuChecks
             Check(!menu.IsOpen && view.Session.Following && view.Session.CurrentAction == "wave" &&
                 view.State.ghostMode && view.State.hasHome && File.ReadAllText(file) == before &&
                 !File.Exists(file + ".bak"), "Dismiss changed a saved preference or stopped playback");
+            // A menu can temporarily take the pointer away from the desktop.
+            // The saved aim must stay available while the current clip finishes.
+            view.Session.Play("wave", -120);
+            Open();
+            mouse = null;
+            view.Party.Tick();
+            Check(view.Session.MenuOpen && view.Session.Following && view.Session.CurrentAction == null &&
+                menu.IsOpen && File.ReadAllText(file) == before, "Menu froze playback or dropped the follow target");
+            mouse = new(330, 260);
+            Press(menu, Key.Escape);
+            Check(!view.Session.MenuOpen, "Closing the menu did not restore live tracking");
+            view.Session.Play("wave", 0);
             Keys(Key.I, Key.T);
             Check(view.Session.CurrentAction == null && view.Session.Following && view.State.movementMode == Walking.Edge,
                 "Manual rest must preserve selected activity and following");
@@ -77,6 +90,7 @@ internal static class MenuChecks
             Check(PetState.Load(file, 1).scale == 5, "Size shortcut");
             Keys(Key.V, Key.F, Key.B);
             Check(PetState.Load(file, 1).form == "black", "Form shortcut");
+            view.Session.Rest(0);
             Keys(Key.F, Key.D1);
             Check(view.Session.CurrentAction == "wave" && view.State.form == "white", "Favorite playback");
             Open();

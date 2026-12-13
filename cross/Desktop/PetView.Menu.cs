@@ -72,8 +72,8 @@ internal sealed partial class PetView
         get
         {
             if (config.multiplayerEnabled)
-                return group.Locked ? "解锁后保持解散" : group.Enabled ? "解散舰队" : "集合舰队";
-            if (group.Locked) return "解锁后保持自由活动";
+                return group.Locked ? (group.Enabled ? "解锁后保持解散" : "解锁后集合") : group.Enabled ? "解散舰队" : "集合舰队";
+            if (group.Locked) return group.Enabled ? "解锁后保持自由活动" : "解锁后跟随鼠标";
             if (OperatingSystem.IsWindows() && Main.State.syncMouse)
                 return group.Enabled ? "关闭鼠标同步" : "开启鼠标同步";
             return group.Enabled ? "停止跟随鼠标" : "开始跟随鼠标";
@@ -137,7 +137,7 @@ internal sealed partial class PetView
             State.hasHome = true;
             Save();
         }, key: Key.P));
-        rows.Add(Item(Joined ? "这只离队并回到固定落点" : "回到固定落点", FlyHome, enabled: State.hasHome, key: Key.C));
+        rows.Add(Item(Joined && pet.Following ? "这只离队并回到固定落点" : "回到固定落点", FlyHome, enabled: State.hasHome, key: Key.C));
         return Shortcut(Group("活动与落点", rows.ToArray()), Key.M);
     }
 

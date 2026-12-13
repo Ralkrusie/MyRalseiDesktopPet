@@ -7,10 +7,8 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Avalonia.Threading;
 using Point = System.Drawing.Point;
 using Rectangle = System.Drawing.Rectangle;
-using Size = System.Drawing.Size;
 
 namespace RalseiPet;
 
@@ -27,7 +25,10 @@ internal sealed partial class PetView : Window
     bool rightMenu;
     readonly DesktopPointer pointer;
     readonly Stopwatch clock = Stopwatch.StartNew();
-    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1d / 30) };
+    readonly FrameClock timer;
+    Screen lastScreen;
+    Point? menuPointer;
+    bool cursorOnInk;
     readonly ClickTracker clicks = new();
     readonly SpriteView image = new();
     Point grab;
@@ -47,7 +48,15 @@ internal sealed partial class PetView : Window
         return new Rectangle(area.X, area.Y, area.Width, area.Height);
     }
 
-    Rectangle WorkAt(Point p) => Area(Screens.ScreenFromPoint(new PixelPoint(p.X, p.Y)) ?? Screens.Primary);
+    Screen ScreenAt(Point p)
+    {
+        var point = new PixelPoint(p.X, p.Y);
+        if (lastScreen == null || !lastScreen.Bounds.Contains(point))
+            lastScreen = Screens.ScreenFromPoint(point);
+        return lastScreen;
+    }
+
+    Rectangle WorkAt(Point p) => Area(ScreenAt(p) ?? Screens.Primary);
 
     public PetView(string root, PetConfig config, string stateFile, DesktopPointer input = null,
         PetView main = null, int slot = 0, PetState profile = null)
@@ -78,15 +87,23 @@ internal sealed partial class PetView : Window
         ContextMenu = new ContextMenu();
         ContextMenu.Opening += (_, e) =>
         {
-            if (clicks.Pressed || group.Closing) e.Cancel = true;
+            if (clicks.Pressed || group.Closing || pet.Switching || positionOnlyPress) e.Cancel = true;
             else PrepareMenu();
         };
         ContextMenu.AddHandler(KeyDownEvent, MenuKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        ContextMenu.Opened += (_, _) =>
+        {
+            pet.MenuOpen = true;
+            menuPointer = Main.pointer.TryGetPosition(out int x, out int y) ? new Point(x, y) : null;
+        };
         ContextMenu.Closed += (_, _) =>
         {
+            menuPointer = null;
+            pet.MenuOpen = false;
             ContextMenu.Placement = PlacementMode.Pointer;
             ContextMenu.PlacementRect = null;
         };
+        if (slot == 0) timer = new FrameClock(Refresh);
         Opened += (_, _) =>
         {
             pointer.Attach(this, Hit, OpenMenu);
@@ -94,9 +111,8 @@ internal sealed partial class PetView : Window
             group.Restore();
             Screens.Changed += OnScreensChanged;
             Refresh();
-            timer.Start();
+            timer.Start(this);
         };
-        timer.Tick += (_, _) => Refresh();
         PointerPressed += Pressed;
         PointerMoved += Moved;
         PointerReleased += Released;
@@ -116,7 +132,7 @@ internal sealed partial class PetView : Window
                 group.Close();
                 editor?.Close();
             }
-            timer.Stop();
+            timer?.Dispose();
             obs?.Dispose();
             obs = null;
             Screens.Changed -= OnScreensChanged;
@@ -137,7 +153,11 @@ internal sealed partial class PetView : Window
     {
         displays = null;
         RequestTrayRefresh();
-        foreach (var v in group.Windows) v.pet.Resize(v.Zoom, Now);
+        foreach (var v in group.Windows)
+        {
+            v.lastScreen = null;
+            v.pet.Resize(v.Zoom, Now);
+        }
         Refresh();
     }
 
@@ -186,7 +206,7 @@ internal sealed partial class PetView : Window
     // Keep an escape gesture independent of desktop support for tray icons.
     void CheckCorner(Point p, double now)
     {
-        var screen = Screens.ScreenFromPoint(new PixelPoint(p.X, p.Y));
+        var screen = ScreenAt(p);
         if (screen == null || p.X >= screen.Bounds.X + 12 || p.Y >= screen.Bounds.Y + 12)
         {
             cornerSince = double.NaN;
@@ -201,15 +221,14 @@ internal sealed partial class PetView : Window
     void Advance(double now, Point? cursor, FleetTarget target)
     {
         if (clicks.TakeSingle(now, DoubleClickMs)) pet.Click(now);
-        if ((clicks.Pressed && !clicks.Dragged) || clicks.Pending) return;
+        if (!positionOnlyPress && ((clicks.Pressed && !clicks.Dragged) || clicks.Pending)) return;
         Draw(pet.Tick(now, (Ghost && !pet.Following) || PassingGame ? null : cursor ?? localCursor, target));
     }
 
     void ApplyMouse(double now, Point? cursor, bool hover)
     {
         bool pass = pet.Following && Main.State.fleetClickThrough;
-        bool ink = cursor.HasValue && Hit(cursor.Value.X, cursor.Value.Y);
-        SetThrough(!clicks.Pressed && cursor.HasValue && (pass || Ghost || PassingGame || !ink));
+        SetThrough(!clicks.Pressed && (PassingGame || Ghost || (cursor.HasValue && (pass || !cursorOnInk))));
         bool needsMenu = OperatingSystem.IsWindows() && pass && through && !Ghost && !PassingGame;
         if (rightMenu != needsMenu)
         {
@@ -229,7 +248,8 @@ internal sealed partial class PetView : Window
         var duration = config.interaction.followHoverFadeSeconds;
         double t = Ghost || duration == 0 ? 1 : Math.Clamp((now - fadeAt) / duration, 0, 1);
         double opacity = opacityFrom + (target - opacityFrom) * t * t * (3 - 2 * t);
-        image.Opacity = !pointer.SupportsClickThrough ? Math.Max(.1, opacity) : opacity;
+        if (!pointer.SupportsClickThrough) opacity = Math.Max(.1, opacity);
+        if (image.Opacity != opacity) image.Opacity = opacity;
     }
 
     void Draw(Pose pose)
@@ -244,8 +264,10 @@ internal sealed partial class PetView : Window
         var crop = !pointer.SupportsClickThrough && !frame.Ink.IsEmpty
             ? frame.Ink : new Rectangle(0, 0, frame.Width, frame.Height);
         image.Show(frame, crop);
-        Width = crop.Width * Zoom / DesktopScaling;
-        Height = crop.Height * Zoom / DesktopScaling;
+        double scaling = DesktopScaling;
+        double width = crop.Width * Zoom / scaling, height = crop.Height * Zoom / scaling;
+        if (Width != width) Width = width;
+        if (Height != height) Height = height;
         var target = new PixelPoint(origin.X + layout.Offset.X + crop.X * Zoom,
             origin.Y + layout.Offset.Y + crop.Y * Zoom);
         if (Position != target) Position = target;
@@ -264,58 +286,9 @@ internal sealed partial class PetView : Window
         // A borderless window's client origin is Position. Use the same desktop
         // units as Draw and Hit, including on Retina where RenderScaling differs.
         var p = e.GetPosition(this);
-        return new Point(Position.X + (int)Math.Floor(p.X * DesktopScaling),
-                         Position.Y + (int)Math.Floor(p.Y * DesktopScaling));
-    }
-
-    void Pressed(object sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        Point p = ScreenPoint(e);
-        if (!Hit(p.X, p.Y)) return;
-        clicks.Begin(p, Now);
-        grab = new Point(p.X - pet.Feet.X, p.Y - pet.Feet.Y);
-        e.Pointer.Capture(this);
-        e.Handled = true;
-    }
-
-    void Moved(object sender, PointerEventArgs e)
-    {
-        var p = ScreenPoint(e);
-        localCursor = p;
-        if (!clicks.Pressed) return;
-        clicks.Move(p, new Size(8, 8));
-        if (!clicks.Dragged) return;
-        if (!pet.Dragging)
-        {
-            if (Joined) group.Leave(this);
-            else if (!config.multiplayerEnabled) group.Stop(false);
-        }
-        pet.Drag(new Point(p.X - grab.X, p.Y - grab.Y), Now);
-        Draw(pet.Tick(Now, null));
-    }
-
-    void Drop()
-    {
-        clicks.Clear();
-        if (pet.Dragging) { pet.SetMode(Walking.Still, Now); Save(); }
-    }
-
-    void Released(object sender, PointerReleasedEventArgs e)
-    {
-        if (e.InitialPressMouseButton != MouseButton.Left || !clicks.Pressed) return;
-        var tolerance = PlatformSettings?.GetDoubleTapSize(PointerType.Mouse) ?? new Avalonia.Size(4, 4);
-        var size = new Size((int)Math.Ceiling(tolerance.Width * DesktopScaling),
-                            (int)Math.Ceiling(tolerance.Height * DesktopScaling));
-        if (clicks.Dragged) Drop();
-        else if (clicks.End(ScreenPoint(e), Now, DoubleClickMs, size))
-        {
-            pet.SwitchForm(Now);
-            Save();
-        }
-        e.Pointer.Capture(null);
-        e.Handled = true;
-        Refresh();
+        var pos = Position;
+        return new Point(pos.X + (int)Math.Floor(p.X * DesktopScaling),
+                         pos.Y + (int)Math.Floor(p.Y * DesktopScaling));
     }
 
     sealed class SpriteView : Control

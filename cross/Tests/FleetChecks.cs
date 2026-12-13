@@ -56,6 +56,17 @@ internal static class FleetChecks
             locked = false;
             group.Tick();
             Check(group.Fleet.All(v => v.Session.Following), "Regroup on unlock");
+            locked = true;
+            group.Tick();
+            group.Toggle();
+            group.Tick();
+            Check(!group.Enabled && group.Locked && group.Fleet.All(v => v.PassingGame),
+                "Dispersing while locked must not intercept the game's clicks");
+            locked = false;
+            group.Tick();
+            Check(!group.Enabled && !group.Locked && group.Fleet.All(v => !v.PassingGame && !v.Session.Following),
+                "Unlock should restore input without undoing manual dispersal");
+            group.Toggle();
             group.Stop();
             locked = true;
             group.Tick();
@@ -63,10 +74,13 @@ internal static class FleetChecks
             group.Tick();
             Check(!group.Enabled && group.Fleet.Count == 2, "Manual dispersal survives lock/unlock");
             group.Toggle();
+            leader.Session.Play("wave", 0);
             var third = group.Invite(primary, true);
+            Check(leader.Session.CurrentAction == "wave", "Inviting a new member interrupted a scene");
             Check(group.Fleet.Count == 3 && group.Fleet[2] == third, "Join tail");
             group.Leave(primary);
             Check(!primary.Session.Following && group.Fleet.SequenceEqual([leader, third]), "Leave primary");
+            Check(leader.Session.CurrentAction == "wave", "Leaving interrupted a different pet's scene");
             group.RandomHomes(leader.Session.Work);
             Check(group.Fleet.All(v => v.State.hasHome), "Set homes");
             group.Stop();
@@ -88,6 +102,15 @@ internal static class FleetChecks
             Check(group.Windows.Count == 2 && group.Fleet.Count == 2, "Restore multiplayer profiles");
             for (int i = 2; i < 64; ++i) Check(group.Invite(primary, true) != null, "Invite " + i);
             Check(group.Invite(primary, true) == null && group.Windows.Count == 64 && group.Fleet.Count == 64, "64 limit");
+            // A follower whose slot changes should acquire a new target even when parked.
+            group.Start(primary, FollowStyle.Direct, false);
+            group.Tick();
+            var follower = group.Fleet[1];
+            var tracker = follower.Session.Tracker;
+            group.Leave(group.Fleet[^1]);
+            group.Tick();
+            Check(follower.Session.Following && follower.Session.Tracker != tracker, "Unchanged stale fleet target");
+            group.Join(group.Windows[^1]);
             foreach (var style in Enum.GetValues<FollowStyle>())
             {
                 group.Start(primary, style, false);

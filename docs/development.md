@@ -15,6 +15,8 @@
 
 ## 本地自测
 
+[行为与性能实验](behavior-performance.md)记录了 Windows 新旧版对照结果和可复测的跟随基准。Windows 实验版默认使用软件渲染，启动参数 `--default-renderer` 可让 Avalonia 自动选择渲染后端。
+
 ```powershell
 dotnet run --project cross/Tests -c Release
 dotnet run --project cross/Tests -c Release -- --native

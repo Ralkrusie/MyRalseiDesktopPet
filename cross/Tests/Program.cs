@@ -24,8 +24,13 @@ internal static class Tests
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Contains("--benchmark"))
+        {
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Requires a Windows desktop");
+            return Program.ConfigurePlatform<FollowBenchmark>(args).StartWithClassicDesktopLifetime(args);
+        }
         if (OperatingSystem.IsWindows() && args.Contains("--native"))
-            return AppBuilder.Configure<NativeChecks>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+            return Program.ConfigurePlatform<NativeChecks>(args).StartWithClassicDesktopLifetime(args);
         string root = AppContext.BaseDirectory;
         CoreChecks.Run(root);
         WinInputChecks.Run();
@@ -38,6 +43,8 @@ internal static class Tests
         SettingsChecks.Run(root);
         RendererChecks.Run(root);
         WindowChecks(root);
+        GestureChecks.Run(root);
+        MotionChecks.Run(root);
         MenuChecks.Run(root);
         TrayChecks.Run(root);
         FleetChecks.Run(root);
@@ -150,6 +157,11 @@ internal static class Tests
                 view.MouseUp(p, MouseButton.Left);
             }
             Check(PetState.Load(file, 3).form == "black", "Double-click should switch form");
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseUp(p, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(view.Session.Switching && !view.ContextMenu.IsOpen, "Menu interrupted a form switch");
+            view.Session.Rest(0);
             view.MouseDown(p, MouseButton.Right);
             view.MouseUp(p, MouseButton.Right);
             Dispatcher.UIThread.RunJobs();

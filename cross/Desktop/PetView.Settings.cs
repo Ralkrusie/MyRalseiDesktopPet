@@ -108,7 +108,7 @@ internal sealed partial class PetView
 
     internal void OpenMenu()
     {
-        if (!IsVisible || group.Closing || clicks.Pressed) return;
+        if (!IsVisible || group.Closing || clicks.Pressed || pet.Switching || positionOnlyPress) return;
         foreach (var v in group.Windows)
             if (v.ContextMenu.IsOpen) v.ContextMenu.Close();
         PrepareMenu();
@@ -147,16 +147,16 @@ internal sealed partial class PetView
     void SelectActivity(string mode)
     {
         if (!config.multiplayerEnabled && !Main.State.syncMouse) group.Stop(false);
-        pet.SelectActivity(mode, Now, pet.Following);
+        pet.SelectActivity(mode, Now);
         Save();
     }
 
     void FlyHome()
     {
-        if (Joined) group.Leave(this);
+        if (!State.hasHome) return;
+        if (Joined && pet.Following) group.Leave(this);
         if (!config.multiplayerEnabled) group.Stop(false);
-        pet.SetMode(Walking.Still, Now);
-        pet.Resume(Now, false, new System.Drawing.Point(State.homeX, State.homeY));
+        pet.FlyHome(Now);
         Save();
     }
 }

@@ -16,7 +16,8 @@ internal sealed partial class PetView
     bool Joined => group.Fleet.Contains(this);
     bool Ghost => pointer.SupportsClickThrough &&
         (config.multiplayerEnabled && pet.Following ? Main.State.fleetGhostMode == true : State.ghostMode);
-    bool PassingGame => group.Locked && State.isFollowingMouse;
+    // Preserve pass-through after dispersal until the game releases the pointer.
+    internal bool PassingGame { get; private set; }
     internal Roster Party => group;
     internal PetState State => pet.State;
 
@@ -37,6 +38,8 @@ internal sealed partial class PetView
         public string Warning;
         double lastHover = double.NegativeInfinity;
         bool restoring;
+        Point? previousAim;
+        double fastUntil;
 
         public Roster(PetView main)
         {
@@ -77,7 +80,10 @@ internal sealed partial class PetView
                 foreach (var child in Windows.Skip(1).ToArray()) child.Close();
             }
             restoring = false;
+            Locked = Main.pointer.IsLocked(Primary.syncMouse, Now);
             Reconcile();
+            foreach (var v in Windows)
+                if (v.pet.SyncActivity && !v.pet.Following) v.pet.Resume(Now, true);
         }
 
         PetView Open(int slot, PetState state)
@@ -93,25 +99,28 @@ internal sealed partial class PetView
             return child;
         }
 
-        public void Reconcile(bool reset = false)
+        public void Reconcile(bool reset = false, bool gathering = false)
         {
             Fleet.Clear();
             if (Config.multiplayerEnabled)
                 foreach (int id in Primary.fleetSlots)
                     if (Windows.Find(v => v.slot == id) is PetView member) Fleet.Add(member);
-            if (!Enabled || !Primary.syncMouse) Locked = false;
+            if (!Primary.syncMouse || (Config.multiplayerEnabled && Fleet.Count == 0)) Locked = false;
             foreach (var v in Windows)
             {
                 v.State.fleetFollowStyle = Primary.fleetFollowStyle;
                 v.State.fleetClickThrough = Primary.fleetClickThrough;
                 v.State.isFollowingMouse = Enabled && (!Config.multiplayerEnabled || v.Joined);
+                v.PassingGame = Locked && (v.PassingGame || v.State.isFollowingMouse);
+                v.pet.SyncActivity = Primary.syncMouse && (!Config.multiplayerEnabled || v.Joined);
                 bool active = v.State.isFollowingMouse && !Locked && Main.pointer.SupportsTracking;
                 if (active && (reset || !v.pet.Following))
                 {
                     v.clicks.Clear();
-                    v.pet.StartFollow(Primary.fleetFollowStyle, Now);
+                    v.pet.StartFollow(Primary.fleetFollowStyle, Now, gathering);
                 }
-                if (!active && v.pet.Following) v.pet.Resume(Now, Primary.syncMouse);
+                if (!active && (v.pet.Following || (gathering && Locked && v.State.isFollowingMouse)))
+                    v.pet.Resume(Now, Primary.syncMouse);
                 var ambient = Config.ambient;
                 v.pet.Leader = !Config.multiplayerEnabled || Fleet.FirstOrDefault() == v;
                 v.pet.PlayFavorites = (!Config.multiplayerEnabled ? ambient.playSolo :
@@ -160,7 +169,7 @@ internal sealed partial class PetView
             if (restoring || Closing || v == Main) return;
             profiles[v.slot - 1] = null;
             Primary.fleetSlots.Remove(v.slot);
-            Reconcile(true);
+            Reconcile();
             Save(true);
         }
 
@@ -213,7 +222,7 @@ internal sealed partial class PetView
             if (!Config.multiplayerEnabled || v.Joined) return;
             if (Fleet.Count == 0) { Primary.fleetDispersed = false; Primary.fleetGhostMode = false; }
             Primary.fleetSlots.Add(v.slot);
-            Reconcile(true);
+            Reconcile();
             Save();
         }
 
@@ -221,7 +230,7 @@ internal sealed partial class PetView
         {
             if (!v.Joined) return;
             Primary.fleetSlots.Remove(v.slot);
-            Reconcile(true);
+            Reconcile();
             Save();
         }
 
@@ -259,7 +268,7 @@ internal sealed partial class PetView
             }
             else Primary.soloFollowEnabled = true;
             Locked = Main.pointer.IsLocked(Primary.syncMouse, Now);
-            Reconcile(true);
+            Reconcile(true, gathering: true);
             Save();
         }
 
@@ -307,35 +316,47 @@ internal sealed partial class PetView
 
         public void Tick()
         {
-            if (restoring || Closing || Windows.Exists(v => v.ContextMenu.IsOpen)) return;
+            if (restoring || Closing) return;
             var mouse = Main.pointer;
             double now = Now;
             Point? cursor = mouse.TryGetPosition(out int x, out int y) ? new Point(x, y) : null;
-            bool locked = mouse.IsLocked(Enabled && Primary.syncMouse, now);
-            if (locked != Locked) { Locked = locked; Reconcile(); }
-            if (!cursor.HasValue && Enabled && mouse.SupportsTracking) Stop(false);
-            if (cursor.HasValue && !Locked && (Enabled || Windows.Exists(v => v.Ghost))) Main.CheckCorner(cursor.Value, now);
+            bool locked = mouse.IsLocked(Primary.syncMouse && (!Config.multiplayerEnabled || Fleet.Count > 0), now);
+            if (locked != Locked) { Locked = locked; Reconcile(gathering: !locked); }
+
+            // Keep tracking the point where the menu opened, without pausing
+            // playback, walking, or the other pets' animation clocks.
+            var menu = Windows.Find(v => v.pet.MenuOpen);
+            var aim = menu?.menuPointer ?? cursor;
+            if (!aim.HasValue && Enabled && mouse.SupportsTracking) Stop(false);
+            if (menu == null && cursor.HasValue && !Locked && (Enabled || Windows.Exists(v => v.Ghost)))
+                Main.CheckCorner(cursor.Value, now);
             else Main.cornerSince = double.NaN;
 
-            bool grouped = Fleet.Count > 1 && Enabled && !Locked && cursor.HasValue;
+            bool grouped = Fleet.Count > 1 && Enabled && !Locked && aim.HasValue;
             if (grouped)
             {
-                layout.Prepare(Fleet.Select(v => v.pet), Main.sprites, cursor.Value, Main.WorkAt(cursor.Value),
+                layout.Prepare(Fleet.Select(v => v.pet), Main.sprites, aim.Value, Main.WorkAt(aim.Value),
                     Primary.fleetFollowStyle, Config.interaction, now);
-                for (int i = 0; i < Fleet.Count; i++) Fleet[i].Advance(now, cursor, layout.Target(i));
+                for (int i = 0; i < Fleet.Count; i++) Fleet[i].Advance(now, aim, layout.Target(i));
             }
-            bool hover = false;
+            bool hover = false, moving = Enabled && !Locked &&
+                (aim != previousAim || Primary.fleetFollowStyle == FollowStyle.Path);
+            previousAim = aim;
             foreach (var v in Windows)
             {
-                if (!grouped || !v.Joined) v.Advance(now, cursor, default);
-                if (cursor.HasValue && v.pet.Following && v.Hit(x, y)) hover = true;
+                if (!grouped || !v.Joined) v.Advance(now, v.pet.Following ? aim : cursor, default);
+                moving |= v.pet.Airborne || v.pet.Dragging || v.pet.Tracker?.Moving == true;
+                if (menu != null) continue;
+                v.cursorOnInk = cursor.HasValue && !v.Ghost && !v.PassingGame && v.Hit(x, y);
+                if (v.pet.Following && v.cursorOnInk) hover = true;
             }
+            if (moving) fastUntil = now + .35;
+            Main.timer.SetMoving(now < fastUntil);
+            if (menu != null) return;
             if (!Enabled || Locked || !Primary.fleetClickThrough) lastHover = double.NegativeInfinity;
             else if (hover) lastHover = now;
             bool dim = hover && Primary.fleetClickThrough || now - lastHover < Config.interaction.followHoverHoldSeconds;
             foreach (var v in Windows) v.ApplyMouse(now, cursor, dim);
-            var interval = TimeSpan.FromSeconds(1d / (Enabled && !Locked ? 60 : 30));
-            if (Main.timer.Interval != interval) Main.timer.Interval = interval;
         }
     }
 }

@@ -29,9 +29,9 @@ internal sealed class DesktopPointer : IDisposable
         SupportsTracking = position != null;
     }
 
-    public static DesktopPointer Open()
+    public static DesktopPointer Open(Func<System.Drawing.Point?> position = null)
     {
-        var pointer = new DesktopPointer();
+        var pointer = new DesktopPointer(position);
         // XWayland may provide DISPLAY, but its last pointer position can go
         // stale as soon as the pointer enters a native Wayland application.
         if (pointer.IsWaylandSession) return pointer;
