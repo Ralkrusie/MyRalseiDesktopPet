@@ -44,12 +44,17 @@ internal static class Program
         Json.WriteAtomic(target, state);
     }
 
-    internal static AppBuilder ConfigurePlatform<T>(string[] args) where T : Application, new()
+    internal static bool UseSoftware(string[] args, bool multiplayer) =>
+        Array.IndexOf(args, "--default-renderer") < 0 &&
+        (!multiplayer || Array.IndexOf(args, "--software-renderer") >= 0);
+
+    internal static AppBuilder ConfigurePlatform<T>(string[] args, bool multiplayer = false,
+        Func<T> create = null) where T : Application, new()
     {
-        var app = AppBuilder.Configure<T>().UsePlatformDetect();
-        // Software saves memory on small transparent windows. Large fleets
-        // may use less CPU with the platform renderer.
-        if (OperatingSystem.IsWindows() && Array.IndexOf(args, "--default-renderer") < 0)
+        var app = AppBuilder.Configure<T>(create ?? (() => new T())).UsePlatformDetect();
+        // Renderer selection is process-wide. Favor memory with one pet and
+        // CPU time with multiple transparent windows. Keep both overrides.
+        if (OperatingSystem.IsWindows() && UseSoftware(args, multiplayer))
             app.With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] });
         return app;
     }
@@ -81,7 +86,10 @@ internal static class Program
                 return 0;
             }
             ObsRequest = request;
-            return ConfigurePlatform<DesktopApp>(args).StartWithClassicDesktopLifetime(args);
+            var profile = SettingsProfile.Load(AppContext.BaseDirectory, smoke ? null : DataPath("pet.config.json"));
+            if (smoke) profile.multiplayerEnabled = false;
+            return ConfigurePlatform(args, profile.multiplayerEnabled, () => new DesktopApp { StartupProfile = profile })
+                .StartWithClassicDesktopLifetime(args);
         }
         catch (Exception error)
         {
@@ -100,6 +108,7 @@ internal static class Program
 
 internal sealed class DesktopApp : Application
 {
+    internal PetConfig StartupProfile { private get; init; }
     public override void Initialize() => Styles.Add(new FluentTheme());
 
     public override void OnFrameworkInitializationCompleted()
@@ -109,9 +118,8 @@ internal sealed class DesktopApp : Application
             string root = AppContext.BaseDirectory;
             bool probe = Array.IndexOf(desktop.Args ?? [], "--smoke-test") >= 0;
             string path = probe ? null : Program.DataPath("state.json");
-            var config = SettingsProfile.Load(root, probe ? null : Program.DataPath("pet.config.json"));
+            var config = StartupProfile;
             if (!probe && OperatingSystem.IsWindows()) Program.ImportLegacy(root, path, config.defaultScale);
-            if (probe) config.multiplayerEnabled = false;
             var pet = new PetView(root, config, path);
             if (probe)
                 pet.Opened += (_, _) => DispatcherTimer.RunOnce(() =>

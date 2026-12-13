@@ -24,25 +24,35 @@ internal static class Tests
     [STAThread]
     static int Main(string[] args)
     {
-        if (args.Contains("--benchmark"))
+        if (args.Contains("--benchmark") || args.Contains("--soak"))
         {
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Requires a Windows desktop");
-            return Program.ConfigurePlatform<FollowBenchmark>(args).StartWithClassicDesktopLifetime(args);
+            return Program.ConfigurePlatform<FollowBenchmark>(args, args.Contains("--fleet") || args.Contains("--soak")).StartWithClassicDesktopLifetime(args);
         }
         if (OperatingSystem.IsWindows() && args.Contains("--native"))
             return Program.ConfigurePlatform<NativeChecks>(args).StartWithClassicDesktopLifetime(args);
         string root = AppContext.BaseDirectory;
-        CoreChecks.Run(root);
-        WinInputChecks.Run();
-        ObsChecks.Run();
-        SessionChecks(PetConfig.Load(root));
+        bool measure = args.Contains("--motion-benchmark");
+        if (!measure)
+        {
+            CoreChecks.Run(root);
+            WinInputChecks.Run();
+            ObsChecks.Run();
+            SessionChecks(PetConfig.Load(root));
+        }
         AppBuilder.Configure<DesktopApp>().UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
+        if (measure) { SoakChecks.MeasureMotion(root); return 0; }
+        Check(Program.UseSoftware([], false) && !Program.UseSoftware([], true) &&
+            Program.UseSoftware(["--software-renderer"], true) && !Program.UseSoftware(["--default-renderer"], false),
+            "Multiplayer and explicit renderer selection");
         EffectChecks.Run(root);
         SettingsChecks.Run(root);
         RendererChecks.Run(root);
         WindowChecks(root);
+        SoakChecks.Run(root);
+        ScatterChecks.Run();
         GestureChecks.Run(root);
         MotionChecks.Run(root);
         MenuChecks.Run(root);

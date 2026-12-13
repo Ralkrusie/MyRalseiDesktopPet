@@ -46,6 +46,13 @@ internal sealed partial class PetSession
     public bool Dragging { get; private set; }
     public string CurrentAction { get; private set; }
     string Side => facing < 0 ? "Left" : "Right";
+    string IdleClip => State.form == "black" ? "blackIdle" : "whiteIdle";
+    string FloatClip => State.form == "black"
+        ? (facing < 0 ? "blackFloatLeft" : "blackFloatRight")
+        : (facing < 0 ? "whiteFloatLeft" : "whiteFloatRight");
+    string RestClip => State.form == "black"
+        ? (facing < 0 ? "blackRestLeft" : "blackRestRight")
+        : (facing < 0 ? "whiteRestLeft" : "whiteRestRight");
     Point center;
     int facing = 1;
     WalkLeg walk;
@@ -209,9 +216,28 @@ internal sealed partial class PetSession
     {
         State.scale = Math.Clamp(scale, 1, 8);
         Feet = Fit(Feet);
-        if (Following) StartFollow(State.fleetFollowStyle, now);
-        else if (SyncActivity) Resume(now, true);
-        else SetMode(State.movementMode, now);
+        // A scale or display change invalidates movement bounds, but the
+        // active scene (including a costume change) keeps its original clock.
+        walk = null;
+        flight = null;
+        standing = null;
+        ScheduleWalk(now);
+        if (State.movementMode == Walking.Nearby) center = Fit(center);
+        if (Following)
+        {
+            formation = null;
+            follow = new MouseFollow(Feet, facing, State.scale, config, now, true, State.fleetFollowStyle);
+            return;
+        }
+        if (SyncActivity)
+        {
+            if (playback == null && State.movementMode != Walking.Still)
+                ReturnToRange(TravelRange(true), now);
+            return;
+        }
+        if (FeetArea(center) != Work) center = Feet;
+        if (State.movementMode == Walking.Nearby) Feet = Walking.Clamp(Feet, TravelRange(false));
+        if (State.movementMode == Walking.Edge) Feet = Walking.Dock(Feet, Walking.Bounds(Work, State.scale));
     }
 
     public void Place(Point feet, double now)
@@ -266,14 +292,14 @@ internal sealed partial class PetSession
     public Pose Tick(double now, Point? pointer, FleetTarget slot = default)
     {
         idle.AdvanceWind(now);
-        if (positionOnly && playback == null) return Still(State.form + "Idle", now);
+        if (positionOnly && playback == null) return Still(IdleClip, now);
         if (Dragging) return First(State.form + (facing < 0 ? "HeldLeft" : "Held"));
         if (flight != null)
         {
             bool arrived = flight.FlyTo(now, landing, landingSpeed);
             Feet = Fit(flight.Position);
             if (flight.Moving) facing = flight.Facing;
-            if (!arrived) return Loop(State.form + "Float" + Side, now);
+            if (!arrived) return Loop(FloatClip, now);
             flight = null;
             if (landingForActivity) nextWalk = now;
             else { center = Feet; ScheduleWalk(now); }
@@ -302,7 +328,7 @@ internal sealed partial class PetSession
                     playback.SceneMix(config, sample, now), CurrentAction, sample.stage, playback.startedAt);
             Interrupt(now);
             ScheduleWalk(now);
-            if (positionOnly) return Still(State.form + "Idle", now);
+            if (positionOnly) return Still(IdleClip, now);
         }
         if (Following && !pointer.HasValue) SetMode(Walking.Still, now);
         if (Following)
@@ -315,7 +341,7 @@ internal sealed partial class PetSession
             return result;
         }
         if (walk != null) return Walk(now);
-        if (MenuOpen) { attention.Reset(); return Still(State.form + "Idle", now); }
+        if (MenuOpen) { attention.Reset(); return Still(IdleClip, now); }
 
         if (pointer is Point cursor)
         {
@@ -337,11 +363,11 @@ internal sealed partial class PetSession
         if (State.movementMode != Walking.Still && now >= nextWalk)
         {
             BeginWalk(now);
-            if (flight != null) return Loop(State.form + "Float" + Side, now);
+            if (flight != null) return Loop(FloatClip, now);
             if (walk != null) return Walk(now);
         }
         if (idle.WindDirection == 0) standing = null;
-        return Still(standing ?? State.form + "Idle", now);
+        return Still(standing ?? IdleClip, now);
     }
 
     bool TryFavorite(double now)
@@ -420,7 +446,7 @@ internal sealed partial class PetSession
             {
                 if (slot.Grouped) facing = slot.Facing;
                 else if (Math.Abs(target.X - Feet.X) > scale) facing = Math.Sign(target.X - Feet.X);
-                return Loop(State.form + "Float" + Side, now);
+                return Loop(FloatClip, now);
             }
             gatheringFleet = false;
             follow.ChangePathSlot(Feet);
@@ -442,7 +468,7 @@ internal sealed partial class PetSession
         if (path || !follow.HaltReady || follow.Moving)
         {
             halt = null;
-            return Loop(State.form + "Float" + Side, now);
+            return Loop(FloatClip, now);
         }
         if (halt == null && poseName?.Contains("Float") == true) StartHalt(now);
         if (halt != null)
@@ -451,7 +477,7 @@ internal sealed partial class PetSession
             if (!step.complete) return new Pose(haltClip, step.sourceFrame);
             halt = null;
         }
-        return Still(State.form + "Rest" + Side, now);
+        return Still(RestClip, now);
     }
 
     void ScheduleWalk(double now)

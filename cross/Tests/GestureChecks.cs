@@ -113,6 +113,15 @@ internal static class GestureChecks
             var p = Ink(view);
             view.MouseMove(p);
             Dispatcher.UIThread.RunJobs();
+            view.MouseDown(p, MouseButton.Left);
+            view.MouseUp(p, MouseButton.Left);
+            Check(view.PendingClick, "Missing pending left click before a right press");
+            view.MouseDown(p, MouseButton.Right);
+            Check(!view.PendingClick, "Holding the right button did not cancel a pending single click");
+            view.MouseUp(p, MouseButton.Right);
+            view.ContextMenu.Close();
+            Dispatcher.UIThread.RunJobs();
+            p = Ink(view);
             var before = view.Session.Feet;
             view.MouseDown(p, MouseButton.Left);
             var moved = new Avalonia.Point(p.X - 80, p.Y - 40);

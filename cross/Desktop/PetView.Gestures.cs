@@ -29,6 +29,11 @@ internal sealed partial class PetView
         {
             ignoreRightRelease = pet.Switching || positionOnlyPress;
             if (ignoreRightRelease) e.Handled = true;
+            else
+            {
+                pet.ResetAttention();
+                if (!clicks.Pressed) clicks.Clear();
+            }
             return;
         }
         if (!buttons.IsLeftButtonPressed || clicks.Pressed || Ghost || through || PassingGame) return;

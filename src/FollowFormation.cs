@@ -250,8 +250,7 @@ namespace RalseiPet
 
         // Fleet members in loose formation occupy a compact, staggered cluster. They can park anywhere
         // in their own region and keep that spot until the pointer leaves their wake radius.
-        internal static int LooseSlot(Point cursor, Rectangle work, int count, int index, int scale,
-            ref Point target, ref Rectangle destination)
+        internal static int LooseColumns(Rectangle work, int count, int scale)
         {
             int preferred = (int)Math.Ceiling(Math.Sqrt(count));
             int columns = preferred;
@@ -267,6 +266,13 @@ namespace RalseiPet
                     bestFit = fit;
                 }
             }
+            return columns;
+        }
+
+        internal static int LooseSlot(Point cursor, Rectangle work, int count, int index, int scale,
+            ref Point target, ref Rectangle destination, int columns = 0)
+        {
+            if (columns == 0) columns = LooseColumns(work, count, scale);
             int row = index / columns, column = index % columns;
             int rowCount = (count + columns - 1) / columns;
             int membersOnRow = Math.Min(columns, count - row * columns);

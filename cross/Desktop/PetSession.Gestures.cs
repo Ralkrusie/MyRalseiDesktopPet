@@ -10,6 +10,8 @@ internal sealed partial class PetSession
     internal bool PositionOnly => positionOnly;
     int facingReferenceX;
 
+    internal void ResetAttention() => attention.Reset();
+
     internal void BeginPress(double now)
     {
         // A press that starts during a costume change stays position-only

@@ -14,22 +14,26 @@ internal sealed class FleetLayout
     readonly HoverRing ring = new();
     readonly RingHeading heading = new();
     readonly List<PetSession> line = new();
-    int scale, lastRevision;
+    int scale, lastRevision, looseColumns;
     Rectangle work;
     Point cursor;
     InteractionConfig options;
     FollowStyle style;
     double phase;
 
-    public void Prepare(IEnumerable<PetSession> members, SpriteBank sprites, Point cursor, Rectangle work,
+    public void SetMembers(IEnumerable<PetSession> members)
+    {
+        line.Clear();
+        line.AddRange(members);
+    }
+
+    public void Prepare(SpriteBank sprites, Point cursor, Rectangle work,
         FollowStyle style, InteractionConfig options, double now)
     {
         this.cursor = cursor;
         this.work = work;
         this.options = options;
         this.style = style;
-        line.Clear();
-        line.AddRange(members);
         if (line.Count < 2) return;
         scale = 1;
         double sum = 0;
@@ -39,12 +43,10 @@ internal sealed class FleetLayout
             sum += member.Feet.X;
             scale = Math.Max(scale, member.State.scale);
             if (style == FollowStyle.Path)
-            {
-                var prefix = member.State.form + "Float";
-                ring.SetMember(i, Rectangle.Union(sprites.BoundsOf(prefix + "Left"),
-                    sprites.BoundsOf(prefix + "Right")), member.State.scale);
-            }
+                ring.SetMember(i, sprites.HoverBounds(member.State.form), member.State.scale);
         }
+        if (style == FollowStyle.Direct)
+            looseColumns = FollowFormation.LooseColumns(work, line.Count, scale);
         if (style == FollowStyle.Spring)
             line[0].Tracker?.SetSpringFleetGeometry(line.Count, sum / line.Count,
                 FollowFormation.SpringSpacing(scale, options.followGap), line[0].Work.Width);
@@ -84,7 +86,8 @@ internal sealed class FleetLayout
                 break;
             default:
                 target = new Point(cursor.X, cursor.Y + 20 * zoom);
-                columns = FollowFormation.LooseSlot(cursor, work, line.Count, index, scale, ref target, ref bounds);
+                columns = looseColumns;
+                FollowFormation.LooseSlot(cursor, work, line.Count, index, scale, ref target, ref bounds, columns);
                 break;
         }
         return new(true, target, bounds, Count: line.Count, Index: index, Columns: columns);

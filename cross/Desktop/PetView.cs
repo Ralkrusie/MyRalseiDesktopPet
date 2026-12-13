@@ -30,6 +30,7 @@ internal sealed partial class PetView : Window
     Point? menuPointer;
     bool cursorOnInk;
     readonly ClickTracker clicks = new();
+    internal bool PendingClick => clicks.Pending;
     readonly SpriteView image = new();
     Point grab;
     Point? localCursor;
@@ -88,7 +89,7 @@ internal sealed partial class PetView : Window
         ContextMenu.Opening += (_, e) =>
         {
             if (clicks.Pressed || group.Closing || pet.Switching || positionOnlyPress) e.Cancel = true;
-            else PrepareMenu();
+            else if (!openingFromCommand) PrepareMenu();
         };
         ContextMenu.AddHandler(KeyDownEvent, MenuKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         ContextMenu.Opened += (_, _) =>
@@ -100,6 +101,15 @@ internal sealed partial class PetView : Window
         {
             menuPointer = null;
             pet.MenuOpen = false;
+            // Finish routing the selection first. A closed popup must not hold
+            // command closures that reference former companions.
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (ContextMenu.IsOpen) return;
+                ContextMenu.Items.Clear();
+                sceneMarks.Clear();
+                favorites = null;
+            });
             ContextMenu.Placement = PlacementMode.Pointer;
             ContextMenu.PlacementRect = null;
         };
@@ -221,7 +231,7 @@ internal sealed partial class PetView : Window
     void Advance(double now, Point? cursor, FleetTarget target)
     {
         if (clicks.TakeSingle(now, DoubleClickMs)) pet.Click(now);
-        if (!positionOnlyPress && ((clicks.Pressed && !clicks.Dragged) || clicks.Pending)) return;
+        if (!positionOnlyPress && ((clicks.Pressed && !clicks.Dragged) || PendingClick)) return;
         Draw(pet.Tick(now, (Ghost && !pet.Following) || PassingGame ? null : cursor ?? localCursor, target));
     }
 

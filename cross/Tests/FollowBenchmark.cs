@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
+using System.Runtime.InteropServices;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -23,7 +23,11 @@ internal sealed class FollowBenchmark : Application
     PixelPoint previous;
     int phase, moves, count;
     double start, last, nextSample, cpu, ram;
-    int samples;
+    int samples, cycle;
+    bool soak;
+    static readonly FollowStyle[] soakStyles =
+        [FollowStyle.Spring, FollowStyle.Direct, FollowStyle.Path, FollowStyle.Spring, FollowStyle.Spring];
+    [DllImport("user32.dll")] static extern uint GetGuiResources(IntPtr process, uint flags);
     static readonly (string Name, double From, double To)[] periods =
         [("parked", 3, 11), ("moving", 13, 29), ("parked", 32, 40)];
 
@@ -32,7 +36,8 @@ internal sealed class FollowBenchmark : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var app = (IClassicDesktopStyleApplicationLifetime)ApplicationLifetime;
-        count = app.Args.Contains("--fleet") ? 8 : 1;
+        soak = app.Args.Contains("--soak");
+        count = soak || app.Args.Contains("--fleet") ? 8 : 1;
         int scale = count == 1 ? 5 : 3;
         string root = AppContext.BaseDirectory;
         var config = PetConfig.Load(root);
@@ -49,7 +54,8 @@ internal sealed class FollowBenchmark : Application
         }
         main = Create(0);
         app.MainWindow = main;
-        var area = main.Screens.Primary.WorkingArea;
+        var screen = soak ? main.Screens.All.FirstOrDefault(s => !s.IsPrimary) ?? main.Screens.Primary : main.Screens.Primary;
+        var area = screen.WorkingArea;
         center = new Point(area.X + area.Width / 2, area.Y + area.Height / 2);
         main.Opened += (_, _) =>
         {
@@ -61,12 +67,13 @@ internal sealed class FollowBenchmark : Application
                 child.Show();
             }
             main.Party.Reconcile(true);
-            Console.WriteLine("pets,phase,seconds,cpu_pct,working_set_MiB,ticks_s,moves_s,p95_ms");
+            Console.WriteLine("pets,phase,seconds,cpu_pct,working_set_MiB,ticks_s,moves_s,p95_ms" +
+                (soak ? ",cycle,style,private_MiB,managed_MiB,handles,gdi,user" : ""));
             clock.Start();
             DispatcherTimer.RunOnce(() =>
             {
                 if (phase < periods.Length) app.Shutdown(1);
-            }, TimeSpan.FromSeconds(45));
+            }, TimeSpan.FromSeconds(soak ? soakStyles.Length * 45 : 45));
         };
         app.Exit += (_, _) => process.Dispose();
         base.OnFrameworkInitializationCompleted();
@@ -114,11 +121,25 @@ internal sealed class FollowBenchmark : Application
             main.Party.Windows.Count != count || main.Party.Windows.Any(v => !v.Session.Following))
             throw new InvalidOperationException("Incomplete follow measurement");
         gaps.Sort();
-        Console.WriteLine(FormattableString.Invariant(
-            $"{count},{period.Name},{elapsed:F2},{percent:F3},{ram / samples:F1},{gaps.Count / elapsed:F2},{moves / elapsed:F2},{gaps[(int)(gaps.Count * .95)]:F2}"));
+        string summary = FormattableString.Invariant(
+            $"{count},{period.Name},{elapsed:F2},{percent:F3},{ram / samples:F1},{gaps.Count / elapsed:F2},{moves / elapsed:F2},{gaps[(int)(gaps.Count * .95)]:F2}");
+        if (soak)
+        {
+            process.Refresh();
+            summary += FormattableString.Invariant(
+                $",{cycle + 1},{soakStyles[cycle]},{process.PrivateMemorySize64 / 1048576d:F1},{GC.GetTotalMemory(false) / 1048576d:F1},{process.HandleCount},{GetGuiResources(process.Handle, 0)},{GetGuiResources(process.Handle, 1)}");
+        }
+        Console.WriteLine(summary);
         samples = moves = 0;
         ram = 0;
         gaps.Clear();
-        if (phase == periods.Length) Dispatcher.UIThread.Post(main.Close);
+        if (phase != periods.Length) return;
+        if (!soak || ++cycle == soakStyles.Length) Dispatcher.UIThread.Post(main.Close);
+        else Dispatcher.UIThread.Post(() =>
+        {
+            main.ApplyFleetPreferences(soakStyles[cycle], true);
+            clock.Restart();
+            phase = 0;
+        });
     }
 }

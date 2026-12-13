@@ -57,7 +57,13 @@ internal static class MenuChecks
             Check(Equals(dismiss.Header, "什么也不做") && dismiss.InputGesture.Key == Key.Escape, "First command");
             dismiss.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Dispatcher.UIThread.RunJobs();
-            Check(!menu.IsOpen, "Click to dismiss");
+            Check(!menu.IsOpen && menu.Items.Count == 0, "Dismissed menu retained command references");
+            view.OpenMenu();
+            menu.Close();
+            view.OpenMenu();
+            Dispatcher.UIThread.RunJobs();
+            Check(menu.IsOpen && menu.Items.Count > 0, "Deferred cleanup erased a reopened menu");
+            Press(menu, Key.Escape);
             Open();
             Press(menu, Key.I);
             Press(menu, Key.B);

@@ -156,6 +156,11 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
         return new SKColor(Channel(a.Red, b.Red), Channel(a.Green, b.Green), Channel(a.Blue, b.Blue), (byte)alpha);
     }
 
+    Rectangle? blackHover, whiteHover;
+    internal Rectangle HoverBounds(string form) => form == "black"
+        ? blackHover ??= Rectangle.Union(BoundsOf("blackFloatLeft"), BoundsOf("blackFloatRight"))
+        : whiteHover ??= Rectangle.Union(BoundsOf("whiteFloatLeft"), BoundsOf("whiteFloatRight"));
+
     internal Rectangle BoundsOf(string name)
     {
         if (bounds.TryGetValue(name, out var result)) return result;

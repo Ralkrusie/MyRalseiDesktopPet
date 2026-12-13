@@ -29,6 +29,7 @@ internal static class MotionChecks
         config.interaction.dispersalSpeedMultiplier = 2.5;
         Landings(config);
         SyncActivity(config);
+        ResizeDuringPlayback(config);
         Path(config);
         config.multiplayerEnabled = true;
         Path(config);
@@ -96,6 +97,27 @@ internal static class MotionChecks
         Check(pet.Airborne, "A sync edge selection flies to the nearest border");
         pet.Tick(210, null);
         Check(pet.Feet == Walking.Dock(interior, Walking.Bounds(upper, 1)), "Dock on the original screen");
+    }
+
+    static void ResizeDuringPlayback(PetConfig config)
+    {
+        var start = new Point(510, 490);
+        var pet = Create(config, start);
+        pet.SetMode(Walking.Nearby, 0);
+        pet.Tick(.1, null);
+        pet.Tick(.8, null);
+        pet.Play("wave", 1);
+        pet.Resize(3, 1.1);
+        var scene = pet.Tick(1.2, null);
+        pet.RecordPosition();
+        Check(scene.Action == "wave" && scene.StartedAt == 1 &&
+            new Point(pet.State.centerX, pet.State.centerY) == start, "Scale reset action or walk center");
+        pet.StartFollow(FollowStyle.Spring, 2);
+        pet.SwitchForm(3);
+        pet.Resize(4, 3.1);
+        var hat = pet.Tick(3.12, new Point(1000, 300));
+        Check(pet.Following && pet.Switching && hat.StartedAt == 3 && hat.Clip == "watchHat" &&
+            pet.Tracker.Position == pet.Feet, "Display change interrupted an active costume change");
     }
 
     static void Path(PetConfig config)

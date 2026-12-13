@@ -13,7 +13,7 @@ internal sealed partial class PetView
     readonly int slot;
     PetView Main => group.Main;
     string Label => "伙伴" + slot;
-    bool Joined => group.Fleet.Contains(this);
+    bool Joined { get; set; }
     bool Ghost => pointer.SupportsClickThrough &&
         (config.multiplayerEnabled && pet.Following ? Main.State.fleetGhostMode == true : State.ghostMode);
     // Preserve pass-through after dispersal until the game releases the pointer.
@@ -101,10 +101,16 @@ internal sealed partial class PetView
 
         public void Reconcile(bool reset = false, bool gathering = false)
         {
+            foreach (var previous in Fleet) previous.Joined = false;
             Fleet.Clear();
             if (Config.multiplayerEnabled)
                 foreach (int id in Primary.fleetSlots)
-                    if (Windows.Find(v => v.slot == id) is PetView member) Fleet.Add(member);
+                    if (Windows.Find(v => v.slot == id) is PetView member)
+                    {
+                        member.Joined = true;
+                        Fleet.Add(member);
+                    }
+            layout.SetMembers(Fleet.Select(v => v.pet));
             if (!Primary.syncMouse || (Config.multiplayerEnabled && Fleet.Count == 0)) Locked = false;
             foreach (var v in Windows)
             {
@@ -160,6 +166,8 @@ internal sealed partial class PetView
         {
             Save();
             Closing = true;
+            layout.SetMembers([]);
+            Fleet.Clear();
             foreach (var child in Windows.Skip(1).ToArray()) child.Close();
         }
 
@@ -173,8 +181,7 @@ internal sealed partial class PetView
             Save(true);
         }
 
-        static Rectangle Body(Point feet, int zoom) =>
-            new(Walking.Window(feet, zoom), new Size(AssetBank.BodyWidth * zoom, AssetBank.Height * zoom));
+        static Rectangle Body(Point feet, int zoom) => ScatterLayout.Body(feet, zoom);
 
         static Point Space(Rectangle work, int zoom, List<Rectangle> occupied, Point? near = null)
         {
@@ -275,24 +282,15 @@ internal sealed partial class PetView
         public void Stop(bool scatter = true)
         {
             if (!Enabled) return;
-            var moving = Windows.Where(v => v.State.isFollowingMouse).ToList();
+            var moving = Config.multiplayerEnabled ? Fleet.ToList() : [Main];
             if (Config.multiplayerEnabled) Primary.fleetDispersed = true;
             else Primary.soloFollowEnabled = false;
             Reconcile();
             if (!Primary.syncMouse && scatter)
             {
                 var occupied = Windows.Except(moving).Select(v => Body(v.pet.Feet, v.Zoom)).ToList();
-                foreach (var v in moving.OrderByDescending(v => v.State.hasHome))
-                {
-                    Point p;
-                    if (v.State.hasHome)
-                    {
-                        p = new Point(v.State.homeX, v.State.homeY);
-                        occupied.Add(Body(p, v.Zoom));
-                    }
-                    else p = Space(v.pet.Work, v.Zoom, occupied, v.pet.Feet);
-                    v.pet.Resume(Now, false, p);
-                }
+                var targets = ScatterLayout.Plan(moving.ConvertAll(v => v.pet), occupied, Main.WorkAt, Random.Shared);
+                for (int i = 0; i < moving.Count; i++) moving[i].pet.Resume(Now, false, targets[i]);
             }
             Save();
         }
@@ -335,7 +333,7 @@ internal sealed partial class PetView
             bool grouped = Fleet.Count > 1 && Enabled && !Locked && aim.HasValue;
             if (grouped)
             {
-                layout.Prepare(Fleet.Select(v => v.pet), Main.sprites, aim.Value, Main.WorkAt(aim.Value),
+                layout.Prepare(Main.sprites, aim.Value, Main.WorkAt(aim.Value),
                     Primary.fleetFollowStyle, Config.interaction, now);
                 for (int i = 0; i < Fleet.Count; i++) Fleet[i].Advance(now, aim, layout.Target(i));
             }

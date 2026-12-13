@@ -93,6 +93,8 @@ internal sealed partial class PetView
     internal void ShowAccessMenu() =>
         (group.Windows.FirstOrDefault(v => v.Ghost) ?? group.Fleet.FirstOrDefault() ?? Main).OpenMenu();
 
+    bool openingFromCommand;
+
     void PrepareMenu()
     {
         Drop();
@@ -119,7 +121,9 @@ internal sealed partial class PetView
             ContextMenu.PlacementRect = new Avalonia.Rect((x - Position.X) / DesktopScaling,
                 (y - Position.Y) / DesktopScaling, 1, 1);
         }
-        ContextMenu.Open(this);
+        openingFromCommand = true;
+        try { ContextMenu.Open(this); }
+        finally { openingFromCommand = false; }
     }
 
     void ToggleFavorite(string id)
