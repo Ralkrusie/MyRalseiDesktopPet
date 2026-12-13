@@ -43,11 +43,26 @@ internal sealed class NativeChecks : Application
         {
             patch.Position = new PixelPoint(pet.Position.X - 8, pet.Position.Y - 8);
             pet.Show();
+            bool movedPair = false;
+            var target = new PixelPoint(pet.Position.X - 27, pet.Position.Y - 21);
+            var behind = new PixelPoint(target.X - 8, target.Y - 8);
+            // Move both surfaces after they have been drawn. Check positions,
+            // actual composited pixels and input routing after the next repaint.
+            DispatcherTimer.RunOnce(() =>
+            {
+                pet.Session.Place(Walking.Feet(new System.Drawing.Point(target.X, target.Y), pet.State.scale), 0);
+                var moves = new WindowMoves();
+                moves.Add(patch, behind);
+                moves.Add(pet, target);
+                movedPair = moves.Flush() && patch.Position == behind && pet.Position == target;
+            }, TimeSpan.FromMilliseconds(400));
             DispatcherTimer.RunOnce(() =>
             {
                 int code = 0;
                 try
                 {
+                    if (!movedPair || patch.Position != behind || pet.Position != target)
+                        throw new InvalidOperationException("Batched move did not place both windows correctly");
                     var clear = new System.Drawing.Point(pet.Position.X + 2, pet.Position.Y + 2);
                     var body = new System.Drawing.Point(pet.Position.X + 48, pet.Position.Y + 68);
                     var back = patch.TryGetPlatformHandle().Handle;
@@ -95,7 +110,7 @@ internal sealed class NativeChecks : Application
                     pet.Party.Tick();
                     if (pet.ContextMenu.IsOpen || !pet.State.ghostMode || !pet.Session.Following)
                         throw new InvalidOperationException("Dismiss changed the active ghost or follow state");
-                    Console.WriteLine("Windows passed · visible body, transparent margin, input routing, shortcut registration, ghost menu dismissal");
+                    Console.WriteLine("Windows passed · batched placement, visible body, transparent margin, input routing, shortcut registration, ghost menu dismissal");
                 }
                 catch (Exception error) { Console.Error.WriteLine(error); code = 1; }
                 finally { pet.Close(); desktop.Shutdown(code); }

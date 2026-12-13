@@ -10,6 +10,21 @@ internal sealed partial class PetView
 {
     bool positionOnlyPress => pet.PositionOnly;
     bool ignoreRightRelease;
+    IPointer grabbedPointer;
+
+    // A game can gain the pointer between a press and its release. Cancel
+    // before releasing capture so PointerCaptureLost cannot commit a drop.
+    void CancelGesture()
+    {
+        if (clicks.Pressed) pet.EndPress(false, Now);
+        clicks.Clear();
+        var gesture = grabbedPointer;
+        grabbedPointer = null;
+        if (gesture?.Captured == this) gesture.Capture(null);
+    }
+
+    internal bool CanRouteRightClick(int x, int y) =>
+        !PassingGame && !Ghost && !clicks.Pressed && !pet.Switching && !positionOnlyPress && Hit(x, y);
     Size dragSize;
 
     [DllImport("user32.dll")]
@@ -48,6 +63,7 @@ internal sealed partial class PetView
         pet.BeginPress(now);
         clicks.Begin(p, now);
         grab = new Point(p.X - pet.Feet.X, p.Y - pet.Feet.Y);
+        grabbedPointer = e.Pointer;
         e.Pointer.Capture(this);
         e.Handled = true;
     }
@@ -100,6 +116,7 @@ internal sealed partial class PetView
                 Save();
             }
         }
+        grabbedPointer = null;
         e.Pointer.Capture(null);
         e.Handled = true;
         Refresh();

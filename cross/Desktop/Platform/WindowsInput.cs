@@ -115,7 +115,16 @@ internal sealed class WindowsInput : IDisposable
     static readonly Dictionary<IntPtr, WindowsInput> targets = new();
     static readonly MouseHook hookCallback = OnMouse;
     static IntPtr hook;
-    static WindowsInput pressed;
+    static RightMenuRegistration pressed;
+    RightMenuRegistration registration;
+
+    // A press and its posted callback belong to one continuous registration.
+    // Re-enabling the menu after a game capture must not revive old clicks.
+    internal sealed class RightMenuRegistration(Action open)
+    {
+        public void Cancel() => open = null;
+        public void Invoke() => open?.Invoke();
+    }
 
     public bool SetRightMenu(bool enabled)
     {
@@ -123,9 +132,12 @@ internal sealed class WindowsInput : IDisposable
         {
             if (hook == IntPtr.Zero) hook = SetWindowsHookEx(14, hookCallback, GetModuleHandle(null), 0);
             if (hook == IntPtr.Zero) return false;
+            registration ??= new RightMenuRegistration(openMenu);
             targets[hwnd] = this;
             return true;
         }
+        registration?.Cancel();
+        registration = null;
         targets.Remove(hwnd);
         ReleaseIfIdle();
         return !enabled;
@@ -163,7 +175,7 @@ internal sealed class WindowsInput : IDisposable
             // Do not break drags, multi-button chords or game interactions.
             if (GetAsyncKeyState(1) >= 0 && GetAsyncKeyState(4) >= 0 &&
                 GetAsyncKeyState(5) >= 0 && GetAsyncKeyState(6) >= 0)
-                pressed = TargetAt(Marshal.PtrToStructure<Point>(data));
+                pressed = TargetAt(Marshal.PtrToStructure<Point>(data))?.registration;
             if (pressed != null) return 1;
         }
         if (code >= 0 && message == rightUp && pressed != null)
@@ -171,10 +183,7 @@ internal sealed class WindowsInput : IDisposable
             var owner = pressed;
             pressed = null;
             // Never build a menu within a low-level mouse callback.
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (!owner.disposed && targets.ContainsKey(owner.hwnd)) owner.openMenu();
-            });
+            Dispatcher.UIThread.Post(owner.Invoke);
             ReleaseIfIdle();
             return 1;
         }
@@ -185,7 +194,7 @@ internal sealed class WindowsInput : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        if (pressed == this) pressed = null;
+        if (pressed == registration) pressed = null;
         SetRightMenu(false);
         IsLocked(false, 0);
         hotkeys.Clear();

@@ -15,14 +15,19 @@
 
 ## 本地自测
 
-[行为与性能实验](behavior-performance.md)记录了 Windows 新旧版对照结果和可复测的跟随基准。Windows 实验版单宠默认软件渲染，多人模式启动时让 Avalonia 选择渲染后端。启动参数 `--software-renderer` 和 `--default-renderer` 可分别指定这两种方式。
+[行为与性能实验](behavior-performance.md)记录了 Windows 新旧版对照结果和可复测的跟随基准。Windows 实验版单宠和多人模式都默认软件渲染，兼容 `--software-renderer` 参数。加上 `--default-renderer` 可让 Avalonia 选择渲染后端。
 
 ```powershell
 dotnet run --project cross/Tests -c Release
 dotnet run --project cross/Tests -c Release -- --native
+dotnet run --project cross/Tests -c Release -- --native --default-renderer
+dotnet run --project cross/Tests -c Release -- --native-game
+dotnet run --project cross/Tests -c Release -- --native-game --default-renderer
 ```
 
-第一条执行无界面回归测试，覆盖动画、像素、手势、跟随与编队、设置、存档、OBS、模拟 24 小时运行和反复开关伙伴。第二条用于 Windows 交互式桌面，短暂创建重叠窗口并检查透明边距、穿透和快捷键注册。
+第一条执行无界面回归测试，覆盖动画、像素、手势、跟随与编队、设置、存档、OBS、模拟 24 小时运行和反复开关伙伴。
+
+后四条需要 Windows 交互式桌面，会短暂显示测试窗口，分别验证软件渲染与平台自动选择。`--native` 检查批量移动后的位置、透明边距、穿透和快捷键注册。`--native-game` 用模拟的锁鼠信号和两个真实窗口检查切出、解锁、召回和恢复跟随。它不启动游戏，也不操作真实鼠标。测试时请保持窗口无遮挡。
 
 针对构建好的新版，`--self-test` 检查随程序提供的配置、动画和素材帧。`--smoke-test` 短暂打开真实窗口，检查窗口与输入接口后退出。下面的命令等待各项检查结束，退出码为 0 表示通过。
 

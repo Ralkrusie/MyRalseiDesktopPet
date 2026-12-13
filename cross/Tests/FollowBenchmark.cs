@@ -101,6 +101,14 @@ internal sealed class FollowBenchmark : Application
             previous = pos;
             if (t >= nextSample)
             {
+                // This benchmark uses normal uncropped follow poses with no
+                // props. Validate every member, not just the leading window.
+                foreach (var view in main.Party.Windows)
+                {
+                    var origin = view.Session.Origin;
+                    if (view.Position != new PixelPoint(origin.X, origin.Y))
+                        throw new InvalidOperationException("Native window diverged from simulated position");
+                }
                 process.Refresh();
                 ram += process.WorkingSet64 / 1048576d;
                 samples++;

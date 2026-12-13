@@ -61,6 +61,7 @@ internal sealed partial class PetView
         group.Save();
         foreach (var v in group.Windows)
         {
+            v.CancelGesture();
             v.pet.RecordPosition();
             v.config = next;
             v.sprites = bank;
@@ -98,7 +99,7 @@ internal sealed partial class PetView
     void PrepareMenu()
     {
         Drop();
-        SetThrough(false);
+        SetThrough(PassingGame);
         foreach (var v in group.Windows)
         {
             if (!v.rightMenu) continue;

@@ -45,6 +45,17 @@ internal static class WinInputChecks
         Check(fallback.Update(MenuKey.Default, "Ctrl+Alt+Shift+R", () => {}, () => {}) != null &&
             fallback.ActiveMenu == null, "Fallback must not take the fleet shortcut");
 
+        int menusOpened = 0;
+        var beforeCapture = new WindowsInput.RightMenuRegistration(() => menusOpened++);
+        Action queuedRelease = beforeCapture.Invoke;
+        beforeCapture.Cancel();
+        var afterCapture = new WindowsInput.RightMenuRegistration(() => menusOpened++);
+        queuedRelease();
+        beforeCapture.Invoke();
+        Check(menusOpened == 0, "A stale right-click reopened the menu after capture");
+        afterCapture.Invoke();
+        Check(menusOpened == 1, "New menu registration did not receive the next right-click");
+
         var detector = new CursorLockEvidence();
         var desktop = new Rectangle(-1920, 0, 3840, 1080);
         var game = new Rectangle(-1920, 0, 1920, 1080);

@@ -116,7 +116,7 @@ internal sealed partial class PetView : Window
         if (slot == 0) timer = new FrameClock(Refresh);
         Opened += (_, _) =>
         {
-            pointer.Attach(this, Hit, OpenMenu);
+            pointer.Attach(this, CanRouteRightClick, OpenMenu);
             if (slot != 0) return;
             group.Restore();
             Screens.Changed += OnScreensChanged;
@@ -129,6 +129,7 @@ internal sealed partial class PetView : Window
         PointerExited += (_, _) => localCursor = null;
         PointerCaptureLost += (_, _) =>
         {
+            grabbedPointer = null;
             if (clicks.Pressed) Drop();
         };
         KeyDown += (_, e) =>
@@ -142,6 +143,7 @@ internal sealed partial class PetView : Window
                 group.Close();
                 editor?.Close();
             }
+            CancelGesture();
             timer?.Dispose();
             obs?.Dispose();
             obs = null;
@@ -192,7 +194,6 @@ internal sealed partial class PetView : Window
     void Stop()
     {
         group.Recover();
-        SetThrough(false);
         cornerSince = double.NaN;
     }
 
@@ -228,17 +229,17 @@ internal sealed partial class PetView : Window
 
     void Refresh() => group.Tick();
 
-    void Advance(double now, Point? cursor, FleetTarget target)
+    void Advance(double now, Point? cursor, FleetTarget target, WindowMoves moves = null)
     {
         if (clicks.TakeSingle(now, DoubleClickMs)) pet.Click(now);
         if (!positionOnlyPress && ((clicks.Pressed && !clicks.Dragged) || PendingClick)) return;
-        Draw(pet.Tick(now, (Ghost && !pet.Following) || PassingGame ? null : cursor ?? localCursor, target));
+        Draw(pet.Tick(now, (Ghost && !pet.Following) || PassingGame ? null : cursor ?? localCursor, target), moves);
     }
 
     void ApplyMouse(double now, Point? cursor, bool hover)
     {
         bool pass = pet.Following && Main.State.fleetClickThrough;
-        SetThrough(!clicks.Pressed && (PassingGame || Ghost || (cursor.HasValue && (pass || !cursorOnInk))));
+        SetThrough(PassingGame || (!clicks.Pressed && (Ghost || pass || (cursor.HasValue && !cursorOnInk))));
         bool needsMenu = OperatingSystem.IsWindows() && pass && through && !Ghost && !PassingGame;
         if (rightMenu != needsMenu)
         {
@@ -262,7 +263,7 @@ internal sealed partial class PetView : Window
         if (image.Opacity != opacity) image.Opacity = opacity;
     }
 
-    void Draw(Pose pose)
+    void Draw(Pose pose, WindowMoves moves = null)
     {
         Point origin = pet.Origin;
         var layout = pose.Action == null ? (Offset: Point.Empty, Mirrored: false) :
@@ -280,7 +281,9 @@ internal sealed partial class PetView : Window
         if (Height != height) Height = height;
         var target = new PixelPoint(origin.X + layout.Offset.X + crop.X * Zoom,
             origin.Y + layout.Offset.Y + crop.Y * Zoom);
-        if (Position != target) Position = target;
+        if (Position == target) return;
+        if (moves != null) moves.Add(this, target);
+        else Position = target;
     }
 
     bool Hit(int x, int y)

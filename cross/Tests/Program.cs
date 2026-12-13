@@ -27,7 +27,12 @@ internal static class Tests
         if (args.Contains("--benchmark") || args.Contains("--soak"))
         {
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Requires a Windows desktop");
-            return Program.ConfigurePlatform<FollowBenchmark>(args, args.Contains("--fleet") || args.Contains("--soak")).StartWithClassicDesktopLifetime(args);
+            return Program.ConfigurePlatform<FollowBenchmark>(args).StartWithClassicDesktopLifetime(args);
+        }
+        if (args.Contains("--native-game"))
+        {
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Requires a Windows desktop");
+            return Program.ConfigurePlatform<GameWindowChecks>(args).StartWithClassicDesktopLifetime(args);
         }
         if (OperatingSystem.IsWindows() && args.Contains("--native"))
             return Program.ConfigurePlatform<NativeChecks>(args).StartWithClassicDesktopLifetime(args);
@@ -44,9 +49,10 @@ internal static class Tests
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         if (measure) { SoakChecks.MeasureMotion(root); return 0; }
-        Check(Program.UseSoftware([], false) && !Program.UseSoftware([], true) &&
-            Program.UseSoftware(["--software-renderer"], true) && !Program.UseSoftware(["--default-renderer"], false),
-            "Multiplayer and explicit renderer selection");
+        Check(Program.UseSoftware([]) && Program.UseSoftware(["--fleet"]) &&
+            Program.UseSoftware(["--software-renderer"]) && !Program.UseSoftware(["--default-renderer"]) &&
+            !Program.UseSoftware(["--software-renderer", "--default-renderer"]),
+            "Windows renderer defaults and explicit override");
         EffectChecks.Run(root);
         SettingsChecks.Run(root);
         RendererChecks.Run(root);
@@ -54,6 +60,7 @@ internal static class Tests
         SoakChecks.Run(root);
         ScatterChecks.Run();
         GestureChecks.Run(root);
+        GameSessionChecks.Run(root);
         MotionChecks.Run(root);
         MenuChecks.Run(root);
         TrayChecks.Run(root);

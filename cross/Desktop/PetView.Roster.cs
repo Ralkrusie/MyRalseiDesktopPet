@@ -27,6 +27,7 @@ internal sealed partial class PetView
         internal readonly List<PetView> Windows = new();
         internal readonly List<PetView> Fleet = new();
         readonly FleetLayout layout = new();
+        readonly WindowMoves moves = OperatingSystem.IsWindows() ? new() : null;
         readonly PetState[] profiles = new PetState[FollowFormation.MaxCompanions - 1];
         readonly string rosterPath;
         PetState Primary => Main.State;
@@ -80,7 +81,7 @@ internal sealed partial class PetView
                 foreach (var child in Windows.Skip(1).ToArray()) child.Close();
             }
             restoring = false;
-            Locked = Main.pointer.IsLocked(Primary.syncMouse, Now);
+            CheckForCapture();
             Reconcile();
             foreach (var v in Windows)
                 if (v.pet.SyncActivity && !v.pet.Following) v.pet.Resume(Now, true);
@@ -111,22 +112,22 @@ internal sealed partial class PetView
                         Fleet.Add(member);
                     }
             layout.SetMembers(Fleet.Select(v => v.pet));
-            if (!Primary.syncMouse || (Config.multiplayerEnabled && Fleet.Count == 0)) Locked = false;
+            if (!Primary.syncMouse) Locked = false;
             foreach (var v in Windows)
             {
                 v.State.fleetFollowStyle = Primary.fleetFollowStyle;
                 v.State.fleetClickThrough = Primary.fleetClickThrough;
                 v.State.isFollowingMouse = Enabled && (!Config.multiplayerEnabled || v.Joined);
+                bool protectInput = Locked && !v.PassingGame && v.State.isFollowingMouse;
                 v.PassingGame = Locked && (v.PassingGame || v.State.isFollowingMouse);
                 v.pet.SyncActivity = Primary.syncMouse && (!Config.multiplayerEnabled || v.Joined);
                 bool active = v.State.isFollowingMouse && !Locked && Main.pointer.SupportsTracking;
-                if (active && (reset || !v.pet.Following))
-                {
-                    v.clicks.Clear();
-                    v.pet.StartFollow(Primary.fleetFollowStyle, Now, gathering);
-                }
-                if (!active && (v.pet.Following || (gathering && Locked && v.State.isFollowingMouse)))
-                    v.pet.Resume(Now, Primary.syncMouse);
+                bool start = active && (reset || !v.pet.Following);
+                bool resume = !active && (v.pet.Following || (gathering && Locked && v.State.isFollowingMouse));
+                if (protectInput || start || resume) v.CancelGesture();
+                if (protectInput) v.SetThrough(true); // Even while an open menu suspends ApplyMouse.
+                if (start) v.pet.StartFollow(Primary.fleetFollowStyle, Now, gathering);
+                if (resume) v.pet.Resume(Now, Primary.syncMouse);
                 var ambient = Config.ambient;
                 v.pet.Leader = !Config.multiplayerEnabled || Fleet.FirstOrDefault() == v;
                 v.pet.PlayFavorites = (!Config.multiplayerEnabled ? ambient.playSolo :
@@ -263,9 +264,18 @@ internal sealed partial class PetView
             Save();
         }
 
+        // Settings reloads and shortcuts can arrive mid desktop switch.
+        // In sync mode, only Tick can release a lock once the cursor returns.
+        void CheckForCapture()
+        {
+            if (Primary.syncMouse && Locked) return;
+            Locked = Main.pointer.IsLocked(Primary.syncMouse, Now);
+        }
+
         public void Start(PetView owner, FollowStyle style, bool sync)
         {
             if (!Main.pointer.SupportsTracking) return;
+            bool alreadySynchronized = Primary.syncMouse && Locked;
             Primary.syncMouse = sync && (OperatingSystem.IsWindows() || Main.injected);
             Primary.fleetFollowStyle = style;
             if (Config.multiplayerEnabled)
@@ -274,8 +284,9 @@ internal sealed partial class PetView
                 Primary.fleetDispersed = false;
             }
             else Primary.soloFollowEnabled = true;
-            Locked = Main.pointer.IsLocked(Primary.syncMouse, Now);
-            Reconcile(true, gathering: true);
+            CheckForCapture();
+            // When already locked, toggling only changes what happens on unlock.
+            Reconcile(true, gathering: !alreadySynchronized || !Locked);
             Save();
         }
 
@@ -307,7 +318,7 @@ internal sealed partial class PetView
         {
             Stop(false);
             Primary.fleetGhostMode = false;
-            foreach (var v in Windows) { v.State.ghostMode = false; v.SetThrough(false); }
+            foreach (var v in Windows) { v.State.ghostMode = false; v.SetThrough(v.PassingGame); }
             Main.UpdateKeys();
             Save();
         }
@@ -318,14 +329,19 @@ internal sealed partial class PetView
             var mouse = Main.pointer;
             double now = Now;
             Point? cursor = mouse.TryGetPosition(out int x, out int y) ? new Point(x, y) : null;
-            bool locked = mouse.IsLocked(Primary.syncMouse && (!Config.multiplayerEnabled || Fleet.Count > 0), now);
+            // Continue polling through the last member's departure. Losing
+            // the coordinate for a tick must not end a game's capture.
+            bool locked = mouse.IsLocked(Primary.syncMouse && (!Config.multiplayerEnabled || Fleet.Count > 0 || Locked), now);
+            if (!cursor.HasValue && mouse.SupportsTracking && Locked && Primary.syncMouse) locked = true;
             if (locked != Locked) { Locked = locked; Reconcile(gathering: !locked); }
 
             // Keep tracking the point where the menu opened, without pausing
             // playback, walking, or the other pets' animation clocks.
             var menu = Windows.Find(v => v.pet.MenuOpen);
-            var aim = menu?.menuPointer ?? cursor;
-            if (!aim.HasValue && Enabled && mouse.SupportsTracking) Stop(false);
+            // Desktop switches can make the global cursor temporarily unreadable.
+            // Keep the last target without writing a change of user preference.
+            var aim = menu?.menuPointer ?? cursor ?? (mouse.SupportsTracking ? previousAim : null);
+            if (!mouse.SupportsTracking && Windows.Exists(v => v.pet.Following)) Reconcile();
             if (menu == null && cursor.HasValue && !Locked && (Enabled || Windows.Exists(v => v.Ghost)))
                 Main.CheckCorner(cursor.Value, now);
             else Main.cornerSince = double.NaN;
@@ -335,14 +351,16 @@ internal sealed partial class PetView
             {
                 layout.Prepare(Main.sprites, aim.Value, Main.WorkAt(aim.Value),
                     Primary.fleetFollowStyle, Config.interaction, now);
-                for (int i = 0; i < Fleet.Count; i++) Fleet[i].Advance(now, aim, layout.Target(i));
+                for (int i = 0; i < Fleet.Count; i++) Fleet[i].Advance(now, aim, layout.Target(i), moves);
+                moves?.Flush();
             }
             bool hover = false, moving = Enabled && !Locked &&
                 (aim != previousAim || Primary.fleetFollowStyle == FollowStyle.Path);
             previousAim = aim;
             foreach (var v in Windows)
             {
-                if (!grouped || !v.Joined) v.Advance(now, v.pet.Following ? aim : cursor, default);
+                if ((!grouped || !v.Joined) && (!v.pet.Following || aim.HasValue))
+                    v.Advance(now, v.pet.Following ? aim : cursor, default);
                 moving |= v.pet.Airborne || v.pet.Dragging || v.pet.Tracker?.Moving == true;
                 if (menu != null) continue;
                 v.cursorOnInk = cursor.HasValue && !v.Ghost && !v.PassingGame && v.Hit(x, y);
