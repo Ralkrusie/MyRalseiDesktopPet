@@ -59,6 +59,12 @@ python3 cross/package.py all
 
 输出目录为 `cross/out`，每个包旁边有独立的 `.sha256` 校验文件。打包脚本只修改分发包里的配置，默认关闭 OBS 浏览器源和菜单入口，不打包存档。在 Mac 上打包时，脚本使用系统 `codesign` 对应用做临时签名并验证。其他系统交叉构建的 Mac 包没有这一步。
 
+### 许可文件
+
+Windows 和 Linux 包在程序旁附带 `LICENSE`、`ASSETS_NOTICE.md`、`THIRD_PARTY_NOTICES.md` 和 `licenses/`。macOS 包在签名前将这些文件放到 `Contents/Resources/`。自包含构建直接从所选 .NET 运行时包复制许可和第三方声明。
+
+升级依赖时，请核对各平台实际发布的组件，更新[第三方声明](../THIRD_PARTY_NOTICES.md)和 `licenses/` 下的上游许可。发布含游戏素材的版本前请确认[素材分发权限](../ASSETS_NOTICE.md)。Windows 自包含版还需遵守 [Microsoft .NET Library 许可第 3 节](../licenses/dotnet/WINDOWS-LICENSE.txt)，包括对下游分发者和最终用户的条款要求。
+
 ## 验证
 
 无界面测试检查配置与素材、动画时序、手势和运动、渲染像素、窗口菜单、64 只伙伴的编队及恢复、设置保存和本机 OBS 事件流。目标系统上的启动检查会打开窗口约 1 秒，检查本机窗口句柄和可用的鼠标接口，然后退出。它不会读写日常使用的桌宠存档。

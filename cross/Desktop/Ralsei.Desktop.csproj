@@ -16,6 +16,14 @@
     <EmbeddedResource Include="../../src/obs.html" LogicalName="RalseiPet.obs.html" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <Content Include="../../LICENSE;../../ASSETS_NOTICE.md;../../THIRD_PARTY_NOTICES.md"
+             Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="../../licenses/ui/*.txt;../../licenses/ui/*.md"
+             LinkBase="licenses/ui" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="../../licenses/graphics/*.txt"
+             LinkBase="licenses/graphics" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="../../licenses/dotnet/WINDOWS-LICENSE.txt" Condition="$(RuntimeIdentifier.StartsWith('win-'))"
+             Link="licenses/dotnet/WINDOWS-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="../../pet.config.json" Link="pet.config.json" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="../../assets/spr_headralsei_00.png" Link="assets/spr_headralsei_00.png" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="../../assets/scenes/*.json" LinkBase="assets/scenes" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -23,4 +31,13 @@
     <Content Include="../../assets/sprites/**/*.png;../../assets/sprites/**/metadata.json"
              LinkBase="assets/sprites" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
+  <!-- Use the notices shipped with the selected runtime pack, even for single-file builds. -->
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <CoreRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Error Condition="'@(CoreRuntime)' == ''" Text="Could not resolve the .NET runtime pack for licensing." />
+    <Copy SourceFiles="@(CoreRuntime->'%(PackageDirectory)/LICENSE.TXT');@(CoreRuntime->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')"
+          DestinationFolder="$(PublishDir)/licenses/dotnet" />
+  </Target>
 </Project>

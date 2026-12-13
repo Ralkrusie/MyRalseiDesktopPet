@@ -19,6 +19,7 @@ PROJECT = HERE / "Desktop" / "Ralsei.Desktop.csproj"
 OUTPUT = HERE / "out"
 RUNTIMES = ("win-x64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64")
 APPHOST = "Ralsei.Desktop"
+NOTICES = ("LICENSE", "ASSETS_NOTICE.md", "THIRD_PARTY_NOTICES.md")
 
 
 def prepare_profile(publish: Path) -> None:
@@ -37,14 +38,15 @@ def prepare_profile(publish: Path) -> None:
 
 
 def zip_windows(app: Path, archive: Path) -> None:
-    # PublishSingleFile embeds the assemblies and native libraries. Only the
-    # external profile and read-only assets belong beside the renamed apphost.
+    # Keep notices outside the single-file executable so they are readable offline.
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as bundle:
         bundle.write(app / (APPHOST + ".exe"), "Ralsei/Ralsei.exe")
-        bundle.write(app / "pet.config.json", "Ralsei/pet.config.json")
-        for path in sorted((app / "assets").rglob("*")):
-            if path.is_file():
-                bundle.write(path, path.relative_to(app.parent).as_posix())
+        for name in ("pet.config.json", *NOTICES):
+            bundle.write(app / name, f"Ralsei/{name}")
+        for folder in ("assets", "licenses"):
+            for path in sorted((app / folder).rglob("*")):
+                if path.is_file():
+                    bundle.write(path, path.relative_to(app.parent).as_posix())
 
 
 def bundle_icon() -> bytes:
@@ -75,6 +77,8 @@ def prepare_mac_bundle(app: Path) -> None:
     contents = app / "Contents"
     resources = contents / "Resources"
     resources.mkdir()
+    for name in (*NOTICES, "licenses"):
+        (contents / "MacOS" / name).rename(resources / name)
     (resources / "Ralsei.icns").write_bytes(bundle_icon())
     (contents / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleExecutable": APPHOST,
@@ -146,9 +150,17 @@ def package(runtime: str, no_restore: bool) -> None:
             command.append("--no-restore")
         subprocess.run(command, check=True)
         binaries = (APPHOST + ".exe",) if windows else (APPHOST, APPHOST + ".dll")
-        for required in (*binaries, "pet.config.json", "assets/scenes/chapter1.json",
+        notices = [*NOTICES, "licenses/dotnet/LICENSE.TXT", "licenses/dotnet/THIRD-PARTY-NOTICES.TXT",
+                   "licenses/ui/README.md", "licenses/ui/Avalonia-LICENSE.txt", "licenses/ui/Avalonia-NOTICE.md",
+                   "licenses/ui/MicroCom.Runtime-LICENSE.txt", "licenses/ui/Tmds.DBus.Protocol-COPYING.txt",
+                   "licenses/graphics/LICENSE.txt", "licenses/graphics/THIRD-PARTY-NOTICES.txt"]
+        if windows:
+            notices.extend(["licenses/dotnet/WINDOWS-LICENSE.txt", "licenses/ui/ANGLE-LICENSE.txt",
+                            "licenses/ui/ANGLE-Khronos-LICENSE.txt", "licenses/ui/ANGLE-astc-encoder-LICENSE.txt",
+                            "licenses/ui/ANGLE-xxHash-LICENSE.txt", "licenses/ui/ANGLE-zlib-LICENSE.txt"])
+        for required in (*binaries, *notices, "pet.config.json", "assets/scenes/chapter1.json",
                          "assets/sprites/spr_ralsei_hat/00.png", "assets/sounds/snd_bell.wav"):
-            if not (publish / required).is_file():
+            if not (publish / required).is_file() or not (publish / required).stat().st_size:
                 raise FileNotFoundError(f"Missing published file for {runtime}: {required}")
         prepare_profile(publish)
         archive = Path(stage) / (f"Ralsei-{runtime}" + (".zip" if apple or windows else ".tar.gz"))

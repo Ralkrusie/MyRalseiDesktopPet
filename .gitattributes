@@ -1,0 +1,2 @@
+# Preserve upstream notices byte for byte, including original line endings.
+licenses/** -text -whitespace

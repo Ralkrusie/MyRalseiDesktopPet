@@ -49,7 +49,9 @@ jobs:
           Expand-Archive -LiteralPath $archive -DestinationPath $stage
           $app = Join-Path $stage 'Ralsei'
           $files = Get-ChildItem -LiteralPath $app -Force -Name
-          if (Compare-Object @('Ralsei.exe', 'assets', 'pet.config.json') $files) {
+          $expectedFiles = @('Ralsei.exe', 'assets', 'pet.config.json', 'licenses',
+                             'LICENSE', 'ASSETS_NOTICE.md', 'THIRD_PARTY_NOTICES.md')
+          if (Compare-Object $expectedFiles $files) {
             throw 'Unexpected Windows archive layout'
           }
           $profile = Get-Content -LiteralPath (Join-Path $app 'pet.config.json') -Raw | ConvertFrom-Json
