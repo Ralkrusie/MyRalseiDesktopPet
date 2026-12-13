@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+#if NET
+using System.Text.Json;
+#else
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Web.Script.Serialization;
+#endif
 
 namespace RalseiPet
 {
@@ -187,7 +191,7 @@ namespace RalseiPet
         }
         internal static PetConfig LoadText(string root, string text, bool readExisting = false)
         {
-            PetConfig c = new JavaScriptSerializer().Deserialize<PetConfig>(text);
+            PetConfig c = Json.Decode<PetConfig>(text);
             Require(c != null, "配置为空。");
             // Older solo settings never validated the unused fleet shortcut. Keep the
             // existing menu binding and supply a usable follow shortcut on upgrade.
@@ -338,8 +342,15 @@ namespace RalseiPet
 
     public static class Json
     {
-        public static T Read<T>(string path) { return new JavaScriptSerializer().Deserialize<T>(File.ReadAllText(path)); }
+        public static T Read<T>(string path) { return Decode<T>(File.ReadAllText(path)); }
+#if NET
+        static readonly JsonSerializerOptions options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        internal static T Decode<T>(string text) { return JsonSerializer.Deserialize<T>(text, options); }
+        public static string Encode(object value) { return JsonSerializer.Serialize(value, options); }
+#else
+        internal static T Decode<T>(string text) { return new JavaScriptSerializer().Deserialize<T>(text); }
         public static string Encode(object value) { return new JavaScriptSerializer().Serialize(value); }
+#endif
         public static void WriteAtomic(string path, object value)
         {
             WriteAtomic(path, value, true);
@@ -427,12 +438,19 @@ namespace RalseiPet
         public int[] origin { get; set; }
     }
 
+#if NET
+    public static class AssetBank
+#else
     public sealed class AssetBank : IDisposable
+#endif
     {
         // Extra transparent space to the right accommodates the original book pile.
         // The original character origin and saved position remain unchanged.
         public const int Width = 64, Height = 48, Ground = 45, Center = 16, BodyWidth = 33;
         public const int SceneWidth = 160, SceneHeight = 104, SceneLeft = 48, SceneTop = 56;
+        public static string Key(string action, int frame) { return action + ":" + frame; }
+
+#if !NET
         static int WallOffset(Bitmap source, bool mirror, bool leftWall)
         {
             for (int inset = 0; inset < source.Width; inset++)
@@ -577,7 +595,6 @@ namespace RalseiPet
             }
             return result;
         }
-        public static string Key(string action, int frame) { return action + ":" + frame; }
         public Bitmap Get(string action, int frame) { return bitmaps[Key(action, frame)]; }
         public IEnumerable<KeyValuePair<string, Bitmap>> Frames { get { return bitmaps; } }
         public static byte[] ScalePixels(Bitmap source, int scale)
@@ -608,6 +625,7 @@ namespace RalseiPet
             return pixels;
         }
         public void Dispose() { foreach (Bitmap b in bitmaps.Values) b.Dispose(); bitmaps.Clear(); }
+#endif
     }
 
     public struct AnimationSample

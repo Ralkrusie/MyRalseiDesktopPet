@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
+#if !NET
 using System.Windows.Forms;
+#endif
 
 namespace RalseiPet
 {
@@ -39,7 +40,9 @@ namespace RalseiPet
                 string key = value.Substring(split + 1);
                 if (group >= 0 && keys.Contains(key))
                 {
-                    result = new MenuKey { Mask = masks[group], Key = key.Length == 1 ? (uint)key[0] : (uint)(Keys)Enum.Parse(typeof(Keys),key) };
+                    // VK_F1 through VK_F11 are contiguous. Profile validation also runs without WinForms.
+                    uint code = key.Length == 1 ? key[0] : 0x70u + UInt32.Parse(key.Substring(1)) - 1;
+                    result = new MenuKey { Mask = masks[group], Key = code };
                     return true;
                 }
             }
@@ -47,6 +50,7 @@ namespace RalseiPet
             return false;
         }
 
+#if !NET
         internal static Control Editor(string value, Func<int,int> scale, Action<string> change)
         {
             var panel = new Panel { Width = scale(178) };
@@ -65,5 +69,6 @@ namespace RalseiPet
             panel.Controls.AddRange(new Control[] { mods, key });
             return panel;
         }
+#endif
     }
 }

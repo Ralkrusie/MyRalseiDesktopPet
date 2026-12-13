@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Executable = 'Ralsei.exe',
+    [string]$Executable = 'Ralsei.Legacy.exe',
     [ValidateSet('movement','interaction','through','ghost','favorites','events','chapters','schedule','fleet','solo')][string]$Suite = 'movement',
     [string]$ReportDirectory,
     [ValidatePattern('^[a-zA-Z0-9_]+$')][string[]]$Actions

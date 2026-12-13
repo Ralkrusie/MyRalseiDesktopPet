@@ -15,5 +15,11 @@ __pycache__/
 
 # Local builds and release packages
 /Ralsei*.exe
+/Ralsei.WinForms.exe.config
+/Ralsei.Legacy.exe.config
 /Ralsei-64.exe.config
 /Ralsei-*.zip
+/cross/**/bin/
+/cross/**/obj/
+/cross/**/.avalonia-build-tasks/
+/cross/out/

@@ -38,14 +38,14 @@ namespace RalseiPet
     internal sealed class HoverRing
     {
         const int SeatsPerLayer = 8;
-        readonly Rectangle[] ink = new Rectangle[PetWindow.MaxCompanions];
-        readonly int[] zoom = new int[PetWindow.MaxCompanions];
-        readonly double[] diameter = new double[PetWindow.MaxCompanions];
-        readonly double[] arcWeight = new double[PetWindow.MaxCompanions];
-        readonly double[] unitX = new double[PetWindow.MaxCompanions], unitY = new double[PetWindow.MaxCompanions];
-        readonly double[] centerX = new double[PetWindow.MaxCompanions], centerY = new double[PetWindow.MaxCompanions];
-        readonly double[] bobY = new double[PetWindow.MaxCompanions];
-        readonly Point[] feet = new Point[PetWindow.MaxCompanions];
+        readonly Rectangle[] ink = new Rectangle[FollowFormation.MaxCompanions];
+        readonly int[] zoom = new int[FollowFormation.MaxCompanions];
+        readonly double[] diameter = new double[FollowFormation.MaxCompanions];
+        readonly double[] arcWeight = new double[FollowFormation.MaxCompanions];
+        readonly double[] unitX = new double[FollowFormation.MaxCompanions], unitY = new double[FollowFormation.MaxCompanions];
+        readonly double[] centerX = new double[FollowFormation.MaxCompanions], centerY = new double[FollowFormation.MaxCompanions];
+        readonly double[] bobY = new double[FollowFormation.MaxCompanions];
+        readonly Point[] feet = new Point[FollowFormation.MaxCompanions];
         bool changed = true;
         int arrangedCount, distanceSetting;
         Size workSize;
@@ -246,6 +246,8 @@ namespace RalseiPet
 
     internal static class FollowFormation
     {
+        internal const int MaxCompanions = 64;
+
         // Fleet members in loose formation occupy a compact, staggered cluster. They can park anywhere
         // in their own region and keep that spot until the pointer leaves their wake radius.
         internal static int LooseSlot(Point cursor, Rectangle work, int count, int index, int scale,

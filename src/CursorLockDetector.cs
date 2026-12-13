@@ -1,7 +1,9 @@
 using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
+#if !NET
 using System.Windows.Forms;
+#endif
 
 namespace RalseiPet
 {
@@ -47,6 +49,17 @@ namespace RalseiPet
         [DllImport("user32.dll")] static extern uint GetRawInputData(IntPtr input, uint command,
             out RawMousePacket packet, ref uint size, uint headerSize);
 
+#if NET
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        // SM_XVIRTUALSCREEN through SM_CYVIRTUALSCREEN. Origins may be negative.
+        static Rectangle DesktopBounds
+        {
+            get { return new Rectangle(GetSystemMetrics(76), GetSystemMetrics(77), GetSystemMetrics(78), GetSystemMetrics(79)); }
+        }
+#else
+        static Rectangle DesktopBounds { get { return SystemInformation.VirtualScreen; } }
+#endif
+
         static readonly int cursorInfoSize = Marshal.SizeOf(typeof(CursorInfo));
         static readonly uint deviceSize = (uint)Marshal.SizeOf(typeof(RawDevice));
         static readonly uint packetSize = (uint)Marshal.SizeOf(typeof(RawMousePacket));
@@ -89,7 +102,7 @@ namespace RalseiPet
                 Rectangle bounds = client.Bounds;
                 bounds.Offset(origin);
                 bool hidden = (info.flags & 1) == 0 || info.cursor == IntPtr.Zero;
-                locked = evidence.Sample(now, foreground, clip.Bounds, SystemInformation.VirtualScreen,
+                locked = evidence.Sample(now, foreground, clip.Bounds, DesktopBounds,
                     bounds, hidden, info.position, SignificantMotion);
             }
             dx = dy = 0;

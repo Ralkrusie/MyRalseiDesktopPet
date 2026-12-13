@@ -1,0 +1,84 @@
+name: Windows, macOS and Linux desktop builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: win
+          - runner: macos-latest
+            platform: osx
+          - runner: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Test core, pixels, interaction and OBS
+        run: dotnet run --project cross/Tests -c Release
+      - name: Build both architectures
+        if: runner.os != 'Windows'
+        run: |
+          python3 cross/package.py ${{ matrix.platform }}-arm64
+          python3 cross/package.py ${{ matrix.platform }}-x64
+      - name: Package and launch the single-file Windows app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python cross/package.py win-x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = 'cross/out/Ralsei-win-x64.zip'
+          $expected = (Get-Content -LiteralPath "$archive.sha256" -Raw).Split(' ')[0]
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Incorrect archive checksum'
+          }
+          $stage = Join-Path $env:RUNNER_TEMP 'desktop-pet'
+          Expand-Archive -LiteralPath $archive -DestinationPath $stage
+          $app = Join-Path $stage 'Ralsei'
+          $files = Get-ChildItem -LiteralPath $app -Force -Name
+          if (Compare-Object @('Ralsei.exe', 'assets', 'pet.config.json') $files) {
+            throw 'Unexpected Windows archive layout'
+          }
+          $profile = Get-Content -LiteralPath (Join-Path $app 'pet.config.json') -Raw | ConvertFrom-Json
+          if ($profile.obsEnabled -ne $false -or $profile.showObsMenu -ne $false) {
+            throw 'OBS must be off in release packages'
+          }
+          $probe = Start-Process -FilePath (Join-Path $app 'Ralsei.exe') -ArgumentList '--smoke-test' -PassThru -Wait -WindowStyle Hidden
+          if ($probe.ExitCode -ne 0) { throw "Windows startup failed with exit code $($probe.ExitCode)" }
+      - name: Launch the native app on macOS
+        if: runner.os == 'macOS'
+        run: |
+          arch=x64
+          if [ "$(uname -m)" = arm64 ]; then arch=arm64; fi
+          ditto -x -k "cross/out/Ralsei-osx-$arch.zip" "$RUNNER_TEMP/pet"
+          cd "$RUNNER_TEMP/pet"
+          codesign --verify --deep --strict Ralsei.app
+          Ralsei.app/Contents/MacOS/Ralsei.Desktop --smoke-test
+      - name: Launch the Linux app under X11 and check the Wayland fallback
+        if: runner.os == 'Linux'
+        run: |
+          arch=x64
+          if [ "$(uname -m)" = aarch64 ]; then arch=arm64; fi
+          tar -xzf "cross/out/Ralsei-linux-$arch.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          XDG_SESSION_TYPE=x11 xvfb-run -a ./Ralsei/Ralsei.Desktop --smoke-test
+          XDG_SESSION_TYPE=wayland xvfb-run -a ./Ralsei/Ralsei.Desktop --smoke-test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Ralsei-${{ matrix.platform }}
+          path: cross/out/Ralsei-*
+          if-no-files-found: error
+          compression-level: 0

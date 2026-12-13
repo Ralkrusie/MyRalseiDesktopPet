@@ -1,17 +1,41 @@
 # 从源码构建
 
-在 Windows 上安装 .NET Framework 4.8。退出正在运行的桌宠，在项目目录打开 PowerShell，执行以下命令。
+新版使用 .NET 10 SDK、Avalonia 和 SkiaSharp。首次还原依赖需要连接 NuGet。Windows x64 下先退出正在运行的桌宠，在项目根目录打开 PowerShell，执行以下命令。
 
 ```powershell
 .\build.ps1
 .\Ralsei.exe
 ```
 
-构建脚本使用系统的 C# 编译器，统一更新项目根目录的 `Ralsei.exe`。如果文件被占用，脚本会弹窗提示。请从桌宠或托盘菜单选择「退出桌宠程序」，再点「重试」继续更新同一文件。无人值守构建可传入 `-NoPrompt`，占用时会返回错误。运行时请将 `Ralsei.exe`、`Ralsei.exe.config`、`pet.config.json` 和 `assets` 放在同一目录。
+脚本默认更新项目根目录的 `Ralsei.exe`。新版自带运行时，启动时需要同目录的 `pet.config.json` 和 `assets`。首次启动可导入旧版数据，详见[升级与回退](cross-platform.md#升级与回退)。无人值守构建可传入 `-NoPrompt`，目标被占用时会返回错误。
+
+脚本在替换前运行素材自检。首次更新 WinForms 程序时，原文件保留为 `Ralsei.WinForms.exe`。后续更新会将上一版存为 `Ralsei.previous.exe`。若已经为 `win-x64` 还原了单文件发布依赖，可用 `-NoRestore` 跳过还原。
+
+在任一受支持的系统上，运行 `dotnet run --project cross/Desktop -c Release` 可直接调试新版。该命令从构建输出目录启动，与同一用户的新版共用存档。各系统的独立运行包、平台差异和校验方法见[跨平台说明](cross-platform.md)。
 
 ## 本地自测
 
-运行 `.\Ralsei.exe --self-test` 可检查动画时序、像素对齐、交互手势和设置。结果写入本地的 `verification/self-test.json`。
+```powershell
+dotnet run --project cross/Tests -c Release
+dotnet run --project cross/Tests -c Release -- --native
+```
+
+第一条执行无界面回归测试，覆盖动画、像素、手势、跟随与编队、设置、存档和 OBS。第二条用于 Windows 交互式桌面，短暂创建重叠窗口并检查透明边距、穿透和快捷键注册。
+
+针对构建好的新版，`--self-test` 检查随程序提供的配置、动画和素材帧。`--smoke-test` 短暂打开真实窗口，检查窗口与输入接口后退出。下面的命令等待各项检查结束，退出码为 0 表示通过。
+
+```powershell
+foreach ($check in '--self-test', '--smoke-test') {
+    $test = Start-Process .\Ralsei.exe -ArgumentList $check -WindowStyle Hidden -PassThru -Wait
+    if ($test.ExitCode -ne 0) { throw "$check failed" }
+}
+```
+
+## 旧版 WinForms
+
+在安装了 .NET Framework 4.8 的 Windows 上，使用 `.\build.ps1 -Legacy` 单独构建 `Ralsei.Legacy.exe`。旧版 `.\Ralsei.Legacy.exe --self-test` 会在 `verification/self-test.json` 写入自测结果。
+
+`tools/verify_movement.ps1` 使用 WinForms 反射接口，需先构建旧版。它默认读取 `Ralsei.Legacy.exe`。
 
 ## 原始像素与原点
 

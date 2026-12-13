@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>RalseiPet</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The .NET Framework build compiles these same files from src/. -->
+  <ItemGroup>
+    <Compile Include="../../src/Behavior.cs" Link="Behavior.cs" />
+    <Compile Include="../../src/FollowFormation.cs" Link="FollowFormation.cs" />
+    <Compile Include="../../src/Interaction.cs" Link="Interaction.cs" />
+    <Compile Include="../../src/MenuKey.cs" Link="MenuKey.cs" />
+    <Compile Include="../../src/Model.cs" Link="Model.cs" />
+    <Compile Include="../../src/Movement.cs" Link="Movement.cs" />
+    <InternalsVisibleTo Include="Ralsei.Desktop" />
+    <InternalsVisibleTo Include="Ralsei.Tests" />
+  </ItemGroup>
+</Project>

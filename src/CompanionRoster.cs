@@ -8,7 +8,7 @@ namespace RalseiPet
 {
     public sealed partial class PetWindow
     {
-        internal const int MaxCompanions = 64;
+        internal const int MaxCompanions = FollowFormation.MaxCompanions;
         readonly CompanionRoster companionRoster;
         readonly int companionSlot;
         internal bool IsInvitedCompanion { get { return companionSlot != 0; } }
