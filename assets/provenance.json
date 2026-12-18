@@ -15105,6 +15105,1317 @@
       ],
       "crop": null,
       "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_victory/00.png",
+      "sha256": "08ab0520f2330c8faba4f8600929f8852da62a4f1a65994ba7586c71ec55cafc",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        6,
+        28,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_victory/01.png",
+      "sha256": "4afd2d7d6b66916daaaebc34974d5554d963ea0498f86fd4f143980f762e2145",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_victory/02.png",
+      "sha256": "217fc894765ca0bc9bf7b74bf92b04ab978dcb05ce160f3f9b9c5fa885fb3d99",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        29,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 3,
+      "path": "assets/sprites/spr_ralsei_victory/03.png",
+      "sha256": "3796be5b647d35cbe6c71af1a56b0f8443745da19c6d6144606bce75e740baba",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 4,
+      "path": "assets/sprites/spr_ralsei_victory/04.png",
+      "sha256": "109732cda4a44534b94057bec338bbb9de3294cf65361c32424ac3a1ace9344c",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 5,
+      "path": "assets/sprites/spr_ralsei_victory/05.png",
+      "sha256": "a5d10bd3582c5dc741aad461541267f2e0362cbf6fe27c4de727b69b5f2234db",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 6,
+      "path": "assets/sprites/spr_ralsei_victory/06.png",
+      "sha256": "798ba0a64e7837383070a34d8249cf9a9a5442bc7ce6a2c585788fa09ad47bd1",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 7,
+      "path": "assets/sprites/spr_ralsei_victory/07.png",
+      "sha256": "f7060c22bccfff72e47e4f6661b877d2b6a264345b2370993625a65b42f808a7",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 8,
+      "path": "assets/sprites/spr_ralsei_victory/08.png",
+      "sha256": "a5d10bd3582c5dc741aad461541267f2e0362cbf6fe27c4de727b69b5f2234db",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 9,
+      "path": "assets/sprites/spr_ralsei_victory/09.png",
+      "sha256": "798ba0a64e7837383070a34d8249cf9a9a5442bc7ce6a2c585788fa09ad47bd1",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 10,
+      "path": "assets/sprites/spr_ralsei_victory/10.png",
+      "sha256": "f7060c22bccfff72e47e4f6661b877d2b6a264345b2370993625a65b42f808a7",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 11,
+      "path": "assets/sprites/spr_ralsei_victory/11.png",
+      "sha256": "a5d10bd3582c5dc741aad461541267f2e0362cbf6fe27c4de727b69b5f2234db",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 12,
+      "path": "assets/sprites/spr_ralsei_victory/12.png",
+      "sha256": "798ba0a64e7837383070a34d8249cf9a9a5442bc7ce6a2c585788fa09ad47bd1",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 13,
+      "path": "assets/sprites/spr_ralsei_victory/13.png",
+      "sha256": "e3422d5400278b672d21f0886e89578ddc79df3bbcad5953eda0123b1d0c675a",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        6,
+        27,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 14,
+      "path": "assets/sprites/spr_ralsei_victory/14.png",
+      "sha256": "33faf18588361f3009d9591b84deab8acd74a2c0ee3891ab9bd8ae4adf88a724",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        6,
+        26,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 15,
+      "path": "assets/sprites/spr_ralsei_victory/15.png",
+      "sha256": "9b9bd614a92f457a81e7a468f659663330b7b95fccbb42569c4ba52ea6511754",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        2,
+        7,
+        28,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 16,
+      "path": "assets/sprites/spr_ralsei_victory/16.png",
+      "sha256": "89cb39d6168c6a1c131842c6af5b36b052eabd3ad6d058a3fa70e5179b7efb96",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        5,
+        8,
+        27,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 17,
+      "path": "assets/sprites/spr_ralsei_victory/17.png",
+      "sha256": "3a1261254781b567c530e56ee0b9e714715fa0c1282539d5c8ffafb4c4bf962e",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        6,
+        25,
+        45
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 18,
+      "path": "assets/sprites/spr_ralsei_victory/18.png",
+      "sha256": "9ae39fc755008bba2357ddab93f9283a65fa8b942a781477f51141757a13b8f4",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        4,
+        21,
+        44
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 19,
+      "path": "assets/sprites/spr_ralsei_victory/19.png",
+      "sha256": "b9dc774c8e394a205d1fd30e972ac9ac0b456a1f80546c0efab04276b59237fa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        0,
+        3,
+        19,
+        43
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_victory",
+      "variant": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+      "frame": 20,
+      "path": "assets/sprites/spr_ralsei_victory/20.png",
+      "sha256": "18c150290b7cec51dbf5a1243457a05489158f1ade50e6ee7009825eafc4ff99",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        0,
+        3,
+        19,
+        43
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spellready",
+      "variant": "03f91da362d7997fd447f55f34195c81e22e04f0593d01ba4b0823897716f8f9",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_spellready/00.png",
+      "sha256": "2de94741e5016d91538cc53effaabba064ea1973da74a38f2c0881eb3e56f368",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        2,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spellready",
+      "variant": "03f91da362d7997fd447f55f34195c81e22e04f0593d01ba4b0823897716f8f9",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_spellready/01.png",
+      "sha256": "b9c5875ed2bab24589b97005e6f9098b9938b86263e1a6b8163b8c3ed140457d",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        6,
+        5,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spellready",
+      "variant": "03f91da362d7997fd447f55f34195c81e22e04f0593d01ba4b0823897716f8f9",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_spellready/02.png",
+      "sha256": "13fb058d7a1de1aba74901794b5c3759bdb6711ab38d70fc9e7cf88e732fb266",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        5,
+        8,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spellready",
+      "variant": "03f91da362d7997fd447f55f34195c81e22e04f0593d01ba4b0823897716f8f9",
+      "frame": 3,
+      "path": "assets/sprites/spr_ralsei_spellready/03.png",
+      "sha256": "edeb2c458ccfcd9618cfe0ecf79309b99705ea488f9433964539f39f1470fe7e",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        4,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_spell/00.png",
+      "sha256": "2de94741e5016d91538cc53effaabba064ea1973da74a38f2c0881eb3e56f368",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        2,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_spell/01.png",
+      "sha256": "964f8df4aaf5d74ce2bba628244689326d73bdc865920565f16a14e820473a8f",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        10,
+        44,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_spell/02.png",
+      "sha256": "1710fedc4fe2961f6feb10aa74c407b7db326aab1d9ba47f7d5903a5d7965497",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        0,
+        9,
+        42,
+        47
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 3,
+      "path": "assets/sprites/spr_ralsei_spell/03.png",
+      "sha256": "7c7e9f7688629cc63551b667961d9eb55ec09ef0516fe565fffeb740ce4640f7",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        10,
+        3,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 4,
+      "path": "assets/sprites/spr_ralsei_spell/04.png",
+      "sha256": "2337922daaa32eaf1010571f3b81d583b835e580fb24c70ac2edd0a28921c402",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        11,
+        0,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 5,
+      "path": "assets/sprites/spr_ralsei_spell/05.png",
+      "sha256": "0befb304a79d8aa80233ba311bce44dd23b2270b806458cb238d33e764f1392b",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        1,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 6,
+      "path": "assets/sprites/spr_ralsei_spell/06.png",
+      "sha256": "f6191041e0f38551a622d6f0aeca39e566d315462eb15df6bfc1bab7fdc5fb24",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        2,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 7,
+      "path": "assets/sprites/spr_ralsei_spell/07.png",
+      "sha256": "49e91826fd116abcdb687434248b0c52a5539086bb50334b4c6c12a11f1996b5",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        3,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 8,
+      "path": "assets/sprites/spr_ralsei_spell/08.png",
+      "sha256": "70ca7fc954ee851e8c693cbeb4cd822e246310bbe48c2b6400b8173c1209455e",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        9,
+        6,
+        42,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 9,
+      "path": "assets/sprites/spr_ralsei_spell/09.png",
+      "sha256": "a80567072043c0afd560c61366de0aacb245b531573503889d7884e6f3b34abe",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        10,
+        4,
+        37,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_spell",
+      "variant": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+      "frame": 10,
+      "path": "assets/sprites/spr_ralsei_spell/10.png",
+      "sha256": "e00a619f63459275daa8f8d6e5faca0c896e5483965fa9227a3aa88c60d7f77e",
+      "origin": [
+        9,
+        0
+      ],
+      "alpha_bounds": [
+        10,
+        6,
+        37,
+        46
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_sing",
+      "variant": "06fdd814b6727764eb86f38e99ca4c1ac505da415d33bf0a90e07b6abd66f5b5",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_sing/00.png",
+      "sha256": "79a4fa2dbf23a86134ae7bcbdcf9f0439c6ec9d9c421432ca721252a7795666b",
+      "origin": [
+        0,
+        -4
+      ],
+      "alpha_bounds": [
+        0,
+        1,
+        27,
+        42
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_sing",
+      "variant": "06fdd814b6727764eb86f38e99ca4c1ac505da415d33bf0a90e07b6abd66f5b5",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_sing/01.png",
+      "sha256": "93448ce287cb892b00cf6f3aabb947b5a12405f94e0a4f97e4f7248864d5544c",
+      "origin": [
+        0,
+        -4
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        26,
+        42
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_sing",
+      "variant": "06fdd814b6727764eb86f38e99ca4c1ac505da415d33bf0a90e07b6abd66f5b5",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_sing/02.png",
+      "sha256": "d788b87deacc5bb3853868b62df915e6061d5c4940e1831e8be215ba52f03e47",
+      "origin": [
+        0,
+        -4
+      ],
+      "alpha_bounds": [
+        1,
+        1,
+        27,
+        42
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_sing_ready",
+      "variant": "9771a1214c56bd0e2cdaa0473a69c1baeec1eb75a828f437f42b5a49b0e3140c",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_sing_ready/00.png",
+      "sha256": "148f50631e06b41665df4029d6eb9769eac8f59e687964f665b5534a039cf2c0",
+      "origin": [
+        0,
+        -4
+      ],
+      "alpha_bounds": [
+        0,
+        1,
+        27,
+        42
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/00.png",
+      "sha256": "7bdee36544434f5f336cecf4c5b43327564947a82fe91f01d56952361adc61b3",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        27,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/01.png",
+      "sha256": "3ec9409ccaa41e487ea91824f37608ac54dfc3afcd90f7f073b932f9598273aa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/02.png",
+      "sha256": "d6ad556cfbb656b6b6a186fb4138f8a6bfe3ccfec74b9f4bfda1892a9e2fbba5",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 3,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/03.png",
+      "sha256": "3ec9409ccaa41e487ea91824f37608ac54dfc3afcd90f7f073b932f9598273aa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 4,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/04.png",
+      "sha256": "43a08a793746e492a995671a8e158203ff07638fbd4d00452bcc903a6bb68e99",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        33,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 5,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/05.png",
+      "sha256": "3ec9409ccaa41e487ea91824f37608ac54dfc3afcd90f7f073b932f9598273aa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 6,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/06.png",
+      "sha256": "d6ad556cfbb656b6b6a186fb4138f8a6bfe3ccfec74b9f4bfda1892a9e2fbba5",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 7,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/07.png",
+      "sha256": "3ec9409ccaa41e487ea91824f37608ac54dfc3afcd90f7f073b932f9598273aa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 8,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/08.png",
+      "sha256": "43a08a793746e492a995671a8e158203ff07638fbd4d00452bcc903a6bb68e99",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        33,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle3",
+      "variant": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce",
+      "frame": 9,
+      "path": "assets/sprites/spr_ralsei_nuzzle3/09.png",
+      "sha256": "3ec9409ccaa41e487ea91824f37608ac54dfc3afcd90f7f073b932f9598273aa",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        4,
+        3,
+        32,
+        40
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle_crouch",
+      "variant": "2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+      "frame": 0,
+      "path": "assets/sprites/spr_ralsei_nuzzle_crouch/00.png",
+      "sha256": "2d474e25e57f2801d4d261e1a32789b18a995c0a1c57eb9716d36c6108a52b46",
+      "origin": [
+        2,
+        -11
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle_crouch",
+      "variant": "2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+      "frame": 1,
+      "path": "assets/sprites/spr_ralsei_nuzzle_crouch/01.png",
+      "sha256": "7534d1fb9be7073de49b728b37b949c5ec309baa8b2ff6c05cc700cfd42753a3",
+      "origin": [
+        2,
+        -11
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle_crouch",
+      "variant": "2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+      "frame": 2,
+      "path": "assets/sprites/spr_ralsei_nuzzle_crouch/02.png",
+      "sha256": "2d474e25e57f2801d4d261e1a32789b18a995c0a1c57eb9716d36c6108a52b46",
+      "origin": [
+        2,
+        -11
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_ralsei_nuzzle_crouch",
+      "variant": "2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+      "frame": 3,
+      "path": "assets/sprites/spr_ralsei_nuzzle_crouch/03.png",
+      "sha256": "aa0ce6f79abf53b75bd6ea0e58780d52786e39a1091ea6da5accc1618dba944e",
+      "origin": [
+        2,
+        -11
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_kris_nuzzle_crouch",
+      "variant": "1006c8e119006c8c00d0dff9d516a715daa03253910e9bcbdcdcbb43673879b4",
+      "frame": 0,
+      "path": "assets/sprites/spr_kris_nuzzle_crouch/00.png",
+      "sha256": "656c2c3a27f36191ee3a794557fdd734e276b6e7a635880364c611ed9a97665a",
+      "origin": [
+        1,
+        -7
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        23,
+        30
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_kris_nuzzle_crouch",
+      "variant": "1006c8e119006c8c00d0dff9d516a715daa03253910e9bcbdcdcbb43673879b4",
+      "frame": 1,
+      "path": "assets/sprites/spr_kris_nuzzle_crouch/01.png",
+      "sha256": "288146735ebd864f3b15577f403bef114aa10b4e5a6dda01c02bd4a7c6cef31a",
+      "origin": [
+        1,
+        -7
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        23,
+        30
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_kris_nuzzle_crouch",
+      "variant": "1006c8e119006c8c00d0dff9d516a715daa03253910e9bcbdcdcbb43673879b4",
+      "frame": 2,
+      "path": "assets/sprites/spr_kris_nuzzle_crouch/02.png",
+      "sha256": "656c2c3a27f36191ee3a794557fdd734e276b6e7a635880364c611ed9a97665a",
+      "origin": [
+        1,
+        -7
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        23,
+        30
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_kris_nuzzle_crouch",
+      "variant": "1006c8e119006c8c00d0dff9d516a715daa03253910e9bcbdcdcbb43673879b4",
+      "frame": 3,
+      "path": "assets/sprites/spr_kris_nuzzle_crouch/03.png",
+      "sha256": "b22196732ac9fa7c849808ea3db1793b14ffa68d74f5a537840c5db6ed05f717",
+      "origin": [
+        1,
+        -7
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        22,
+        30
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_dw_susie_plush",
+      "variant": "78b78e322fc19419b25f6b4c66793ba8c22a965b92f8b064500f07059ab5c1af",
+      "frame": 0,
+      "path": "assets/sprites/spr_dw_susie_plush/00.png",
+      "sha256": "57b0ace67b92802b799524c4dc16e41c5c8f403602dea954d86577f8d0075712",
+      "origin": [
+        9,
+        11
+      ],
+      "alpha_bounds": [
+        1,
+        0,
+        19,
+        22
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_head",
+      "variant": "1bea97108cabd46cb5b7248ab7d5ea3a871f3d8d5365c8a92e527e5c72582517",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_head/00.png",
+      "sha256": "3de4a40f05d2280856c4b75985d81e2565599d2580ec255378a2e6e93feab19c",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        2,
+        22,
+        23
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_head",
+      "variant": "1bea97108cabd46cb5b7248ab7d5ea3a871f3d8d5365c8a92e527e5c72582517",
+      "frame": 1,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_head/01.png",
+      "sha256": "efec06b08447cd7cbd490b3eb35e2ce3f2e42af4b9b3b81b635f45596a5fa7e2",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        0,
+        2,
+        21,
+        23
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_head",
+      "variant": "1bea97108cabd46cb5b7248ab7d5ea3a871f3d8d5365c8a92e527e5c72582517",
+      "frame": 2,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_head/02.png",
+      "sha256": "d887c0b36edbc492ee329eb3c1e8dd0297f3ef8826eda23758080512bf919cd7",
+      "origin": [
+        0,
+        0
+      ],
+      "alpha_bounds": [
+        1,
+        2,
+        22,
+        23
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_torso",
+      "variant": "f50401efb5fa684398532a740603547f991949320eaa1e3c6f765099a51dd6c5",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_torso/00.png",
+      "sha256": "9632ebd60feec48e7b3f376221635feef1621448fdeba650280bcd806f320bbd",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        0,
+        28,
+        31,
+        48
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_torso",
+      "variant": "f50401efb5fa684398532a740603547f991949320eaa1e3c6f765099a51dd6c5",
+      "frame": 1,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_torso/01.png",
+      "sha256": "edee5e0f26fae839559c807d8d657e2dbac1c0fdaa586210c8a3dcf82c705d8a",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        0,
+        29,
+        31,
+        49
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_torso",
+      "variant": "f50401efb5fa684398532a740603547f991949320eaa1e3c6f765099a51dd6c5",
+      "frame": 2,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_torso/02.png",
+      "sha256": "4527239282d698179002bdadc94f4a4ea1d5a4fd0ed2e7207a3bb07c154f31e1",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        0,
+        30,
+        31,
+        50
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_back",
+      "variant": "fdda07ae0bf543eadadc6c08bec5b1270e9bf162dcd50c8ddd8390efa237ed2d",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_back/00.png",
+      "sha256": "a56ff2ef55023ba198e2907f1c069d5e5d7fd4b7fc10674085106618b6e93465",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        7,
+        0,
+        24,
+        24
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_back",
+      "variant": "fdda07ae0bf543eadadc6c08bec5b1270e9bf162dcd50c8ddd8390efa237ed2d",
+      "frame": 1,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_back/01.png",
+      "sha256": "df3d612c225a8c0a49ad454b09487238a939528e0de83c58cf086b0ec552cd36",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        7,
+        0,
+        24,
+        25
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_back",
+      "variant": "fdda07ae0bf543eadadc6c08bec5b1270e9bf162dcd50c8ddd8390efa237ed2d",
+      "frame": 2,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_back/02.png",
+      "sha256": "6c4dedbba9c1dc1037d9f98c26f0df2511f2745250b93d3ea43b63806ea9e780",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        7,
+        0,
+        24,
+        27
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_hanging_back_loop",
+      "variant": "8fba5dfc7c565911364f87d288a02b8c4c9812d37716b77de53b402f072e1067",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_hanging_back_loop/00.png",
+      "sha256": "44e876a709ec08f913684b8ede579ebec0cb991ace1e35b02129676c1c36c241",
+      "origin": [
+        25,
+        0
+      ],
+      "alpha_bounds": [
+        11,
+        0,
+        18,
+        1
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
     }
   ]
 }

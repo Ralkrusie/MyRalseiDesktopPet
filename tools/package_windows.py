@@ -10,6 +10,15 @@ FOLDER = "Ralsei-DesktopPet"
 ARCHIVE = ROOT / (FOLDER + "-Windows.zip")
 
 
+def guide_text(profile):
+    """Fill the short offline guide with this build's shortcuts."""
+    template = (ROOT / "docs/quickstart.txt").read_text(encoding="utf-8-sig")
+    menu = profile.get("menuHotkey", "Ctrl+Alt+R")
+    follow = profile.get("fleetHotkey") or ("Ctrl+Alt+Shift+G" if menu == "Ctrl+Alt+G" else "Ctrl+Alt+G")
+    text = template.format(follow=follow, menu=menu)
+    return text.replace("\n", "\r\n").encode("utf-8-sig")
+
+
 def package():
     profile = json.loads((ROOT / "pet.config.json").read_text(encoding="utf-8-sig"))
     profile.update(obsEnabled=False, showObsMenu=False)
@@ -19,7 +28,7 @@ def package():
             for name in ("Ralsei.exe", "Ralsei.exe.config", "LICENSE",
                          "ASSETS_NOTICE.md", "THIRD_PARTY_NOTICES.md"):
                 bundle.write(ROOT / name, f"{FOLDER}/{name}")
-            bundle.write(ROOT / "docs/guide.md", f"{FOLDER}/使用说明.txt")
+            bundle.writestr(f"{FOLDER}/使用说明.txt", guide_text(profile))
             bundle.writestr(f"{FOLDER}/pet.config.json",
                             json.dumps(profile, ensure_ascii=False, indent=2) + "\n")
             for pattern in ("scenes/*.json", "sounds/*.wav", "sprites/**/*.png",

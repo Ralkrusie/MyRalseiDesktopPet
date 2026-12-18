@@ -7,9 +7,11 @@
     {"action": "e4WaterfallTea", "chapter": 4, "form": "white", "label": "接过茶"},
     {"action": "e4InkMustache", "chapter": 4, "form": "white", "label": "胡子"},
     {"action": "e4Splat", "label": "splat", "form": "white", "chapter": 4},
-    {"action": "e4SusieHugPush", "label": "我也喜翻你", "chapter": 4, "form": "white"}
+    {"action": "e4SusieHugPush", "label": "我也喜翻你", "chapter": 4, "form": "white"},
+    {"action": "e4Nuzzle", "label": "Nuzzle", "chapter": 4, "form": "white", "appendToMenu": true}
   ],
   "actions": {
+    "e4Nuzzle": ["e4NuzzleSolo"],
     "e4HelpingHand": ["e4HelpingHandLift"],
     "e4Noogie": ["e4NoogieHold", "e4NoogieRub", "e4NoogieCover"],
     "e4GroupHug": ["e4GroupHugGather0", "e4GroupHugGather1", "e4GroupHugGather2", "e4GroupHugGather3", "e4GroupHugHug", "e4GroupHugNuzzle"],
@@ -20,6 +22,7 @@
     "e4SusieHugPush": ["e4SusieHugPush01", "e4SusieHugPush02", "e4SusieHugPush03", "e4SusieHugPush04", "e4SusieHugPush05", "e4SusieHugPush06", "e4SusieHugPush07", "e4SusieHugPush08", "e4SusieHugPush09", "e4SusieHugPush10", "e4SusieHugPush11", "e4SusieHugPush12", "e4SusieHugPush13", "e4SusieHugPush14", "e4SusieHugPush15", "e4SusieHugPush16", "e4SusieHugPush17", "e4SusieHugPush18", "e4SusieHugPush19", "e4SusieHugPush20", "e4SusieHugPush21", "e4SusieHugPush22", "e4SusieHugPush23"]
   },
   "animations": {
+    "e4NuzzleSolo": {"sprite": "spr_ralsei_nuzzle3", "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "frameTicks": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "offsetX": -6, "offsetY": 3, "sceneCanvas": true},
     "e4HelpingHandLift": {"sprite": "spr_susie_ralsei_help_up", "frames": [0, 1, 2, 3, 4, 5, 6, 7], "frameTicks": [32, 3, 3, 3, 3, 3, 3, 26], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -33, "offsetY": -2, "fadeInTicks": 5, "fadeOutTicks": 6, "sceneCanvas": true},
     "e4NoogieHold": {"sprite": "spr_susie_ralsei_noogie", "frames": [0], "frameTicks": [12], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -25, "offsetY": -2, "fadeInTicks": 5, "sceneCanvas": true},
     "e4NoogieRub": {"sprite": "spr_susie_ralsei_noogie", "frames": [0, 1], "frameTicks": [5, 5], "speed": 1, "minLoops": 3, "maxLoops": 3, "offsetX": -25, "offsetY": -2, "sceneCanvas": true},
@@ -110,6 +113,7 @@
     "spr_ralsei_susie_hug": "cff2dfa8bf42f0058c69dc28aff7b0d237cfad13d9d07db6fe2c6f268546a9b8",
     "spr_ralsei_susie_hug_push": "278bb6b5e5027c28dcebe767bad0a7accf471dc2ff5aec027fb3a85db2a97d8f",
     "spr_ralsei_splat_caterpillar": "7ffc41a058d882aa75939075a2783330ae0fe65e172855cc315eac74871c22f8",
-    "spr_susie_shove": "230963cf5cfc212a5de839da552cf47c7d661a01796933947e2b39f30d8efdd5"
+    "spr_susie_shove": "230963cf5cfc212a5de839da552cf47c7d661a01796933947e2b39f30d8efdd5",
+    "spr_ralsei_nuzzle3": "5c7b2f5f1a43021fe5c5954c2b02e97ad395731e4e25585751502d2a3e3005ce"
   }
 }

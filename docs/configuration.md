@@ -2,24 +2,25 @@
 
 编辑 **`pet.config.json`**，保存后选择「全局设置 → 重新读取配置」，无需重新编译。配置错误时会提示并继续使用原配置。
 
-下表列出程序默认值。项目里的配置保留了已有调参，例如跟随停靠距离为 35、路径延迟为 0.20 秒，悬停不透明度为全局值的 10%。实际播放和跟随使用文件中的值。[当前配置](../pet.config.json)
+下表列出程序默认值。下载包可以在 [`pet.config.json`](../pet.config.json) 中预设不同的值。当前 Windows 包用 `Ctrl+G` 切换跟随，用 `Ctrl+Alt+Shift+R` 打开菜单，收藏播放间隔为 10 至 60 秒。请以「全局设置」中保存的值为准。
 
 | 配置项 | 默认值 | 含义 |
 | --- | --- | --- |
 | `obsEnabled` | false | 启动本机 OBS 浏览器源，同步所选屏幕上的桌宠。 |
 | `showObsMenu` | false | 在桌宠和托盘的一级菜单显示「OBS 采集显示器」。 |
-| `fleetHotkey` | `Ctrl+Alt+G` | 单人时开始或停止跟随，多人时集合或解散已有舰队。在「全局设置 → 快捷键」修改，两种模式共用。 |
-| `interaction.dispersalSpeedMultiplier` | 1 | 解散飞行速度相对原速的倍率，可设 0.1–10。单宠和舰队共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
+| `multiplayerEnabled` | false | 开启多桌宠模式，恢复已有伙伴和舰队。关闭后切回单桌宠模式，保留伙伴和舰队记录。也可在右键菜单的「伙伴管理」中切换。 |
+| `fleetHotkey` | `Ctrl+Alt+G` | 单桌宠模式下开始或停止跟随，多桌宠模式下让已有舰队「暂时散开」或「重新集合」。在「全局设置 → 快捷键」修改，两种模式共用。 |
+| `interaction.dispersalSpeedMultiplier` | 1 | 停止跟随或暂时散开时的飞行速度倍率，可设 0.1–10。两种模式共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
 | `interaction.hoverDelaySeconds` | 0.45 | 鼠标停留多久开始注视，单位为秒 |
 | `interaction.petCooldownSeconds` | 4 | 两次抚摸回应的最短间隔，单位为秒 |
 | `interaction.followHoverFadeSeconds` | 0.18 | 同步跟随淡化和鼠标悬停淡化共用的渐变时长，降低和恢复各用此时长。范围 0–3 秒，0 表示立即切换。 |
 | `interaction.followHoverHoldSeconds` | 0.5 | 指针离开所有队员的可见像素后，舰队保持低不透明度的秒数。再次碰到队员会重新计时。设为 0 可直接开始恢复。 |
 | `opacityPercent` | 100 | 全局不透明度，整数 0–100，作用于角色和飞帽。悬停不透明度按此基础值的百分比计算。 |
-| `interaction.dimWhileSyncFollowing` | false | 「同步鼠标」模式中，实际跟随鼠标的桌宠使用淡化不透明度。鼠标锁定、停止跟随或舰队解散时恢复原有外观。此开关只影响显示。 |
+| `interaction.dimWhileSyncFollowing` | false | 「同步鼠标」模式中，实际跟随鼠标的桌宠使用淡化不透明度。鼠标锁定、停止跟随或舰队暂时散开时恢复原有外观。此开关只影响显示。 |
 | `interaction.followHoverOpacityPercent` | 50 | 同步跟随淡化、跟随穿透时的悬停淡化和幽魂形态共用的比例，整数 0–100。100 表示使用整体不透明度。 |
 | `interaction.followPathSlowDelaySeconds` | 0.06 | 最后一次快速采样后，恢复停靠判断的等待秒数。设为 0 表示在第一次慢速采样时立即恢复。 |
 | `interaction.followPathFastCursorSpeed` | 650 | 路径跟随把鼠标判为快速移动的速度，单位为屏幕像素/秒。调低更容易触发，设为 0 关闭快速掠过判断。 |
-| `interaction.followPathHorizontalDistance` | 35 | 路径跟随的环绕距离，范围 1–200。多人舰队用它调整椭圆环的间距，并为各只伙伴的实际体形留出空间。 |
+| `interaction.followPathHorizontalDistance` | 35 | 路径跟随的环绕距离，范围 1–200。两只及以上跟随时，用它调整椭圆环的间距，并为每只伙伴的实际体形留出空间。 |
 | `interaction.followPathVerticalOffset` | -5 | 单只跟随时的悬浮高度，范围 −200 到 200 原图像素。负数向上，正数向下。两只及以上时鼠标在独立的小椭圆的两个焦点之间切换。 |
 | `interaction.followPathBobAmplitude` | 1.25 | 单侧浮动幅度，范围 0–100 原图像素。设为 0 时维持悬浮姿势并停止上下起伏。 |
 | `interaction.followPathBobPeriodSeconds` | 2.8 | 完成一次上下起伏的秒数，范围 0.1–120。 |
@@ -52,9 +53,13 @@
 | `ambient.intervalSecondsMin/Max` | 45 / 120 | 两次收藏自动播放之间的安静间隔；从完成或中断后起算 |
 | `ambient.avoidRecentCount` | 1 | 尽量避开最近播放的收藏动画；吹风不计入这份记录 |
 
-每次抽选使用当前形态可播放的收藏，默认避开最近播放的一项。有多个候选时等概率抽选。修改收藏后下一次抽选即生效。收藏保存在 `data/state.json`。
+「活动与落点 → 吸附应用窗口」由每只桌宠的存档字段 `windowSnapEnabled` 控制，默认关闭。窗口绑定只在本次运行期间有效。
 
-`events` 定义场景的形态和名称。六个基础场景在根目录的 `pet.config.json`，其他场景的原始片段在 `assets/scenes/chapter1.json` 至 `chapter5.json`。
+「伙伴管理 → 自动问候附近伙伴」对应每只桌宠的 `autoGreetEnabled`，默认开启。只有双方都开启时才会自动问候。关闭后仍能手动打招呼。
+
+每次抽选使用当前形态可播放的收藏，默认避开最近播放的一项。有多个候选时等概率抽选。修改收藏后下一次抽选即生效。收藏保存在 `data/state.json`。仅新存档预设 6 段收藏，已有存档即使收藏为空也不会自动补上。
+
+`events` 定义场景的形态和名称。六个基础场景在根目录的 `pet.config.json`，章节片段在 `assets/scenes/chapter1.json` 至 `chapter5.json`。第二章的「捂嘴笑」沿用动作 ID `dailyWhiteGiggle`，默认按原帧时长收尾。可在「全局设置 → 动画播放」调整末帧停顿。
 
 ### 片段与帧时长
 

@@ -45,6 +45,7 @@ namespace RalseiPet
 
     public sealed class Prop
     {
+        internal int repeatRows = 1;
         public Prop() { opacity = 255; tint = 0xffffff; }
         public int opacity { get; set; }
         public int tint { get; set; }
@@ -61,6 +62,7 @@ namespace RalseiPet
     {
         // Chapter menu location for actions defined in the base profile.
         public int menuChapter { get; set; }
+        public bool appendToMenu { get; set; }
         public string action { get; set; }
         public string form { get; set; }
         public string label { get; set; }
@@ -130,6 +132,10 @@ namespace RalseiPet
         public Dictionary<string, Clip> animations { get; set; }
         public Dictionary<string, string[]> actions { get; set; }
         public PetEvent[] events { get; set; }
+        internal static readonly int[] MenuGroups = { 1, 2, 3, 4, 5, 0 };
+        internal static readonly string[] MenuGroupNames = { "其他动画", "第一章", "第二章", "第三章", "第四章", "第五章" };
+        internal static readonly string[] MenuGroupKeys = { "", "A", "B", "C", "D", "E" };
+        internal const string MenuItemKeys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         // Menu chapters can differ from the source scene pack. Keep the original
         // action IDs and packs so saved favorites and animation data remain valid.
         static readonly Dictionary<string, int> assignedChapters = new Dictionary<string, int> {
@@ -151,15 +157,18 @@ namespace RalseiPet
         public IEnumerable<PetEvent> MenuAnimations(int group)
         {
             if (group > 0) foreach (PetEvent scene in events)
-                if (scene.chapter == group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter == group && MenuChapterFor(scene) == group) yield return scene;
             foreach (PetEvent scene in events)
-                if (scene.chapter == 0 && scene.menuChapter == group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter == 0 && scene.menuChapter == group && MenuChapterFor(scene) == group) yield return scene;
             foreach (PetEvent gesture in menuGestures)
                 if (gesture.menuChapter == group && actions.ContainsKey(gesture.action) && EventFor(gesture.action) == null)
                     yield return gesture;
-            // Append relocated animations after the existing chapter entries and gestures.
+            // Relocated entries keep their shortcuts even if their source pack loads last.
             foreach (PetEvent scene in events)
-                if (scene.chapter != group && scene.menuChapter != group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter != group && scene.menuChapter != group &&
+                    MenuChapterFor(scene) == group) yield return scene;
+            foreach (PetEvent scene in events)
+                if (scene.appendToMenu && MenuChapterFor(scene) == group) yield return scene;
         }
         public PetEvent MenuAnimationFor(string id)
         {
@@ -358,7 +367,7 @@ namespace RalseiPet
 
     public sealed class PetState
     {
-        public PetState() { automaticIdle = true; windEnabled = true; movementMode = Walking.Still; favoriteAnimations = new List<string>(); }
+        public PetState() { automaticIdle = true; windEnabled = true; autoGreetEnabled = true; movementMode = Walking.Still; favoriteAnimations = new List<string>(); }
         FollowStyle selectedStyle = FollowStyle.Spring;
         public FollowStyle fleetFollowStyle
         {
@@ -367,6 +376,8 @@ namespace RalseiPet
         }
         public bool windEnabled { get; set; }
         public bool edgeClockwise { get; set; }
+        public bool windowSnapEnabled { get; set; }
+        public bool autoGreetEnabled { get; set; }
         public string movementMode { get; set; }
         public bool isFollowingMouse { get; set; }
         public bool soloFollowEnabled { get; set; }
@@ -393,11 +404,13 @@ namespace RalseiPet
         public bool automaticIdle { get; set; }
         public static PetState Load(string path, int defaultScale)
         {
+            bool firstRun = true;
             foreach (string candidate in new[] { path, path + ".bak" })
             {
                 try
                 {
                     if (!File.Exists(candidate)) continue;
+                    firstRun = false;
                     PetState s = Json.Read<PetState>(candidate);
                     if (s == null) continue;
                     s.Normalize(defaultScale);
@@ -405,7 +418,11 @@ namespace RalseiPet
                 }
                 catch (Exception) { /* Recover from interrupted or hand-edited state files. */ }
             }
-            return new PetState { form = "white", scale = defaultScale };
+            var state = new PetState { form = "white", scale = defaultScale };
+            // Only a new primary save gets favorites. Companions share this list.
+            if (firstRun)
+                state.favoriteAnimations.AddRange(new[] { "glasses", "ears", "wave", "e1LiftRest", "lullaby", "pirouette" });
+            return state;
         }
         internal void Normalize(int defaultScale)
         {
@@ -493,7 +510,7 @@ namespace RalseiPet
                             // Side climbs anchor their wall-facing outline to the work-area edge.
                             int dx = left + 6 - meta.origin[0] + clip.offsetX;
                             if (pair.Key == "whiteClimbSideLeft" || pair.Key == "whiteClimbSideRight")
-                                dx = WallOffset(source, clip.mirrorX, pair.Key == "whiteClimbSideLeft");
+                                dx = WallOffset(source, clip.mirrorX, pair.Key.EndsWith("Left"));
                             int dy = top + 2 - meta.origin[1] + clip.offsetY;
                             try
                             {
@@ -556,9 +573,12 @@ namespace RalseiPet
                         if (color.A == 0) continue;
                         int tx = left + prop.x - meta.origin[0] + (prop.mirrorX ? image.Width - 1 - x : x);
                         int ty = top + prop.y - meta.origin[1] + y;
-                        PetConfig.Require(tx >= 0 && ty >= 0 && tx < canvas.Width && ty < canvas.Height, "道具超出画布：" + key);
-                        PetConfig.Require(behind || clip.sceneCanvas || canvas.GetPixel(tx, ty).A == 0, "道具遮挡角色：" + key);
-                        CompositePixel(canvas, tx, ty, color);
+                        PetConfig.Require(tx >= 0 && ty >= 0 && tx < canvas.Width && ty + prop.repeatRows <= canvas.Height, "道具超出画布：" + key);
+                        for (int row = ty; row < ty + prop.repeatRows; row++)
+                        {
+                            PetConfig.Require(behind || clip.sceneCanvas || canvas.GetPixel(tx, row).A == 0, "道具遮挡角色：" + key);
+                            CompositePixel(canvas, tx, row, color);
+                        }
                     }
                 }
             }

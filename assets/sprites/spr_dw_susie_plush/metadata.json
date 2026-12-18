@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:78b78e322fc19419b25f6b4c66793ba8c22a965b92f8b064500f07059ab5c1af",
+  "kind": "sprite",
+  "name": "spr_dw_susie_plush",
+  "width": 19,
+  "height": 22,
+  "origin": [
+    9,
+    11
+  ],
+  "bbox": [
+    1,
+    0,
+    18,
+    21
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/db/dbf8e21f6cbdbf479383ca2e113882ebce8e7fda0bd5d5c6b3f186160444c7c8.png",
+      "pixel_sha256": "dbf8e21f6cbdbf479383ca2e113882ebce8e7fda0bd5d5c6b3f186160444c7c8",
+      "width": 19,
+      "height": 22,
+      "target": [
+        0,
+        0,
+        19,
+        22
+      ],
+      "source": [
+        1655,
+        527,
+        19,
+        22
+      ],
+      "texture_page": 56
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6329
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

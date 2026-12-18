@@ -215,6 +215,14 @@ namespace RalseiPet
                                 frame.Key + " touches the wall at its outermost opaque pixel");
                         }
                         if (parts[0] == "whiteClimb") expected = 45 - 4 * (index % 2);
+                        if (parts[0].StartsWith("windowHang"))
+                        {
+                            expected = index == 2 ? 46 : 45;
+                            bool continuous = true;
+                            for (int row = 7; row <= 32; row++)
+                                continuous &= frame.Value.GetPixel(AssetBank.Center, row).A != 0;
+                            Check(continuous, frame.Key + " keeps the scarf connected to the window edge");
+                        }
                         if (parts[0].StartsWith("whiteLand")) expected = AssetBank.Ground - config.interaction.landingLiftPixels;
                         if (parts[0].Contains("Float")) expected = parts[0].StartsWith("white") ? 39 : (index == 4 ? 42 : 43);
                         Check(bottom == expected, frame.Key + " retains its original motion relative to the common anchor");
@@ -239,6 +247,7 @@ namespace RalseiPet
                         Check(mirrored, "Hover frame " + i + " mirrors original pixels around a stable center");
                     }
                 }
+                TestInitialFavorites(tempState);
                 Json.WriteAtomic(tempState, new PetState { x = -300, y = 240, scale = 6, form = "black", positioned = true });
                 PetState roundtrip = PetState.Load(tempState, 4);
                 Check(roundtrip.x == -300 && roundtrip.y == 240 && roundtrip.scale == 6 && roundtrip.form == "black", "Position including negative monitor coordinates, scale and form round-trip");
@@ -282,6 +291,24 @@ namespace RalseiPet
 
         static PetConfig Clone(PetConfig config)
         { return new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<PetConfig>(Json.Encode(config)); }
+
+        static void TestInitialFavorites(string path)
+        {
+            var state = PetState.Load(path, 4);
+            Check(state.favoriteAnimations.Count == 6 && new PetState().favoriteAnimations.Count == 0,
+                "Only the first primary profile starts with shared favorites");
+            Json.WriteAtomic(path, new { form = "black" });
+            Check(PetState.Load(path, 4).favoriteAnimations.Count == 0, "Legacy saves without favorites remain empty");
+            state.favoriteAnimations.Clear();
+            state.favoriteAnimations.Add("wave");
+            Json.WriteAtomic(path, state);
+            state.favoriteAnimations.Clear();
+            Json.WriteAtomic(path, state);
+            Check(PetState.Load(path, 4).favoriteAnimations.Count == 0, "Cleared favorites stay empty across restarts");
+            File.WriteAllText(path, "{");
+            var recovered = PetState.Load(path, 4).favoriteAnimations;
+            Check(recovered.Count == 1 && recovered[0] == "wave", "Backup recovery keeps only the saved favorites");
+        }
 
         static void TestUpWindPoses()
         {

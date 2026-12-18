@@ -177,7 +177,7 @@ internal static partial class MovementCheck
         pet.Show(); Pump(80);
     }
     [STAThread]
-    static int Main(string[] args)
+    internal static int Main(string[] args)
     {
         try
         {
@@ -208,7 +208,7 @@ internal static partial class MovementCheck
             Json.WriteAtomic(Path.Combine(root, "data", "state.json"), new PetState {
                 x = start.X - AssetBank.Center * scale, y = start.Y - AssetBank.Ground * scale,
                 scale = scale, form = "white", positioned = true, automaticIdle = false, windEnabled = false });
-            Open();
+            Open(() => work.Location);
             Check(Feet == start && pet.TopMost && pet.FormBorderStyle == FormBorderStyle.None, "Opened the saved position on the selected monitor");
             config.defaultScale = config.defaultScale == 6 ? 5 : 6;
             Json.WriteAtomic(Path.Combine(root, "pet.config.json"), config);
@@ -219,9 +219,10 @@ internal static partial class MovementCheck
             Check(sizes.All(item => item.Text.Contains("（默认）") == ((int)item.Tag == config.defaultScale) &&
                 item.Checked == ((int)item.Tag == scale)), "Reload updates the default size label and keeps the active scale checked");
             var movement = Find(menu.Items, "活动与落点");
-            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 5 &&
+            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 6 &&
+                movement.DropDownItems["windowSnap"] is ToolStripMenuItem &&
                 !movement.DropDownItems.Cast<ToolStripItem>().Any(i => i.Text.Contains("几步") || i.Text.Contains("悬浮")),
-                "Movement menu offers three activity modes and two landing commands");
+                "Movement menu offers three activity modes, two landing commands and window snapping");
             menu.Close();
             Move("附近散步");
             var activeLeg = Read<object>("leg");
@@ -304,7 +305,7 @@ internal static partial class MovementCheck
             string[] trace = File.ReadAllLines(tracePath);
             Check(trace.Count(line => line.Contains("\"type\":\"walk-start\"") && line.Contains("\"mode\":\"nearby\"")) >= 3,
                 "Nearby mode scheduled multiple successive walks");
-            Open();
+            Open(() => work.Location);
             Check(State.hasHome && State.homeX == start.X && State.homeY == start.Y && State.movementMode == "nearby",
                 "Restart recovered the pinned spot and selected mode");
             Point restored = Feet;

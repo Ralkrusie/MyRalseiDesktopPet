@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:9771a1214c56bd0e2cdaa0473a69c1baeec1eb75a828f437f42b5a49b0e3140c",
+  "kind": "sprite",
+  "name": "spr_ralsei_sing_ready",
+  "width": 27,
+  "height": 42,
+  "origin": [
+    0,
+    -4
+  ],
+  "bbox": [
+    0,
+    1,
+    26,
+    41
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/91/91bf72979dbbbe3a979e4cd5026a0281d2a89c6242f574ce32241ea1d62d8a3c.png",
+      "pixel_sha256": "91bf72979dbbbe3a979e4cd5026a0281d2a89c6242f574ce32241ea1d62d8a3c",
+      "width": 27,
+      "height": 42,
+      "target": [
+        0,
+        0,
+        27,
+        42
+      ],
+      "source": [
+        31,
+        700,
+        27,
+        42
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3111
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

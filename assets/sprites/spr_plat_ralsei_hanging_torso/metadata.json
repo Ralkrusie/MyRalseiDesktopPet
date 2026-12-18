@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f50401efb5fa684398532a740603547f991949320eaa1e3c6f765099a51dd6c5",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_hanging_torso",
+  "width": 36,
+  "height": 50,
+  "origin": [
+    25,
+    32
+  ],
+  "bbox": [
+    0,
+    28,
+    30,
+    49
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/92/92f203c9f8ee516c36045533eac29d5a142e2a1da367fefd30570d32724b0cb3.png",
+      "pixel_sha256": "92f203c9f8ee516c36045533eac29d5a142e2a1da367fefd30570d32724b0cb3",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        936,
+        94,
+        36,
+        50
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/cc/ccaad62020d88a8c60bf7777765a9d5c50a6f2be95ddcb50d5be1ce774086737.png",
+      "pixel_sha256": "ccaad62020d88a8c60bf7777765a9d5c50a6f2be95ddcb50d5be1ce774086737",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        930,
+        1369,
+        36,
+        50
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/ac/ac7e713c13b6e4c1c9e1307fc4ddaa75c448c0e5ffc518f4b84af30a245726d6.png",
+      "pixel_sha256": "ac7e713c13b6e4c1c9e1307fc4ddaa75c448c0e5ffc518f4b84af30a245726d6",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        936,
+        1248,
+        36,
+        50
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3888
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

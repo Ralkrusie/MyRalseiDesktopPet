@@ -1,10 +1,11 @@
 ﻿param(
     [string]$Executable = 'Ralsei.exe',
-    [ValidateSet('movement','interaction','through','ghost','favorites','events','chapters','schedule','fleet','solo')][string]$Suite = 'movement',
+    [ValidateSet('movement','interaction','through','ghost','favorites','events','chapters','schedule','fleet','solo','window','social')][string]$Suite = 'movement',
     [string]$ReportDirectory,
     [ValidatePattern('^[a-zA-Z0-9_]+$')][string[]]$Actions
 )
 $ErrorActionPreference = 'Stop'
+$Suite = $Suite.ToLowerInvariant()
 if ($Actions -and $Suite -notin 'chapters','schedule','fleet') { throw '-Actions selects a chapter entry or fleet scenario.' }
 if ($Suite -eq 'fleet' -and $Actions -and ($Actions.Count -ne 1 -or $Actions[0] -notin 'roster','large','opacity','hotkeys','state','capacity')) {
     throw 'The available fleet scenarios are roster, large, opacity, hotkeys, state and capacity.'
@@ -28,21 +29,27 @@ try {
     Copy-Item -LiteralPath (Join-Path $project 'pet.config.json') -Destination $testDir
     $testConfig = Join-Path $testDir 'pet.config.json'
     $settings = Get-Content -LiteralPath $testConfig -Raw -Encoding UTF8 | ConvertFrom-Json
-    $settings | Add-Member -Force -NotePropertyName multiplayerEnabled -NotePropertyValue ($Suite -notin 'solo','movement')
+    $settings | Add-Member -Force -NotePropertyName multiplayerEnabled -NotePropertyValue ($Suite -notin 'solo','movement','window')
     $settings | Add-Member -Force -NotePropertyName obsEnabled -NotePropertyValue $false
     [IO.File]::WriteAllText($testConfig, ($settings | ConvertTo-Json -Depth 100), [Text.UTF8Encoding]::new($false))
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $runner = Join-Path $testDir 'MovementCheck.exe'
     $manifest = Join-Path $project 'src/app.manifest'
     $extra = @()
-    if ($Suite -in 'fleet','solo','interaction','through','favorites','ghost') {
+    if ($Suite -in 'fleet','solo','interaction','through','favorites','ghost','window','movement','chapters','social') {
         $extra = @('/main:FleetCheck', (Join-Path $PSScriptRoot 'FleetCheck.cs'), (Join-Path $PSScriptRoot 'FleetStateCheck.cs'))
     }
     if ($Suite -eq 'favorites') {
         $extra += @('/define:FAVORITES_CHECK', (Join-Path $PSScriptRoot 'FavoritesCheck.cs'))
     }
+    if ($Suite -eq 'window') {
+        $extra += @('/define:WINDOW_CHECK', (Join-Path $PSScriptRoot 'WindowSupportCheck.cs'))
+    }
+    if ($Suite -eq 'social') {
+        $extra += @('/define:SOCIAL_CHECK', (Join-Path $PSScriptRoot 'SocialCheck.cs'))
+    }
     if ($Suite -in 'events','chapters','schedule') {
-        $extra = @('/define:EVENT_CHECK', '/r:System.Web.Extensions.dll', (Join-Path $PSScriptRoot 'EventCheck.cs'), (Join-Path $PSScriptRoot 'ChapterCheck.cs'))
+        $extra += @('/define:EVENT_CHECK', '/r:System.Web.Extensions.dll', (Join-Path $PSScriptRoot 'EventCheck.cs'), (Join-Path $PSScriptRoot 'ChapterCheck.cs'))
     }
     if ($Suite -eq 'schedule') {
         $extra += @('/define:SCHEDULE_CHECK', (Join-Path $PSScriptRoot 'ScheduleCheck.cs'))

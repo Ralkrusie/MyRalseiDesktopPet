@@ -20,7 +20,10 @@ internal static partial class MovementCheck
         { "e4WaterfallTea", "e4WaterfallTeaReach:" }, { "e5LeaveCake", "e5LeaveCakeLook:" },
         { "e5FlowerbedWake", "e5FlowerbedWakeHop" },
         { "e1HealingPrayer", "e1HealingPrayerCast:3" }, { "e2ButlerGreeting", "butlerPose:" },
+        { "e2Victory", "e2VictoryPose:4" }, { "e2HealingPrayer", "e2HealingPrayerCast:4" },
+        { "e2Lullaby", "e2LullabySing:1" },
         { "e4InkMustache", "e4InkMustacheInk:6" },
+        { "e4Nuzzle", "e4NuzzleSolo:5" }, { "e5NuzzleIt", "e5NuzzleItPlush:2" },
         { "e3FunnyPhoto", "e3FunnyPhotoSnap:" }, { "e5JuiceSmile", "e5JuiceSmileSmile:" },
         { "e5TowelLook", "onsenClean0:" }
     };

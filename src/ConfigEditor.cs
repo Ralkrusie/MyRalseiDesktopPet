@@ -14,6 +14,52 @@ namespace RalseiPet
 {
     public sealed partial class PetWindow
     {
+        void SaveAndApplyConfig(string path, string original, string draft)
+        {
+            PetConfig candidate = PetConfig.LoadText(root, draft);
+            CheckMenuShortcut(candidate);
+            AssetBank replacement = new AssetBank(root, candidate);
+            ApplyConfig(candidate, replacement, delegate
+            {
+                if (File.ReadAllText(path) != original)
+                    throw new IOException("文件已被其他程序修改。请重新打开设置或菜单后再试。");
+                string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    File.WriteAllText(temp, draft, new UTF8Encoding(false));
+                    File.Replace(temp, path, path + ".bak");
+                }
+                finally { if (File.Exists(temp)) File.Delete(temp); }
+            });
+        }
+
+        void SetCompanionMode(bool enabled)
+        {
+            if (IsInvitedCompanion)
+            {
+                // Finish dispatching this menu click before closing its owner.
+                PetWindow primary = companionRoster.PrimaryCompanion;
+                primary.BeginInvoke((Action)delegate { primary.SetCompanionMode(enabled); });
+                return;
+            }
+            if (closing || enabled == config.multiplayerEnabled) return;
+            try
+            {
+                string path = Path.Combine(root, "pet.config.json");
+                string original = File.ReadAllText(path);
+                // Keep extension settings and the original chapter references, as in the editor.
+                var fields = (Dictionary<string,object>)new JavaScriptSerializer().DeserializeObject(original);
+                if (enabled) fields["fleetHotkey"] = PetConfig.LoadText(root, original, true).fleetHotkey;
+                fields["multiplayerEnabled"] = enabled;
+                string draft = ConfigEditor.Format(fields, 0) + Environment.NewLine;
+                SaveAndApplyConfig(path, original, draft);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "无法切换桌宠模式。\n" + ex.Message, WindowTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         void EditConfig()
         {
             if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.EditConfig(); return; }
@@ -22,22 +68,8 @@ namespace RalseiPet
                 string path = Path.Combine(root, "pet.config.json");
                 string original = File.ReadAllText(path);
                 using (var dialog = new ConfigEditor(path, original, delegate(string draft) {
-                    PetConfig candidate = PetConfig.LoadText(root, draft);
-                    CheckMenuShortcut(candidate);
-                    AssetBank replacement = new AssetBank(root, candidate);
-                    ApplyConfig(candidate, replacement, delegate
-                    {
-                        if (File.ReadAllText(path) != original)
-                            throw new IOException("文件已被其他程序修改。请关闭并重新打开设置窗口，以载入文件里的修改。");
-                        string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                        try
-                        {
-                            File.WriteAllText(temp, draft, new UTF8Encoding(false));
-                            File.Replace(temp, path, path + ".bak");
-                            original = draft;
-                        }
-                        finally { if (File.Exists(temp)) File.Delete(temp); }
-                    });
+                    SaveAndApplyConfig(path, original, draft);
+                    original = draft;
                 }, config, companionRoster.PrimaryCompanion.saved.windEnabled, SetWindEnabled, companionRoster.PrimaryCompanion.saved.automaticIdle))
                 {
                     dialog.BindPetSettings(this);
@@ -508,7 +540,7 @@ namespace RalseiPet
                 case "通用设置":
                     if (fleetSettingsOwner != null) Group("跟随设置", fleetDraft, "fleetFollowStyle fleetClickThrough");
                     Group("停靠", i, "followHaltDelaySeconds");
-                    Group("解散与归位", i, "dispersalSpeedMultiplier");
+                    Group("散开与归位", i, "dispersalSpeedMultiplier");
                     Group("跟随时左键穿透", i, "followHoverHoldSeconds");
                     break;
                 case "普通跟随":
@@ -780,7 +812,7 @@ namespace RalseiPet
         static readonly HashSet<string> IntegerFields = new HashSet<string>(
             "followGap followResumeMargin followSpringWakePixels followPathHorizontalDistance followPathVerticalOffset landingLiftPixels pixelsPerCycle nearbyRadius avoidRecentCount".Split(' '));
 
-        static string Format(object v,int depth)
+        internal static string Format(object v,int depth)
         {
             var map = v as IDictionary<string,object>;
             var array = v as object[];

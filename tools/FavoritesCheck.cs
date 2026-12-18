@@ -38,19 +38,123 @@ internal static partial class MovementCheck
         return group.DropDownItems.OfType<ToolStripMenuItem>().Single(item => (string)item.Tag == id);
     }
 
+    static void CheckAnimationFinder(string report, ToolStripMenuItem scenes, int total)
+    {
+        var find = (ToolStripMenuItem)scenes.DropDownItems["findAnimation"];
+        Check(Control.IsMnemonic('S', find.Text), "The catalog offers search on I then S");
+        Exception failure = null;
+        using (var timer = new Timer { Interval = 80 })
+        {
+            timer.Tick += delegate {
+                var finder = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.GetType().Name == "AnimationFinder");
+                if (finder == null) return;
+                timer.Stop();
+                try
+                {
+                    var query = (TextBox)finder.Controls.Find("query", true).Single();
+                    var results = (ListView)finder.Controls.Find("results", true).Single();
+                    var favorite = (Button)finder.Controls.Find("favorite", true).Single();
+                    var play = (Button)finder.Controls.Find("play", true).Single();
+                    var forms = results.Items.Cast<ListViewItem>().Select(r => ((PetEvent)r.Tag).form);
+                    Check(results.Items.Count == total && forms.SkipWhile(f => f == "white").All(f => f == "black"),
+                        "Search lists all animations and puts the current form first");
+                    using (var shot = new Bitmap(finder.Width, finder.Height))
+                    {
+                        finder.DrawToBitmap(shot, new Rectangle(Point.Empty, finder.Size));
+                        shot.Save(Path.Combine(Path.GetDirectoryName(report), "finder.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    query.Text = "不存在的动作";
+                    Check(results.Items.Count == 0 && !play.Enabled && !favorite.Enabled &&
+                        finder.Controls.Find("suggest", true).Single().Visible, "Empty results offer feedback with playback and favorite disabled");
+                    query.Text = "蹭鼻子";
+                    Check(results.Items.Count == 2, "Chinese aliases find both Nuzzle scenes");
+                    query.Text = "b9";
+                    Check(results.Items.Count == 1 && ((PetEvent)results.Items[0].Tag).action == "wave",
+                        "Lowercase menu codes find the original gestures");
+                    query.Text = "黑羊 摇篮曲";
+                    Check(results.Items.Count == 1 && !play.Enabled && favorite.Enabled &&
+                        ((PetEvent)results.Items[0].Tag).action == "lullaby", "A different form is searchable and can only be starred");
+                    favorite.PerformClick();
+                    Check(State.favoriteAnimations.SequenceEqual(new[] { "lullaby" }) &&
+                        results.Items[0].Text.StartsWith("★"), "Starring from search updates the shared list and marker");
+                    query.Text = "白羊 第二章 捂嘴笑";
+                    Check(results.Items.Count == 1 && play.Enabled && results.Items[0].SubItems[2].Text.EndsWith("BD"),
+                        "Search finds the giggle at the end of chapter two");
+                    query.Text = "捂嘴偷笑";
+                    Check(results.Items.Count == 1 && results.Items[0].Text == "捂嘴笑", "The former name still finds the renamed animation");
+                    play.PerformClick();
+                }
+                catch (Exception ex) { failure = ex; }
+                finally { if (finder.DialogResult != DialogResult.OK) finder.Close(); }
+            };
+            timer.Start();
+            find.PerformClick();
+        }
+        if (failure != null) throw failure;
+        Check(!menu.Visible && Read<string>("action") == "dailyWhiteGiggle", "Playing from search starts the chosen action");
+        Until(() => Read<string>("action") == "whiteIdle", "Search playback restores idle");
+        var first = Find(OpenAnimationGroup("events").DropDownItems, "第一章");
+        first.ShowDropDown();
+        var black = AnimationRow(first, "lullaby");
+        Check(!black.Enabled && black.ShortcutKeyDisplayString == "★", "The catalog reflects search favorites even on a different form");
+        ClickAnimation(black, MouseButtons.Right);
+        Check(State.favoriteAnimations.Count == 0, "A search favorite can be removed from its group");
+        menu.Close();
+    }
+
+    static void CheckAppendedFavorite(ToolStripMenuItem chapter, string shortcut, string label, params string[] expectedTail)
+    {
+        chapter.ShowDropDown();
+        const string keys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        int last = keys.IndexOf(shortcut[1]);
+        var rows = chapter.DropDownItems.OfType<ToolStripMenuItem>().ToArray();
+        int first = last + 1 - expectedTail.Length;
+        Check(Control.IsMnemonic(shortcut[0], chapter.Text) && rows.Length == last + 1 &&
+            rows.Skip(first).Select(row => (string)row.Tag).SequenceEqual(expectedTail) &&
+            rows.Skip(first).Select((row, i) => Control.IsMnemonic(keys[first + i], row.Text)).All(match => match),
+            shortcut + " appends " + label + " without moving earlier chapter shortcuts");
+        var item = rows[last];
+        Check(item.Enabled && item.Text == "白羊 · " + label + "(&" + shortcut[1] + ")",
+            shortcut + " shows the exact white-form label " + label);
+        item.Select();
+        ClickAnimation(item, MouseButtons.Right);
+        Check(item.ShortcutKeyDisplayString == "★" && State.favoriteAnimations.SequenceEqual(new[] { (string)item.Tag }),
+            label + " can be starred from its chapter");
+        ClickAnimation(item, MouseButtons.Right);
+        Check(item.ShortcutKeyDisplayString == "" && State.favoriteAnimations.Count == 0,
+            label + " can be removed from favorites");
+    }
+
     internal static void TestFavorites(string report)
     {
         var profile = Path.Combine(root, "data", "state.json");
-        Json.WriteAtomic(profile, new { form = "white", scale = 1, automaticIdle = false, windEnabled = false });
+        var known = PetConfig.Load(root);
         Open(); scale = State.scale;
         var favorites = OpenAnimationGroup("favorites");
+        var initial = new[] { "glasses", "ears", "wave", "e1LiftRest", "lullaby", "pirouette" };
+        Check(State.favoriteAnimations.SequenceEqual(initial) &&
+            favorites.DropDownItems.Cast<ToolStripItem>().Select(item => (string)item.Tag).SequenceEqual(initial),
+            "A fresh desktop saves all six starter animations as ordinary favorites");
+        Check(initial.Take(3).All(id => AnimationRow(favorites, id).Enabled) &&
+            initial.Skip(3).All(id => !AnimationRow(favorites, id).Enabled && known.CanPlay(id, "black")),
+            "The starter favorites include three playable actions per form");
+        Check(initial.SelectMany(id => known.actions[id]).All(clip => known.animations[clip].sound == null),
+            "Starter favorites are silent even with scene sounds enabled");
+        foreach (string id in initial) ClickAnimation(AnimationRow(favorites, id), MouseButtons.Right);
+        menu.Close(); pet.Close(); pet.Dispose();
+        Open();
+        Check(State.favoriteAnimations.Count == 0, "Removing every starter favorite survives restart");
+        pet.Close(); pet.Dispose();
+
+        Json.WriteAtomic(profile, new { form = "white", scale = 1, automaticIdle = false, windEnabled = false });
+        Open(); scale = State.scale;
+        favorites = OpenAnimationGroup("favorites");
         Check(favorites.Text == "收藏动画(&F)" && favorites.DropDownItems.Count == 1 && !favorites.DropDownItems[0].Enabled,
             "A legacy profile opens a separate empty favorites list with directions");
         menu.Close();
         var scenes = OpenAnimationGroup("events");
         Check(scenes.Text == "场景动画(&I)" && menu.Items[1].Text == "什么也不做" && menu.Items[0].Text.StartsWith("伙伴0") && !menu.Items.Cast<ToolStripItem>()
             .Any(x => x.Text.StartsWith("日常动作") || x.Text.StartsWith("小事件")), "One scene catalog replaces both old menus");
-        var known = PetConfig.Load(root);
         string[] chapterNames = { "第一章", "第二章", "第三章", "第四章", "第五章" };
         var collected = new System.Collections.Generic.List<string>();
         string[][] requested = { new[] { "lullaby", "e1LiftRest" }, new[] { "soloPose", "e2BattleIntro", "wave" },
@@ -62,10 +166,29 @@ internal static partial class MovementCheck
             Check(requested[chapter-1].All(ids.Contains), "Requested animations in chapter " + chapter);
             collected.AddRange(ids);
         }
+        Check(scenes.DropDownItems.OfType<ToolStripMenuItem>().Count(row => row.HasDropDownItems) == 5 &&
+            !known.MenuAnimations(0).Any() && collected.Count == 68, "Only five chapters remain with 68 playable entries");
         Check(collected.Distinct().Count() == collected.Count && collected.Count == known.events.Length + 3 &&
-            !scenes.DropDownItems.Cast<ToolStripItem>().Any(i => i.Tag is string), "Each animation occurs in exactly one chapter");
+            !scenes.DropDownItems.Cast<ToolStripItem>().Any(i => i.Tag is string), "Each animation occurs in exactly one group");
+        CheckAnimationFinder(report, scenes, collected.Count);
+        scenes = OpenAnimationGroup("events");
+        CheckAppendedFavorite(Find(scenes.DropDownItems, "第二章"), "BD", "捂嘴笑",
+            "wave", "soloPose", "e2Victory", "e2HealingPrayer", "e2Lullaby", "dailyWhiteGiggle");
+        CheckAppendedFavorite(Find(scenes.DropDownItems, "第四章"), "DB", "Nuzzle",
+            "pourTea", "ears", "e5WhitePirouette", "e4Nuzzle");
+        CheckAppendedFavorite(Find(scenes.DropDownItems, "第五章"), "EL", "Nuzzle it", "pirouette", "e5NuzzleIt");
         var second = Find(scenes.DropDownItems, "第二章");
         second.ShowDropDown();
+        var tail = second.DropDownItems.OfType<ToolStripMenuItem>().Skip(8).Take(5).ToArray();
+        Check(tail.Select(item => (string)item.Tag).SequenceEqual(new[] { "wave", "soloPose", "e2Victory", "e2HealingPrayer", "e2Lullaby" }) &&
+            tail.Select((item, i) => item.Enabled && Control.IsMnemonic("90ABC"[i], item.Text)).All(x => x),
+            "White battle animations use BA through BC without changing B9 or B0");
+        foreach (var row in tail.Skip(2))
+        {
+            ClickAnimation(row, MouseButtons.Right);
+            Check(State.favoriteAnimations.SequenceEqual(new[] { (string)row.Tag }), "White animation can be added to favorites: " + row.Tag);
+            ClickAnimation(row, MouseButtons.Right);
+        }
         var pose = AnimationRow(second, "soloPose");
         ClickAnimation(pose, MouseButtons.Right);
         Check(menu.Visible && State.favoriteAnimations.SequenceEqual(new[] { "soloPose" }) &&

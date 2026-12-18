@@ -68,7 +68,7 @@ internal static partial class MovementCheck
         SendFollowHotkey(Keys.F7);
         Until(() => State.fleetDispersed, "The global shortcut disperses the active fleet");
         tray.Show(pet, new Point(5, 5));
-        Check(!choose.Available && toggle.Available && toggle.Text == "舰队集合", "The same tray row now offers gathering");
+        Check(!choose.Available && toggle.Available && toggle.Text == "重新集合", "The same tray row now offers gathering");
         toggle.PerformClick(); tray.Close();
         Check(!State.fleetDispersed && State.isFollowingMouse, "Tray gathering resumes the saved fleet");
 

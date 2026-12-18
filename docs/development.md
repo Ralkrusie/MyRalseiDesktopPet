@@ -13,11 +13,32 @@
 
 构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。脚本使用当前配置，只在包内关闭 OBS 和对应菜单，不带本地存档或原始导出目录。正式打包请使用发行版默认配置。
 
+打包时会把配置中的快捷键填入[简明说明](quickstart.txt)，生成随包的 `使用说明.txt`。详细教程和排障步骤放在[完整手册](guide.md)中。
+
 公开发布前请先核对[素材分发权限](../ASSETS_NOTICE.md)。如增加随包分发的组件，请同步更新[第三方声明](../THIRD_PARTY_NOTICES.md)和打包清单。
 
 ## 本地自测
 
 运行 `.\Ralsei.exe --self-test` 可检查动画时序、像素对齐、交互手势和设置。结果写入本地的 `verification/self-test.json`。
+
+以下测试在隔离的 Windows 桌面运行，使用临时存档。依次验证窗口悬挂、视线与单击反应，伙伴问候与中断，以及白羊的六段动画和菜单快捷键。
+
+```powershell
+.\tools\verify_movement.ps1 -Suite window
+.\tools\verify_movement.ps1 -Suite social
+.\tools\verify_movement.ps1 -Suite chapters -Actions e2Victory,e2HealingPrayer,e2Lullaby,dailyWhiteGiggle,e4Nuzzle,e5NuzzleIt
+```
+
+验证伙伴菜单时，`solo` 从单只开始连续邀请，`roster` 检查桌宠和托盘入口、独立伙伴送回与编队，`capacity` 覆盖 64 只上限和重启恢复。`favorites` 检查动画查找与收藏。
+
+```powershell
+.\tools\verify_movement.ps1 -Suite solo
+.\tools\verify_movement.ps1 -Suite fleet -Actions roster
+.\tools\verify_movement.ps1 -Suite fleet -Actions capacity
+.\tools\verify_movement.ps1 -Suite favorites
+```
+
+白羊「捂嘴笑」在 [chapter2.json](../assets/scenes/chapter2.json) 中定义，沿用 `dailyWhiteGiggle` 以保留已有收藏。`appendToMenu` 让它排在第二章末尾，编号为 `BD`，原有快捷键不变。查找窗口按菜单生成条目。如有常用别名，可在 [AnimationFinder.cs](../src/AnimationFinder.cs) 中按动作 ID 补充。
 
 ## 原始像素与原点
 
@@ -50,6 +71,7 @@
 | 白羊 / 黑羊停步 | `spr_plat_ralsei_halt` / `spr_plat_ralsei_halt_hat` | 各 0–2，按平台跟随逻辑每游戏 tick 推进 0.3 帧 | `(15,23)` |
 | 白羊 / 黑羊跟随停稳 | `spr_plat_ralsei_idle` / `spr_ralseib_idle` | 0–5 / 0–4，向左时镜像，脚底固定 | `(10,16)` / `(4,0)` |
 | 白羊 / 黑羊悬浮 | `spr_plat_ralsei_run` / `spr_plat_ralsei_run_hat` | 0–3 / 0–5，跟随时每帧 4/30 秒 | `(15,23)` |
+| 窗口悬挂 | 第五章 `spr_plat_ralsei_hanging_*` 的 `back_loop`、`back`、`torso`、`head` | 围巾结挂在画布第 7 行。头部 0 向右、1 向左。单击时头部取 2，身体和围巾取单人踩踏帧 1，0.4 秒后恢复 | 头部 `(0,0)`，身体和围巾 `(25,32)` |
 | 黑羊惊讶 / 脸红 | `spr_ralsei_hat_surprised_downright` / `spr_ralseid_blush` | 各 0 | `(0,0)` |
 | 风 | `spr_ralsei_idled_windl` | 0、1、2、3 | `(0,-3)` |
 | 推眼镜 | `spr_ralsei_glasses_adjust` | 0、1 | `(0,-3)` |
@@ -59,7 +81,7 @@
 
 原先的“看看书”取自书架场景中的侧身动作。该动作已从点播菜单和自动待机池移除，项目保留了历史原图和导出记录。
 
-`assets/sprites` 存放 CLI `--original` 导出的 PNG 和完整 `metadata.json`，PNG 未修改；`assets/exported` 保留导出清单，`assets/provenance.json` 记录来源和 SHA-256。运行时从 assets/sprites、assets/scenes 和 assets/sounds 加载原帧、事件与原声音效。
+`assets/sprites` 存放未经修改的原始 PNG 和 `metadata.json`。`assets/exported` 保留 CLI 的历史导出清单。白羊胜利、治疗、唱歌和两段 Nuzzle 的原帧直接取自本地素材包，来源和 SHA-256 记录在 `assets/provenance.json`。运行时只需 `assets/sprites`、`assets/scenes` 和 `assets/sounds`。
 
 常规动作按 `(6,2) - 原点 + 动作偏移` 放到 64×48 的透明画布，地面锚点为 y=45。章节场景使用 160×104 画布，原坐标系平移 (48,56)，对应脚底为 (64,101)。倒茶使用相同尺寸的画布，为桌角向脚底以下留出 8 像素，窗口偏移同时补偿，桌面落脚点保持一致。侧攀时逐帧将朝墙一侧的最外列可见像素贴齐工作区边缘，保留原图纵向起伏。悬浮和蹲坐使用各自的固定高度偏移。向左悬浮时按原图宽度逐像素水平翻转。
 

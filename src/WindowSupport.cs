@@ -1,0 +1,204 @@
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Forms;
+
+namespace RalseiPet
+{
+    // Session-only attachment. The feet and the visible frame are both in screen pixels.
+    internal sealed class WindowSupport
+    {
+        const int ExtendedFrameBounds = 9, Cloaked = 14;
+        const int ExStyle = -20, ToolWindow = 0x80, NoActivate = 0x08000000, Transparent = 0x20;
+        const uint RootWindow = 2;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Rect
+        {
+            public int left, top, right, bottom;
+            public bool Contains(Point p) { return p.X >= left && p.X < right && p.Y >= top && p.Y < bottom; }
+        }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr window);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetClassName(IntPtr window, StringBuilder name, int count);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect rect, int size);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+
+        readonly IntPtr window;
+        readonly uint thread, process;
+        readonly double fraction;
+        Point probe;
+
+        WindowSupport(IntPtr window, int x, Rect frame)
+        {
+            this.window = window;
+            thread = GetWindowThreadProcessId(window, out process);
+            fraction = (double)(x - frame.left) / (frame.right - frame.left);
+        }
+
+        static bool VisibleFrame(IntPtr handle, out Rect frame)
+        {
+            // GetWindowRect can include invisible resize borders. DWM can be unavailable
+            // for a newly created window or on an inactive desktop.
+            if (DwmGetWindowAttribute(handle, ExtendedFrameBounds, out frame, 16) != 0 ||
+                frame.right <= frame.left || frame.bottom <= frame.top)
+            {
+                if (!GetWindowRect(handle, out frame)) return false;
+            }
+            // A maximized window's resize border can sit outside the monitor.
+            if (IsZoomed(handle))
+            {
+                Rectangle work = Screen.FromHandle(handle).WorkingArea;
+                frame.top = Math.Max(frame.top, work.Top);
+                frame.left = Math.Max(frame.left, work.Left);
+                frame.right = Math.Min(frame.right, work.Right);
+            }
+            int hidden;
+            return frame.right > frame.left && frame.bottom > frame.top &&
+                (DwmGetWindowAttribute(handle, Cloaked, out hidden, 4) != 0 || hidden == 0);
+        }
+
+        static bool CanAttach(IntPtr handle)
+        {
+            return IsWindowVisible(handle) && !IsIconic(handle) &&
+                (Native.GetWindowLong(handle, ExStyle) & (ToolWindow | NoActivate | Transparent)) == 0;
+        }
+
+        static bool DesktopSurface(IntPtr handle)
+        {
+            var name = new StringBuilder(64);
+            GetClassName(handle, name, name.Capacity);
+            switch (name.ToString())
+            {
+                case "Progman": case "WorkerW": case "Shell_TrayWnd": case "Shell_SecondaryTrayWnd":
+                    return true;
+                default: return false;
+            }
+        }
+
+        internal static WindowSupport Find(Point feet, Point release, int scale, int hangDrop, Predicate<IntPtr> ignore)
+        {
+            if (scale <= 0 || hangDrop <= 0) return null;
+            WindowSupport result = null;
+            int nearest = int.MaxValue;
+            int margin = Math.Max(20, 6 * scale);
+            // Test the body, not the larger transparent animation canvas. Either the
+            // pointer or the body must actually overlap the horizontal span of the edge.
+            int left = feet.X - AssetBank.Center * scale;
+            int right = left + AssetBank.BodyWidth * scale;
+            int top = feet.Y - AssetBank.Ground * scale;
+            Native.EnumWindows(delegate(IntPtr handle, IntPtr unused) {
+                Rect frame;
+                if (!CanAttach(handle) || (ignore != null && ignore(handle)) ||
+                    !GetWindowRect(handle, out frame) || frame.top > Math.Max(feet.Y, release.Y) + margin ||
+                    frame.bottom < Math.Min(top, release.Y) - margin ||
+                    frame.right <= Math.Min(left, release.X) || frame.left > Math.Max(right - 1, release.X) ||
+                    !VisibleFrame(handle, out frame)) return true;
+
+                int distance = Math.Abs(release.Y - frame.top);
+                bool pointer = distance <= margin && release.X >= frame.left && release.X < frame.right;
+                bool body = frame.top >= top - margin && frame.top <= feet.Y + margin &&
+                    left < frame.right && right > frame.left;
+                if ((!pointer && !body) || DesktopSurface(handle)) return true;
+
+                // A deliberate pointer drop wins over a nearby edge crossed by the
+                // sprite. Break ties in the order Windows enumerates the windows.
+                int x = Math.Max(frame.left, Math.Min(body ? feet.X : release.X, frame.right - 1));
+                if (!pointer) distance = margin + 1 + Math.Abs(feet.Y - hangDrop - frame.top) + Math.Abs(x - feet.X);
+                if (distance >= nearest) return true;
+                var candidate = new WindowSupport(handle, x, frame);
+                Point landing;
+                if (candidate.thread == 0 || !candidate.Place(frame, scale, hangDrop, out landing) ||
+                    !candidate.IsExposed(ignore)) return true;
+                // Clamping the body away from a corner must not move a drop
+                // through an occluder onto a different, exposed part of the edge.
+                int contact = pointer ? release.X : x;
+                if (contact != landing.X && !candidate.ExposedAt(new Point(contact, candidate.probe.Y), ignore))
+                    return true;
+                nearest = distance;
+                result = candidate;
+                return nearest != 0;
+            }, IntPtr.Zero);
+            return result;
+        }
+
+        internal enum AnchorState { Closed, Hidden, Visible }
+
+        // An unusable position is temporary. Only a destroyed or reused HWND
+        // invalidates the binding and its relative position on the original host.
+        internal AnchorState GetAnchor(int scale, int hangDrop, bool checkExposure, Predicate<IntPtr> ignore, out Point feet)
+        {
+            feet = Point.Empty;
+            uint owner;
+            Rect frame;
+            if (GetWindowThreadProcessId(window, out owner) != thread || owner != process)
+                return AnchorState.Closed;
+            if (!CanAttach(window) || !VisibleFrame(window, out frame) || !Place(frame, scale, hangDrop, out feet) ||
+                (checkExposure && !IsExposed(ignore))) return AnchorState.Hidden;
+            return AnchorState.Visible;
+        }
+
+        bool Place(Rect frame, int scale, int hangDrop, out Point feet)
+        {
+            feet = Point.Empty;
+            int x = Math.Min(frame.right - 1, frame.left + (int)Math.Round((frame.right - frame.left) * fraction));
+            var edge = new Point(x, frame.top);
+            Rectangle work = Screen.FromPoint(edge).WorkingArea;
+            // The knot straddles the edge when there is space. At the monitor top
+            // align its first row instead. A pressed foot is one pixel lower.
+            int y = Math.Max(frame.top + hangDrop, work.Top + AssetBank.Ground * scale);
+            if (!work.Contains(edge) || y + scale > work.Bottom)
+                return false;
+
+            // Keep the body on screen, allowing it to overhang a narrow host.
+            int left = AssetBank.Center * scale, right = 22 * scale;
+            int minX = Math.Max(work.Left + left, frame.left);
+            int maxX = Math.Min(work.Right - right, frame.right - 1);
+            if (minX > maxX) return false;
+            int insetLeft = Math.Max(minX, frame.left + left);
+            int insetRight = Math.Min(maxX, frame.right - right);
+            if (insetLeft <= insetRight)
+            {
+                minX = insetLeft;
+                maxX = insetRight;
+            }
+            x = Math.Max(minX, Math.Min(x, maxX));
+            feet = new Point(x, y);
+            probe = new Point(x, Math.Min(frame.bottom - 1, frame.top + 1));
+            return true;
+        }
+
+        // Sample inside the current edge less often than we update position.
+        // A large animation or another pet can cover this pixel.
+        bool IsExposed(Predicate<IntPtr> ignore)
+        {
+            return IsWindowVisible(window) && !IsIconic(window) && ExposedAt(probe, ignore);
+        }
+
+        bool ExposedAt(Point probe, Predicate<IntPtr> ignore)
+        {
+            IntPtr hit = Native.WindowFromPoint(new Native.Point(probe.X, probe.Y));
+            IntPtr root = Native.GetAncestor(hit, RootWindow);
+            if (root == window) return true;
+
+            // Hit-testing can return an ignored pet, an invisible resize border
+            // or a window behind a disabled host. Check the actual stack in those
+            // cases, stopping at the first obstruction or the target.
+            bool exposed = false;
+            Native.EnumWindows(delegate(IntPtr handle, IntPtr unused) {
+                if (handle == window) { exposed = true; return false; }
+                Rect r;
+                if (!IsWindowVisible(handle) || IsIconic(handle) || !GetWindowRect(handle, out r) ||
+                    !r.Contains(probe) || (ignore != null && ignore(handle)) ||
+                    (Native.GetWindowLong(handle, ExStyle) & Transparent) != 0) return true;
+                return !VisibleFrame(handle, out r) || !r.Contains(probe);
+            }, IntPtr.Zero);
+            return exposed;
+        }
+    }
+}

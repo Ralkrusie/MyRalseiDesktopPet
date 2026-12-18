@@ -35,6 +35,12 @@ namespace RalseiPet
         }
         void RestoreMovement()
         {
+            if (windowSupport != null)
+            {
+                PrepareEventLayout(action);
+                ScheduleWalk();
+                return;
+            }
             if (UsesSyncActivity)
             {
                 if (!FollowingMouse) ReturnToActivityRange();
@@ -71,6 +77,7 @@ namespace RalseiPet
         }
         void ReturnToActivityRange()
         {
+            if (windowSupport != null) return;
             Point feet = Feet;
             Point target = feet;
             if (saved.movementMode == Walking.Edge)
@@ -106,6 +113,11 @@ namespace RalseiPet
                 SaveState(); Log("pin", new { feet.X, feet.Y });
             });
             ToolStripItem recall = group.DropDownItems.Add("回到固定落点(&C)", null, delegate { Recall(); });
+            group.DropDownItems.Add(new ToolStripSeparator());
+            var snap = new ToolStripMenuItem("吸附应用窗口(&W)", null, delegate { ToggleWindowSnap(); }) {
+                Name = "windowSnap", ToolTipText = "停止跟随后，拖到窗口上沿附近松手。悬挂时会看向鼠标，单击让他弹一下，拖走即可离开。"
+            };
+            group.DropDownItems.Add(snap);
             group.DropDownOpening += delegate
             {
                 string prefix = FollowingMouse ? (SyncMouse ? "鼠标锁定时：" : config.multiplayerEnabled ? "离开跟随后：" : "") : "";
@@ -118,6 +130,9 @@ namespace RalseiPet
                     }
                 recall.Text = config.multiplayerEnabled && FollowingMouse ? "这只离队并回到固定落点(&C)" : "回到固定落点(&C)";
                 recall.Enabled = saved.hasHome;
+                snap.Checked = saved.windowSnapEnabled;
+                snap.ShortcutKeyDisplayString = windowSuspended ? "等待窗口显示" : windowSupport != null ? "悬挂中" :
+                    !saved.windowSnapEnabled ? "" : FollowingMouse ? "请先停止跟随" : "拖到窗口上沿";
             };
             return group;
         }
@@ -136,6 +151,7 @@ namespace RalseiPet
         }
         void SelectMode(string mode)
         {
+            DetachFromWindow();
             if (UsesSyncActivity)
             {
                 if (mode == Walking.Nearby && (!saved.isFollowingMouse || !saved.hasCenter)) SetCenter(Feet);
@@ -181,15 +197,19 @@ namespace RalseiPet
             Point home = new Point(saved.homeX, saved.homeY);
             return Walking.Fit(home, Screen.FromPoint(LastFootPixel(home)).WorkingArea, saved.scale);
         }
-        void Dropped()
+        void Dropped(Point? release = null)
         {
             if (saved.movementMode == Walking.Edge) saved.movementMode = Walking.Still;
-            ClampToScreen();
+            // Only an intentional mouse-up can attach. Hit-test before the ordinary
+            // standing pose is clamped away from the top of the screen.
+            if (release.HasValue) TryAttachToWindow(release.Value);
+            if (windowSupport == null) ClampToScreen();
             SetCenter(Feet);
             RestoreMovement(); SaveState();
         }
         void BeginWalk()
         {
+            if (windowSupport != null) return;
             bool edge = saved.movementMode == Walking.Edge;
             Rectangle range = TravelRange;
             Point start = Feet;

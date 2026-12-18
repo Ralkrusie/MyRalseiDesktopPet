@@ -45,6 +45,9 @@ internal static class FleetCheck
         {
             if (args.Length >= 3 && args[2] == "--private-desktop")
             {
+                // These suites initialize WinForms themselves. Keep the complete action list.
+                if (args[1] == "movement" || args[1] == "chapters")
+                    return MovementCheck.Main(args.Take(2).Concat(args.Skip(3)).ToArray());
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
@@ -55,6 +58,12 @@ internal static class FleetCheck
 #if FAVORITES_CHECK
                 else if (args[1] == "favorites") MovementCheck.TestFavorites(args[0]);
 #endif
+#if WINDOW_CHECK
+                else if (args[1] == "window") MovementCheck.TestWindowSupport(args[0]);
+#endif
+#if SOCIAL_CHECK
+                else if (args[1] == "social") MovementCheck.TestSocial(args[0]);
+#endif
                 else MovementCheck.TestFleet(args[0], args.Length == 4 ? args[3] : "");
                 return 0;
             }
@@ -64,18 +73,22 @@ internal static class FleetCheck
             var startup = new StartupInfo { size = Marshal.SizeOf(typeof(StartupInfo)), desktop = desktopName };
             ProcessInfo info;
             string runner = typeof(FleetCheck).Assembly.Location;
-            string section = args.Length == 3 && new[] { "roster", "large", "opacity", "hotkeys", "state", "capacity", "restore" }.Contains(args[2]) ? " " + args[2] : "";
-            var command = new StringBuilder("\"" + runner + "\" \"" + args[0] + "\" " + args[1] + " --private-desktop" + section);
+            var command = new StringBuilder("\"" + runner + "\" \"" + args[0] + "\" " + args[1] + " --private-desktop");
+            // verify_movement.ps1 restricts each action to letters, digits or underscores.
+            foreach (string action in args.Skip(2)) command.Append(' ').Append(action);
             if (!CreateProcess(runner, command, IntPtr.Zero, IntPtr.Zero, false, 0, IntPtr.Zero,
                 AppDomain.CurrentDomain.BaseDirectory, ref startup, out info)) throw new Win32Exception(Marshal.GetLastWin32Error());
             try
             {
-                uint status = WaitForSingleObject(info.process, args[1] == "interaction" ? 240000U : 120000U);
+                // Each chapter scene plays twice in full and three times to an interruption.
+                uint minutes = args[1] == "chapters" ? 40U :
+                    (args[1] == "interaction" || args[1] == "movement" || args[1] == "window") ? 4U : 2U;
+                uint status = WaitForSingleObject(info.process, minutes * 60000U);
                 if (status == 258)
                 {
                     TerminateProcess(info.process, 1);
                     WaitForSingleObject(info.process, 5000);
-                    throw new TimeoutException("The isolated fleet test did not finish.");
+                    throw new TimeoutException("The isolated " + args[1] + " test did not finish.");
                 }
                 int code;
                 if (status != 0 || !GetExitCodeProcess(info.process, out code)) throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -180,7 +193,7 @@ internal static partial class MovementCheck
     {
         SelectPet(owner);
         var end = MenuRow("fleetManagement", "endFleet");
-        ConfirmDialog(end, "结束舰队", accept);
+        ConfirmDialog(end, "清空编队", accept);
     }
 
     static void ToggleMember(PetWindow member)
@@ -358,16 +371,68 @@ internal static partial class MovementCheck
         return true;
     }
 
-    static void MouseMenuRow(ToolStripMenuItem row)
+    static Point MouseMenuRow(ToolStripMenuItem row, Point? screenPoint = null)
     {
         var list = (ToolStripDropDown)row.Owner;
-        Point p = new Point(row.Bounds.Left + row.Width / 2, row.Bounds.Top + row.Height / 2);
-        if (!row.Enabled || !list.Visible || list.GetItemAt(p) != row) throw new Exception("Cannot click " + row.Name);
+        Point p = screenPoint.HasValue ? list.PointToClient(screenPoint.Value) :
+            new Point(row.Bounds.Left + row.Width / 2, row.Bounds.Top + row.Height / 2);
+        if (!row.Enabled || !list.Visible || list.GetItemAt(p) != row)
+            throw new Exception("Cannot click " + row.Name + " at " + p + ", row " + row.Bounds +
+                ", menu " + list.Bounds + ", work area " + Screen.FromControl(list).WorkingArea);
+        Point hit = list.PointToScreen(p);
         var coords = (IntPtr)((p.Y << 16) | (p.X & 65535));
         PostMessage(list.Handle, 0x200, IntPtr.Zero, coords);
         PostMessage(list.Handle, 0x201, (IntPtr)1, coords);
         PostMessage(list.Handle, 0x202, IntPtr.Zero, coords);
         Pump(100);
+        return hit;
+    }
+
+    static void CheckRepeatInvitations(ToolStripMenuItem group)
+    {
+        int initial = Pets().Length;
+        var fleet = FleetSlots();
+        var invite = (ToolStripMenuItem)group.DropDownItems["inviteCompanion"];
+        Point? hit = null;
+        for (int count = initial + 1; count <= initial + 2; count++)
+        {
+            // Even near the screen edge the next click must hit the same command.
+            hit = MouseMenuRow(invite, hit);
+            Check(group.Owner.Visible && group.DropDown.Visible && invite.Available && invite.Enabled &&
+                invite.ShortcutKeyDisplayString == count + " / 64" && Pets().Length == count &&
+                FleetSlots().SequenceEqual(fleet), "Invitation keeps both menus open at " + count + " pets without changing the fleet" +
+                " (menus=" + group.Owner.Visible + "/" + group.DropDown.Visible + ", pets=" + Pets().Length +
+                ", counter=" + invite.ShortcutKeyDisplayString + ")");
+        }
+        if (initial == 1)
+        {
+            Check(!group.DropDownItems["switchToSolo"].Available, "The compact invitation popup keeps its original layout");
+            group.HideDropDown();
+            group.ShowDropDown();
+        }
+        var members = (ToolStripMenuItem)group.DropDownItems["companionMenus"];
+        Check(members.Available && group.DropDownItems["switchToSolo"].Available &&
+            group.DropDownItems["autoGreet"].Available && !group.DropDownItems["restoreCompanions"].Available,
+            "The partner menu offers multiplayer controls after inviting");
+        members.ShowDropDown();
+        Check(members.DropDownItems.OfType<ToolStripMenuItem>().Select(row => row.Tag as PetWindow)
+            .SequenceEqual(Pets().OrderBy(Slot)), "The open partner list includes both new companions in slot order");
+        members.HideDropDown();
+    }
+
+    static void SendBackIndependent(int slot)
+    {
+        var guest = Member(slot);
+        SelectPet(guest);
+        var fleet = FleetSlots();
+        var remaining = Pets().Where(p => p != guest).ToArray();
+        var send = MenuRow("sendBackCompanion");
+        Check(!fleet.Contains(slot) && send.Available && send.Enabled && send.Text == "送回这只（清除记录）(&D)" &&
+            !menu.Items["leaveFleet"].Available, "Independent guest " + slot + " has a direct send-back command with a clear warning");
+        MouseMenuRow(send);
+        SelectPet(Member(0));
+        Check(guest.IsDisposed && Pets().SequenceEqual(remaining) && FleetSlots().SequenceEqual(fleet),
+            "Sending back guest " + slot + " removes only that window and leaves the fleet intact");
     }
 
     static void ExpectRole(PetWindow member, string identity, params string[] commands)
@@ -927,7 +992,9 @@ internal static partial class MovementCheck
                 p95SampleGapMs = sampleGaps.OrderBy(n => n).ElementAt((int)((sampleGaps.Count - 1) * .95)),
                 maxSampleGapMs = sampleGaps.Max(), leastPositionChanges = moves.Min() };
             Check(moves.Min() > 1, "Every member moved repeatedly");
-            var companionList = MenuRow("companionManagement", "companionMenus");
+            var partnerMenu = CompanionManagementMenu();
+            Check(!partnerMenu.DropDownItems["inviteCompanion"].Enabled, "Ordinary invitations are disabled at capacity");
+            var companionList = (ToolStripMenuItem)partnerMenu.DropDownItems["companionMenus"];
             companionList.ShowDropDown();
             Check(companionList.DropDownItems.Count == 64 && companionList.DropDownItems[63].Tag == Member(63),
                 "Companion management opens with all 64 entries");
@@ -940,6 +1007,12 @@ internal static partial class MovementCheck
             if (restore)
             {
                 ConfirmEndFleet(pet, true);
+                SendBackIndependent(63);
+                var invite = MenuRow("companionManagement", "inviteCompanion");
+                MouseMenuRow(invite);
+                Check(invite.Owner.Visible && !invite.Enabled && Pets().Length == 64 && FleetSlots().Length == 0,
+                    "The final ordinary invitation disables its own row without closing the menu");
+                menu.Close();
                 ToggleMember(pet);
                 var add = MenuRow("addMembers");
                 add.ShowDropDown();
@@ -1005,17 +1078,58 @@ internal static partial class MovementCheck
             "Explicitly selecting sync resumes pursuit during a manual animation");
     }
 
+    static void CheckQuickCompanions(string path)
+    {
+        var management = CompanionManagementMenu();
+        var rows = management.DropDownItems;
+        Check(rows["inviteCompanion"].Available && !rows["restoreCompanions"].Available &&
+            !rows["switchToSolo"].Available && !rows["companionMenus"].Available,
+            "The first solo partner menu offers a direct invitation");
+        CheckRepeatInvitations(management);
+        management.HideDropDown();
+        Until(() => menu.Visible && menu.Items["identity"].Available && menu.Items["joinFleet"].Available &&
+            !menu.Items["soloFollow"].Available && !menu.Items["soloFollowSettings"].Available &&
+            menu.Items["identity"].Text.Contains("常驻") && !menu.Items["sendBackCompanion"].Available,
+            "Returning to the root shows multiplayer controls for permanent companion zero");
+        menu.Close();
+        Check(PetConfig.Load(root).multiplayerEnabled, "The first invitation persists multi-pet mode");
+        SendBackIndependent(2);
+        SelectPet(Member(1));
+        Command("调整大小", "&3");
+        CompanionCommand("switchToSolo");
+        SelectPet(Member(0));
+        Check(Pets().Length == 1 && !PetConfig.Load(root).multiplayerEnabled &&
+            Json.Read<Dictionary<string,object>>(path)["extension"] as string == "keep",
+            "Switching back from a guest preserves unrelated settings and closes only the guest");
+        rows = CompanionManagementMenu().DropDownItems;
+        Check(rows["restoreCompanions"].Available && !rows["inviteCompanion"].Available &&
+            ((ToolStripMenuItem)rows["restoreCompanions"]).ShortcutKeyDisplayString == "1 只",
+            "The solo menu shows the saved partner count and offers restore instead of creating duplicates");
+        MouseMenuRow((ToolStripMenuItem)rows["restoreCompanions"]);
+        Check(!menu.Visible && Pets().Length == 2 && Profile(Member(1)).scale == 3,
+            "Restore closes the menu and keeps individual settings without adding a third pet");
+        SendBackIndependent(1);
+        CompanionCommand("switchToSolo");
+        rows = CompanionManagementMenu().DropDownItems;
+        Check(rows["inviteCompanion"].Available && !rows["restoreCompanions"].Available,
+            "An empty saved roster offers an invitation again");
+        menu.Close();
+    }
+
     internal static void TestModeSwitch(string report)
     {
         work = Screen.PrimaryScreen.WorkingArea;
         pointer = new Point(work.Left + work.Width / 2, work.Top + work.Height / 2);
-        var settings = PetConfig.Load(root);
+        string path = Path.Combine(root, "pet.config.json");
+        var settings = Json.Read<Dictionary<string,object>>(path);
         const string shortcut = "Ctrl+Alt+F7";
-        settings.fleetHotkey = shortcut;
-        Json.WriteAtomic(Path.Combine(root, "pet.config.json"), settings);
+        settings["fleetHotkey"] = shortcut;
+        settings["extension"] = "keep";
+        Json.WriteAtomic(path, settings);
         OpenTestCompanions();
         Check(Pets().Length == 1 && MenuRow("soloFollow").Available && !menu.Items["fleetManagement"].Available &&
-            !menu.Items["companionManagement"].Available, "Solo mode presents follow controls without fleet or companion commands");
+            menu.Items["companionManagement"].Available, "Solo mode presents follow controls and partner management without fleet commands");
+        CheckQuickCompanions(path);
         foreach (FollowStyle style in Enum.GetValues(typeof(FollowStyle)))
         {
             NamedCommand("soloFollowSettings", "fleetFollowStyle" + style);
@@ -1090,7 +1204,9 @@ internal static partial class MovementCheck
         Move("原地陪伴");
         Check(!State.isFollowingMouse && !State.soloFollowEnabled && State.movementMode == "still",
             "Choosing a solo activity immediately stops following");
-        SetMultiplayer(true);
+        Check(MenuRow("companionManagement", "restoreCompanions").Available, "A solo restart finds the saved roster");
+        CompanionCommand("restoreCompanions");
+        Check(Pets().Length == 2, "Restoring a fleet after restart does not invite an additional pet");
         CheckFleet(0, 1);
         CompanionCommand("inviteCompanion");
         NamedCommand("fleetManagement", "allSizes", "scale2");
@@ -1144,13 +1260,18 @@ internal static partial class MovementCheck
             null, new { form = "white", scale = 1, positioned = true, x = start.X - 60, y = start.Y } });
         pointer = start;
         OpenTestCompanions();
-        ExpectRole(Member(3), "自由活动", "joinFleet");
+        ExpectRole(Member(3), "自由活动", "joinFleet", "|", "sendBackCompanion");
         SelectPet(Member(1));
+        TrayClick();
         var management = CompanionManagementMenu();
-        Check(management.Text.StartsWith("伙伴管理") && management.DropDownItems["inviteCompanion"].Text.StartsWith("邀请一位") &&
+        Check(management.Text.StartsWith("伙伴管理") && management.DropDownItems["inviteCompanion"].Text.StartsWith("邀请伙伴") &&
             management.DropDownItems["companionMenus"].Text.StartsWith("伙伴菜单") &&
-            management.DropDownItems["sendBackCompanion"].Text.StartsWith("送回这只"), "Companion management uses the concise commands");
-        ClickRow((ToolStripMenuItem)management.DropDownItems["inviteCompanion"]);
+            management.DropDownItems["sendBackCompanion"] == null, "Partner management does not duplicate the direct send-back command");
+        CheckRepeatInvitations(management);
+        bool automatic = Profile(pet).autoGreetEnabled;
+        MouseMenuRow((ToolStripMenuItem)management.DropDownItems["autoGreet"]);
+        Check(!menu.Visible && Profile(pet).autoGreetEnabled != automatic, "A normal setting still applies once and dismisses the menu");
+        SendBackIndependent(4);
         PetWindow firstGuest = Member(2);
         Check(Profile(firstGuest).form == "white" && Profile(firstGuest).scale == formationConfig.defaultScale,
             "A black companion invites a new companion with the default white form and configured size");
@@ -1163,11 +1284,18 @@ internal static partial class MovementCheck
         SelectPet(Member(0));
         Check(firstGuest.IsDisposed && !Pets().Contains(firstGuest) && FleetSlots().SequenceEqual(new[] {0}),
             "Direct send-back closes the window and removes its fleet entry");
-        CompanionCommand("inviteCompanion");
+        var tray = TrayOf(pet).ContextMenuStrip;
+        typeof(NotifyIcon).GetMethod("OnMouseClick", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(TrayOf(pet), new object[] { new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0) });
+        var partners = (ToolStripMenuItem)tray.Items["companionManagement"];
+        partners.ShowDropDown();
+        CheckRepeatInvitations(partners);
+        PostMessage(partners.DropDown.Handle, 0x100, (IntPtr)Keys.Escape, IntPtr.Zero);
+        Until(() => !tray.Visible && !partners.DropDown.Visible, "Escape closes both tray menus after repeated invitations");
         Check(Member(2) != firstGuest && !Profile(Member(2)).isFollowingMouse, "Reinviting the same number creates a fresh non-follower");
-        SelectPet(Member(2));
-        ClickRow((ToolStripMenuItem)CompanionManagementMenu().DropDownItems["sendBackCompanion"]);
-        SelectPet(Member(0));
+        SendBackIndependent(4);
+        ExpectRole(Member(2), "队外", "joinFleet", "|", "sendBackCompanion");
+        SendBackIndependent(2);
         ConfirmEndFleet(Member(0), true);
         CheckSendBackFleetTail();
         SelectPet(Member(0));
@@ -1187,9 +1315,9 @@ internal static partial class MovementCheck
         CheckRepeatTail(new[] { 3, 0, 1 });
         SelectPet(Member(0));
         NamedCommand("toggleFleetGatheringLast");
-        ExpectRole(Member(3), "队首 1/3 · 舰队已解散", "toggleFleetGatheringFirst", "addMembers", "fleetFollowStyle", "fleetManagement", "directFleetGhost", "|", "leaveFleet", "sendBackCompanion");
-        ExpectRole(Member(0), "队员 2/3 · 舰队已解散", "toggleFleetGatheringFirst", "removeFleetTail", "sendBackFleetTail", "fleetFollowStyle", "fleetManagement", "directFleetGhost");
-        ExpectRole(Member(1), "队员 3/3 · 舰队已解散", "toggleFleetGatheringFirst", "fleetFollowStyle", "fleetManagement", "directFleetGhost", "|", "leaveFleet", "sendBackCompanion");
+        ExpectRole(Member(3), "队首 1/3 · 舰队已散开", "toggleFleetGatheringFirst", "addMembers", "fleetFollowStyle", "fleetManagement", "directFleetGhost", "|", "leaveFleet", "sendBackCompanion");
+        ExpectRole(Member(0), "队员 2/3 · 舰队已散开", "toggleFleetGatheringFirst", "removeFleetTail", "sendBackFleetTail", "fleetFollowStyle", "fleetManagement", "directFleetGhost");
+        ExpectRole(Member(1), "队员 3/3 · 舰队已散开", "toggleFleetGatheringFirst", "fleetFollowStyle", "fleetManagement", "directFleetGhost", "|", "leaveFleet", "sendBackCompanion");
         ToggleMember(Member(0));
         ExpectRole(Member(0), "队外", "joinFleet", "removeFleetTail", "sendBackFleetTail");
         var outsideTail = MenuRow("removeFleetTail");

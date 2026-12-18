@@ -7,7 +7,11 @@
     {"action": "e2Stool", "form": "white", "label": "三人合体", "chapter": 2},
     {"action": "e2ButlerGreeting", "chapter": 2, "form": "white", "label": "换下管家服"},
     {"action": "e2BattleIntro", "label": "进入战斗", "form": "white", "chapter": 2},
-    {"action": "e2TeacupRide", "label": "旋转茶杯", "chapter": 2, "form": "white"}
+    {"action": "e2TeacupRide", "label": "旋转茶杯", "chapter": 2, "form": "white"},
+    {"action": "e2Victory", "label": "战斗胜利", "chapter": 2, "form": "white", "appendToMenu": true},
+    {"action": "e2HealingPrayer", "label": "治疗祷言", "chapter": 2, "form": "white", "appendToMenu": true},
+    {"action": "e2Lullaby", "label": "摇篮曲（唱歌）", "chapter": 2, "form": "white", "appendToMenu": true},
+    {"action": "dailyWhiteGiggle", "label": "捂嘴笑", "chapter": 2, "form": "white", "appendToMenu": true}
   ],
   "actions": {
     "e2CottonTalk": ["e2CottonTalkChat"],
@@ -17,7 +21,11 @@
     "e2Stool": ["e2StoolReveal", "e2StoolReach0", "e2StoolReach1", "e2StoolReach2", "e2StoolReach3", "e2StoolReach4", "e2StoolDrop0", "e2StoolDrop1", "e2StoolDrop2", "e2StoolDrop3", "e2StoolLatch", "e2StoolGrab", "e2StoolArms", "e2StoolLeap0", "e2StoolLeap1", "e2StoolLeap2", "e2StoolLeap3", "e2StoolLeap4", "e2StoolLeap5", "e2StoolLand"],
     "e2ButlerGreeting": ["butlerReady", "butlerTurn0", "butlerTurn1", "butlerTurn2", "butlerTurn3", "butlerTurn4", "butlerTurn5", "butlerTurn6", "butlerTurn7", "butlerPose"],
     "e2BattleIntro": ["e2DrawWeapon", "e2BattleReady"],
-    "e2TeacupRide": ["teacupTurn"]
+    "e2TeacupRide": ["teacupTurn"],
+    "e2Victory": ["e2VictoryBattle", "e2VictoryPose", "e2VictoryTurn", "e2VictoryStep", "e2VictoryStand"],
+    "e2HealingPrayer": ["e2HealingPrayerCharge", "e2HealingPrayerCast", "e2HealingPrayerSettle"],
+    "e2Lullaby": ["e2LullabyReady", "e2LullabySing", "e2LullabyRest"],
+    "dailyWhiteGiggle": ["dailyWhiteLaugh"]
   },
   "animations": {
     "e2CottonTalkChat": {"sprite": "spr_ralsei_cotton_talk", "frames": [0, 1, 0, 1, 0, 1, 0, 1], "frameTicks": [10, 10, 10, 10, 10, 10, 10, 10], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "offsetX": -4, "offsetY": 3, "props": [{"sprite": "spr_cutscene_15_susie_cotton_candy", "x": 40, "y": -3, "frame": 0, "frames": [0, 1, 2, 3, 0, 1, 2, 3], "behind": true}], "fadeInTicks": 6, "fadeOutTicks": 6, "sceneCanvas": true},
@@ -74,6 +82,18 @@
     "e2StoolLand": {"sprite": "spr_cutscene_10_ralsei_splat", "frames": [0], "frameTicks": [33], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -14, "offsetY": 8, "props": [{"sprite": "spr_cutscene_10_susie_kris_t_pose_back", "x": -3, "y": -25, "frame": 0}], "fadeOutTicks": 6, "sceneCanvas": true, "sound": "snd_splat"},
     "e2DrawWeapon": {"sprite": "spr_ralsei_battleintro", "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "frameTicks": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "speed": 1, "minLoops": 1, "maxLoops": 1, "sceneCanvas": true, "offsetY": -3},
     "e2BattleReady": {"sprite": "spr_ralsei_idle_ch2", "frames": [0, 1, 2, 3, 4], "frameTicks": [4, 4, 4, 4, 4], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "sceneCanvas": true, "offsetY": -3},
+    "e2VictoryBattle": {"sprite": "spr_ralsei_idle_ch2", "frames": [0, 1], "frameTicks": [4, 4], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -5, "offsetY": -3, "fadeInTicks": 4, "sceneCanvas": true},
+    "e2VictoryPose": {"sprite": "spr_ralsei_victory", "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "frameTicks": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -5, "offsetY": -3, "sceneCanvas": true},
+    "e2VictoryTurn": {"sprite": "spr_ralsei_victory", "frames": [17], "frameTicks": [3], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -3, "offsetY": -2, "sceneCanvas": true},
+    "e2VictoryStep": {"sprite": "spr_ralsei_victory", "frames": [18], "frameTicks": [3], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -1, "offsetY": -1, "sceneCanvas": true},
+    "e2VictoryStand": {"sprite": "spr_ralsei_victory", "frames": [19, 20], "frameTicks": [3, 18], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "fadeOutTicks": 4, "sceneCanvas": true},
+    "e2HealingPrayerCharge": {"sprite": "spr_ralsei_spellready", "frames": [0, 1, 2, 3], "frameTicks": [5, 5, 5, 5], "speed": 1, "minLoops": 2, "maxLoops": 2, "offsetX": -5, "offsetY": -3, "fadeInTicks": 4, "sceneCanvas": true},
+    "e2HealingPrayerCast": {"sprite": "spr_ralsei_spell", "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "frameTicks": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -5, "offsetY": -3, "sceneCanvas": true},
+    "e2HealingPrayerSettle": {"sprite": "spr_ralsei_idle_ch2", "frames": [0, 1, 2], "frameTicks": [4, 4, 4], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "offsetX": -5, "offsetY": -3, "fadeOutTicks": 4, "sceneCanvas": true},
+    "e2LullabyReady": {"sprite": "spr_ralsei_sing_ready", "frames": [0], "frameTicks": [10], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -4, "offsetY": -3, "fadeInTicks": 4, "sceneCanvas": true},
+    "e2LullabySing": {"sprite": "spr_ralsei_sing", "frames": [0, 1, 2], "frameTicks": [5, 5, 5], "speed": 1, "minLoops": 4, "maxLoops": 4, "offsetX": -4, "offsetY": -3, "sceneCanvas": true},
+    "e2LullabyRest": {"sprite": "spr_ralsei_sing_ready", "frames": [0], "frameTicks": [13], "speed": 1, "minLoops": 1, "maxLoops": 1, "holdFinalFrame": false, "offsetX": -4, "offsetY": -3, "fadeOutTicks": 4, "sceneCanvas": true},
+    "dailyWhiteLaugh": {"sprite": "spr_ralsei_laugh", "frames": [0, 1, 0, 1, 0, 1, 0], "frameTicks": [5, 5, 5, 5, 5, 5, 12], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetY": 3, "holdFinalFrame": false, "sceneCanvas": true},
     "butlerReady": {"sprite": "spr_cutscene_20_ralsei_walk_right_butler", "frames": [0], "frameTicks": [16], "minLoops": 1, "maxLoops": 1, "speed": 1, "sceneCanvas": true},
     "butlerTurn0": {"sprite": "spr_ralsei_walk_down", "frames": [0], "frameTicks": [2], "minLoops": 1, "maxLoops": 1, "speed": 1, "sceneCanvas": true, "offsetY": -2, "sound": "snd_swing"},
     "butlerTurn1": {"sprite": "spr_ralsei_walk_left", "frames": [0], "frameTicks": [2], "minLoops": 1, "maxLoops": 1, "speed": 1, "sceneCanvas": true, "offsetY": -2},
@@ -122,6 +142,11 @@
     "spr_cutscene_20_ralsei_walk_down_butler": "16b0232cdaeb8b9867cd3d1bd97c49205d6a9d530b8a8465d55d1d85113a73ee",
     "spr_ralsei_battleintro": "e9b6f8a3fd9f38c56a70593db3fac2f760b419f501da6e7621367360886f8d5f",
     "spr_ralsei_idle_ch2": "1f3935d38f10dd70f619b5d024d5b50b647950a7d6bfd95df934af656ffb9958",
+    "spr_ralsei_victory": "aed475ca08a7efea4179ab041b48936f987c3707577fdbbe9f58bc7dc4cadeeb",
+    "spr_ralsei_spellready": "03f91da362d7997fd447f55f34195c81e22e04f0593d01ba4b0823897716f8f9",
+    "spr_ralsei_spell": "c9ee0613db996f7bcb08e6d3bd1b39eff1c9da318cd7dd7ce8ece2d4ce237a2e",
+    "spr_ralsei_sing": "06fdd814b6727764eb86f38e99ca4c1ac505da415d33bf0a90e07b6abd66f5b5",
+    "spr_ralsei_sing_ready": "9771a1214c56bd0e2cdaa0473a69c1baeec1eb75a828f437f42b5a49b0e3140c",
     "spr_teacup_ralsei": "e10ebbe90ac83cbcf21972694a3bd6d5f5bbdba15928b4fd29498c318d782984"
   }
 }

@@ -29,7 +29,14 @@ namespace RalseiPet
         {
             get { return config.multiplayerEnabled && FollowingMouse ? FleetGhostEnabled : saved.ghostMode; }
         }
-        internal void InviteCompanion() { companionRoster.Invite(this); }
+        internal void InviteCompanion()
+        {
+            if (config.multiplayerEnabled) { companionRoster.Invite(this); return; }
+            SetCompanionMode(true);
+            // Enabling the mode may already have restored a saved roster.
+            if (!config.multiplayerEnabled || companionRoster.SavedCompanionCount > 0) return;
+            if (companionRoster.Invite(this) == null) SetCompanionMode(false);
+        }
         internal void SendBackCompanion() { if (IsInvitedCompanion && !closing) Close(); }
         internal void ExitApplication()
         {
@@ -154,25 +161,34 @@ namespace RalseiPet
                 rosterPath = Path.Combine(root, "data", "companions.json");
             }
 
+            internal int SavedCompanionCount { get { return Array.FindAll(profiles, state => state != null).Length; } }
+            internal bool RosterUnreadable { get; private set; }
+
             internal void LoadProfiles()
             {
-                if (!PrimaryCompanion.config.multiplayerEnabled)
-                {
-                    fleetMembers.Clear();
-                    PrimaryCompanion.saved.isFollowingMouse = PrimaryCompanion.saved.soloFollowEnabled;
-                    return;
-                }
+                // Solo mode needs the saved count for its restore command, but must
+                // leave the dormant fleet order and personal settings untouched.
+                RosterUnreadable = false;
                 foreach (string path in new[] { rosterPath, rosterPath + ".bak" })
                 {
                     try
                     {
                         if (!File.Exists(path)) continue;
+                        RosterUnreadable = true;
                         PetState[] states = Json.Read<PetState[]>(path);
                         if (states == null) continue;
+                        Array.Clear(profiles, 0, profiles.Length);
                         Array.Copy(states, profiles, Math.Min(states.Length, profiles.Length));
+                        RosterUnreadable = false;
                         break;
                     }
                     catch (Exception) { /* Try the last successfully replaced roster. */ }
+                }
+                if (!PrimaryCompanion.config.multiplayerEnabled)
+                {
+                    fleetMembers.Clear();
+                    PrimaryCompanion.saved.isFollowingMouse = PrimaryCompanion.saved.soloFollowEnabled;
+                    return;
                 }
                 foreach (PetState profile in profiles)
                     if (profile != null) profile.Normalize(PrimaryCompanion.config.defaultScale);
@@ -234,7 +250,7 @@ namespace RalseiPet
 
             internal PetWindow Invite(PetWindow inviter)
             {
-                if (!PrimaryCompanion.config.multiplayerEnabled || PrimaryCompanion.closing) return null;
+                if (!PrimaryCompanion.config.multiplayerEnabled || PrimaryCompanion.closing || RosterUnreadable) return null;
                 int index = -1;
                 for (int i = 0; i < profiles.Length; i++)
                 {
