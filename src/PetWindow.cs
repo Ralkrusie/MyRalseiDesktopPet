@@ -92,7 +92,7 @@ namespace RalseiPet
             config = IsInvitedCompanion ? companionRoster.PrimaryCompanion.config : PetConfig.Load(root);
             fadeAlpha = fadeFrom = fadeTarget = shownAlpha = config.DisplayAlpha(100);
             assets = IsInvitedCompanion ? companionRoster.PrimaryCompanion.assets : new AssetBank(root, config);
-            saved = initialState ?? PetState.Load(statePath, config.defaultScale);
+            saved = initialState ?? PetState.Load(statePath, config);
             if (!IsInvitedCompanion) companionRoster.LoadProfiles();
             ResetScheduler();
             if (tracing)
@@ -124,6 +124,7 @@ namespace RalseiPet
                 {
                     PollPointerLock();
                     TickFollowOpacity();
+                    UpdatePetWindowOrder();
                 }
                 TickAnimation();
             };
@@ -166,6 +167,11 @@ namespace RalseiPet
         protected override void OnPaint(PaintEventArgs e) { }
         protected override void WndProc(ref Message m)
         {
+            if (m.Msg == RefreshHostWindows)
+            {
+                ApplyHostChanges();
+                return;
+            }
             if (m.Msg == 0x00FF && cursorLockDetector != null)
                 cursorLockDetector.ObserveRawMouse(m.LParam); // WM_INPUT still needs default processing.
             if (m.Msg == EnableObsMessage && !IsInvitedCompanion && !closing)
@@ -661,6 +667,7 @@ namespace RalseiPet
                 return;
             }
             closing = true; timer.Stop();
+            DetachFromWindow();
             if (!IsInvitedCompanion) companionRoster.CloseCompanions();
             if (config.EventFor(action) != null) StopAction("exit");
             if (!IsInvitedCompanion || companionRoster.HasProfile(companionSlot)) SaveState();
@@ -671,6 +678,7 @@ namespace RalseiPet
             if (disposing)
             {
                 closing = true;
+                DetachFromWindow();
                 CancelSocialGreeting();
                 if (obsOverlay != null) { obsOverlay.Dispose(); obsOverlay = null; }
                 if (!IsInvitedCompanion) companionRoster.CloseCompanions();

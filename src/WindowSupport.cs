@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,8 +11,11 @@ namespace RalseiPet
     internal sealed class WindowSupport
     {
         const int ExtendedFrameBounds = 9, Cloaked = 14;
-        const int ExStyle = -20, ToolWindow = 0x80, NoActivate = 0x08000000, Transparent = 0x20;
+        const int ExStyle = -20, Topmost = 0x8, ToolWindow = 0x80, NoActivate = 0x08000000, Transparent = 0x20;
         const uint RootWindow = 2;
+        // NOSIZE | NOMOVE | NOACTIVATE | NOOWNERZORDER | ASYNCWINDOWPOS.
+        // A slow application on another input queue must not block the pet's UI.
+        const uint ReorderOnly = 0x1 | 0x2 | 0x10 | 0x200 | 0x4000;
 
         [StructLayout(LayoutKind.Sequential)]
         struct Rect
@@ -31,14 +35,99 @@ namespace RalseiPet
 
         readonly IntPtr window;
         readonly uint thread, process;
+        internal IntPtr Host { get { return window; } }
+        internal uint HostThread { get { return thread; } }
         readonly double fraction;
         Point probe;
+        bool? topmostBeforePin;
+        IntPtr lastAbove;
 
         WindowSupport(IntPtr window, int x, Rect frame)
         {
             this.window = window;
             thread = GetWindowThreadProcessId(window, out process);
             fraction = (double)(x - frame.left) / (frame.right - frame.left);
+        }
+
+        bool IsCurrent()
+        {
+            uint owner;
+            return thread != 0 && GetWindowThreadProcessId(window, out owner) == thread && owner == process;
+        }
+
+        internal bool IsTopmost { get { return (Native.GetWindowLong(window, ExStyle) & Topmost) != 0; } }
+        internal bool PinsWindow { get { return topmostBeforePin.HasValue; } }
+        internal bool SameHost(WindowSupport other)
+        {
+            return other != null && window == other.window && thread == other.thread && process == other.process;
+        }
+
+        internal void SetPinned(bool enabled, WindowSupport otherPin)
+        {
+            if (enabled == PinsWindow) return;
+            if (enabled)
+            {
+                if (!IsCurrent()) return;
+                // All requests on the same host inherit the state from before the first one.
+                // A new request also raises an already pinned host without activating it.
+                bool original = otherPin == null ? IsTopmost : otherPin.topmostBeforePin.Value;
+                if (Native.SetWindowPos(window, new IntPtr(-1), 0, 0, 0, 0, ReorderOnly))
+                    topmostBeforePin = original;
+            }
+            else
+            {
+                bool restore = otherPin == null && !topmostBeforePin.Value;
+                topmostBeforePin = null;
+                // Do not skip the restore if an asynchronous raise is still queued.
+                if (restore && IsCurrent())
+                    Native.SetWindowPos(window, new IntPtr(-2), 0, 0, 0, 0, ReorderOnly);
+            }
+        }
+
+        internal IntPtr VisibleTopmostHost
+        {
+            get { return IsCurrent() && IsTopmost && IsWindowVisible(window) && !IsIconic(window) ? window : IntPtr.Zero; }
+        }
+
+        internal bool PinnedOrderChanged()
+        {
+            if (!PinsWindow) return false;
+            // A host can raise itself without activating or moving. Sample just
+            // its neighbour to avoid enumerating every window on each tick.
+            IntPtr above = Native.GetWindow(window, 3 /* GW_HWNDPREV */);
+            if (above == lastAbove) return false;
+            lastAbove = above;
+            return true;
+        }
+
+        internal static void KeepAbove(ICollection<IntPtr> overlays, HashSet<IntPtr> hosts)
+        {
+            if (overlays.Count == 0 || hosts.Count == 0) return;
+            // Snapshot the current order before moving anything. Only pets below
+            // the frontmost host need repair, in their existing front-to-back order.
+            IntPtr previous = IntPtr.Zero;
+            List<IntPtr> covered = null;
+            int remaining = overlays.Count;
+            Native.EnumWindows(delegate(IntPtr handle, IntPtr unused) {
+                if (overlays.Contains(handle))
+                {
+                    if (covered != null) covered.Add(handle);
+                    remaining--;
+                }
+                if (covered == null)
+                {
+                    if (hosts.Contains(handle)) covered = new List<IntPtr>();
+                    else previous = handle;
+                }
+                return remaining > 0;
+            }, IntPtr.Zero);
+            if (covered == null || covered.Count == 0) return;
+            // Keep unrelated topmost windows and menus in front. Never activate
+            // a pet or change the relative order of the applications underneath.
+            if (previous == IntPtr.Zero || (Native.GetWindowLong(previous, ExStyle) & Topmost) == 0)
+                previous = new IntPtr(-1);
+            foreach (IntPtr overlay in covered)
+                if (Native.SetWindowPos(overlay, previous, 0, 0, 0, 0, ReorderOnly)) previous = overlay;
         }
 
         static bool VisibleFrame(IntPtr handle, out Rect frame)
@@ -127,19 +216,20 @@ namespace RalseiPet
             return result;
         }
 
-        internal enum AnchorState { Closed, Hidden, Visible }
+        internal enum AnchorState { Closed, Hidden, Unavailable, Visible }
 
         // An unusable position is temporary. Only a destroyed or reused HWND
         // invalidates the binding and its relative position on the original host.
         internal AnchorState GetAnchor(int scale, int hangDrop, bool checkExposure, Predicate<IntPtr> ignore, out Point feet)
         {
             feet = Point.Empty;
-            uint owner;
             Rect frame;
-            if (GetWindowThreadProcessId(window, out owner) != thread || owner != process)
-                return AnchorState.Closed;
-            if (!CanAttach(window) || !VisibleFrame(window, out frame) || !Place(frame, scale, hangDrop, out feet) ||
-                (checkExposure && !IsExposed(ignore))) return AnchorState.Hidden;
+            if (!IsCurrent()) return AnchorState.Closed;
+            if (!CanAttach(window)) return AnchorState.Hidden;
+            // A moving edge may briefly be outside the work area or race a hit test.
+            // Unlike minimization or a hidden host, this needs a second look.
+            if (!VisibleFrame(window, out frame) || !Place(frame, scale, hangDrop, out feet) ||
+                (checkExposure && !IsExposed(ignore))) return AnchorState.Unavailable;
             return AnchorState.Visible;
         }
 

@@ -89,6 +89,28 @@ namespace RalseiPet
             catch (InvalidDataException) { rejected = true; }
             Check(rejected, "New solo settings reject conflicting menu and follow shortcuts");
         }
+        static void TestWindowDefaults(string root, string path)
+        {
+            var fields = Json.Read<Dictionary<string, object>>(Path.Combine(root, "pet.config.json"));
+            fields.Remove("windowPinEnabled");
+            fields.Remove("defaultWindowPinEnabled");
+            fields.Remove("defaultWindowSnapEnabled");
+            var defaults = PetConfig.LoadText(root, Json.Encode(fields), true);
+            Check(!defaults.defaultWindowPinEnabled && !defaults.defaultWindowSnapEnabled,
+                "Legacy configurations leave window snapping and pinning off");
+            fields["windowPinEnabled"] = true;
+            var migrated = PetConfig.LoadText(root, Json.Encode(fields), true);
+            Check(migrated.defaultWindowPinEnabled && !migrated.defaultWindowSnapEnabled,
+                "The old global pin switch becomes a new-pet default without enabling snapping");
+            fields["defaultWindowPinEnabled"] = false;
+            Check(PetConfig.MigrateWindowPin(fields) && !fields.ContainsKey("windowPinEnabled") &&
+                !(bool)fields["defaultWindowPinEnabled"], "An explicit pin default wins and the old global key is removed");
+            migrated.defaultWindowSnapEnabled = true;
+            var primary = PetState.Load(path, migrated);
+            var guest = new PetState(migrated);
+            Check(primary.windowSnapEnabled && primary.windowPinEnabled && guest.windowSnapEnabled && guest.windowPinEnabled,
+                "Fresh primary and invited pets share the configured window defaults");
+        }
         static void TestObsOverlay()
         {
             var primary = System.Windows.Forms.Screen.PrimaryScreen;
@@ -144,6 +166,7 @@ namespace RalseiPet
                 PetConfig config = PetConfig.Load(root);
                 TestCursorLock();
                 TestFollowShortcut(root);
+                TestWindowDefaults(root, tempState);
                 TestWindClock(config);
                 TestUpWindPoses();
                 Clip varied = new Clip { frames = new[] { 1, 0, 1 }, frameTicks = new[] { 3.0, 9.0, 6.0 }, speed = 2 };
@@ -247,7 +270,7 @@ namespace RalseiPet
                         Check(mirrored, "Hover frame " + i + " mirrors original pixels around a stable center");
                     }
                 }
-                TestInitialFavorites(tempState);
+                TestInitialProfile(tempState);
                 Json.WriteAtomic(tempState, new PetState { x = -300, y = 240, scale = 6, form = "black", positioned = true });
                 PetState roundtrip = PetState.Load(tempState, 4);
                 Check(roundtrip.x == -300 && roundtrip.y == 240 && roundtrip.scale == 6 && roundtrip.form == "black", "Position including negative monitor coordinates, scale and form round-trip");
@@ -292,13 +315,16 @@ namespace RalseiPet
         static PetConfig Clone(PetConfig config)
         { return new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<PetConfig>(Json.Encode(config)); }
 
-        static void TestInitialFavorites(string path)
+        static void TestInitialProfile(string path)
         {
             var state = PetState.Load(path, 4);
             Check(state.favoriteAnimations.Count == 6 && new PetState().favoriteAnimations.Count == 0,
                 "Only the first primary profile starts with shared favorites");
             Json.WriteAtomic(path, new { form = "black" });
-            Check(PetState.Load(path, 4).favoriteAnimations.Count == 0, "Legacy saves without favorites remain empty");
+            var legacy = PetState.Load(path, new PetConfig { defaultScale = 4, defaultWindowPinEnabled = true, defaultWindowSnapEnabled = true });
+            Check(!legacy.windowPinEnabled && !legacy.windowSnapEnabled, "New defaults leave existing pets unchanged");
+            Check(legacy.favoriteAnimations.Count == 0, "Legacy saves without favorites remain empty");
+            state.windowPinEnabled = true;
             state.favoriteAnimations.Clear();
             state.favoriteAnimations.Add("wave");
             Json.WriteAtomic(path, state);
@@ -306,8 +332,10 @@ namespace RalseiPet
             Json.WriteAtomic(path, state);
             Check(PetState.Load(path, 4).favoriteAnimations.Count == 0, "Cleared favorites stay empty across restarts");
             File.WriteAllText(path, "{");
-            var recovered = PetState.Load(path, 4).favoriteAnimations;
-            Check(recovered.Count == 1 && recovered[0] == "wave", "Backup recovery keeps only the saved favorites");
+            var recovered = PetState.Load(path, 4);
+            Check(recovered.windowPinEnabled && !recovered.windowSnapEnabled, "Backup recovery preserves individual window preferences");
+            Check(recovered.favoriteAnimations.Count == 1 && recovered.favoriteAnimations[0] == "wave",
+                "Backup recovery keeps only the saved favorites");
         }
 
         static void TestUpWindPoses()

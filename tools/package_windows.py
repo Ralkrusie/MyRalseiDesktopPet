@@ -21,7 +21,9 @@ def guide_text(profile):
 
 def package():
     profile = json.loads((ROOT / "pet.config.json").read_text(encoding="utf-8-sig"))
-    profile.update(obsEnabled=False, showObsMenu=False)
+    profile.pop("windowPinEnabled", None)
+    profile.update(obsEnabled=False, showObsMenu=False,
+                   defaultWindowSnapEnabled=True, defaultWindowPinEnabled=True)
     with TemporaryDirectory(dir=ROOT) as stage:
         target = Path(stage) / ARCHIVE.name
         with ZipFile(target, "w", ZIP_DEFLATED) as bundle:

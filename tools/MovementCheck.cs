@@ -219,10 +219,11 @@ internal static partial class MovementCheck
             Check(sizes.All(item => item.Text.Contains("（默认）") == ((int)item.Tag == config.defaultScale) &&
                 item.Checked == ((int)item.Tag == scale)), "Reload updates the default size label and keeps the active scale checked");
             var movement = Find(menu.Items, "活动与落点");
-            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 6 &&
+            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 7 &&
                 movement.DropDownItems["windowSnap"] is ToolStripMenuItem &&
+                movement.DropDownItems["windowPin"] is ToolStripMenuItem &&
                 !movement.DropDownItems.Cast<ToolStripItem>().Any(i => i.Text.Contains("几步") || i.Text.Contains("悬浮")),
-                "Movement menu offers three activity modes, two landing commands and window snapping");
+                "Movement menu offers three activity modes, two landing commands, snapping and host pinning");
             menu.Close();
             Move("附近散步");
             var activeLeg = Read<object>("leg");

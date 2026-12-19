@@ -92,6 +92,8 @@ namespace RalseiPet
     public sealed class PetConfig
     {
         public bool multiplayerEnabled { get; set; }
+        public bool defaultWindowSnapEnabled { get; set; }
+        public bool defaultWindowPinEnabled { get; set; }
         public bool obsEnabled { get; set; }
         public bool showObsMenu { get; set; }
         public int defaultScale { get; set; }
@@ -194,10 +196,21 @@ namespace RalseiPet
         {
             return LoadText(root, File.ReadAllText(Path.Combine(root, "pet.config.json")), true);
         }
+        internal static bool MigrateWindowPin(Dictionary<string,object> fields)
+        {
+            object oldGlobal;
+            if (!fields.TryGetValue("windowPinEnabled", out oldGlobal)) return false;
+            if (!fields.ContainsKey("defaultWindowPinEnabled")) fields["defaultWindowPinEnabled"] = oldGlobal;
+            fields.Remove("windowPinEnabled");
+            return true;
+        }
         internal static PetConfig LoadText(string root, string text, bool readExisting = false)
         {
-            PetConfig c = new JavaScriptSerializer().Deserialize<PetConfig>(text);
-            Require(c != null, "配置为空。");
+            var serializer = new JavaScriptSerializer();
+            var fields = serializer.DeserializeObject(text) as Dictionary<string,object>;
+            Require(fields != null, "配置为空。");
+            MigrateWindowPin(fields);
+            PetConfig c = serializer.ConvertToType<PetConfig>(fields);
             // Older solo settings never validated the unused fleet shortcut. Keep the
             // existing menu binding and supply a usable follow shortcut on upgrade.
             MenuKey parsed;
@@ -368,6 +381,14 @@ namespace RalseiPet
     public sealed class PetState
     {
         public PetState() { automaticIdle = true; windEnabled = true; autoGreetEnabled = true; movementMode = Walking.Still; favoriteAnimations = new List<string>(); }
+        // Only brand-new profiles use these defaults. Deserialization keeps each pet's choices.
+        internal PetState(PetConfig config) : this()
+        {
+            form = "white";
+            scale = config.defaultScale;
+            windowSnapEnabled = config.defaultWindowSnapEnabled;
+            windowPinEnabled = config.defaultWindowPinEnabled;
+        }
         FollowStyle selectedStyle = FollowStyle.Spring;
         public FollowStyle fleetFollowStyle
         {
@@ -377,6 +398,7 @@ namespace RalseiPet
         public bool windEnabled { get; set; }
         public bool edgeClockwise { get; set; }
         public bool windowSnapEnabled { get; set; }
+        public bool windowPinEnabled { get; set; }
         public bool autoGreetEnabled { get; set; }
         public string movementMode { get; set; }
         public bool isFollowingMouse { get; set; }
@@ -404,6 +426,10 @@ namespace RalseiPet
         public bool automaticIdle { get; set; }
         public static PetState Load(string path, int defaultScale)
         {
+            return Load(path, new PetConfig { defaultScale = defaultScale });
+        }
+        public static PetState Load(string path, PetConfig config)
+        {
             bool firstRun = true;
             foreach (string candidate in new[] { path, path + ".bak" })
             {
@@ -413,15 +439,15 @@ namespace RalseiPet
                     firstRun = false;
                     PetState s = Json.Read<PetState>(candidate);
                     if (s == null) continue;
-                    s.Normalize(defaultScale);
+                    s.Normalize(config.defaultScale);
                     return s;
                 }
                 catch (Exception) { /* Recover from interrupted or hand-edited state files. */ }
             }
-            var state = new PetState { form = "white", scale = defaultScale };
+            if (!firstRun) return new PetState { form = "white", scale = config.defaultScale };
+            var state = new PetState(config);
             // Only a new primary save gets favorites. Companions share this list.
-            if (firstRun)
-                state.favoriteAnimations.AddRange(new[] { "glasses", "ears", "wave", "e1LiftRest", "lullaby", "pirouette" });
+            state.favoriteAnimations.AddRange(new[] { "glasses", "ears", "wave", "e1LiftRest", "lullaby", "pirouette" });
             return state;
         }
         internal void Normalize(int defaultScale)

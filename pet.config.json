@@ -595,5 +595,7 @@
   },
   "menuHotkey": "Ctrl+Alt+Shift+R",
   "fleetHotkey": "Ctrl+G",
-  "menuHotkeyAllModes": true
+  "menuHotkeyAllModes": true,
+  "defaultWindowPinEnabled": true,
+  "defaultWindowSnapEnabled": true
 }

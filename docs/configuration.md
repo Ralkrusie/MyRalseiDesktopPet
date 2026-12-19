@@ -9,6 +9,8 @@
 | `obsEnabled` | false | 启动本机 OBS 浏览器源，同步所选屏幕上的桌宠。 |
 | `showObsMenu` | false | 在桌宠和托盘的一级菜单显示「OBS 采集显示器」。 |
 | `multiplayerEnabled` | false | 开启多桌宠模式，恢复已有伙伴和舰队。关闭后切回单桌宠模式，保留伙伴和舰队记录。也可在右键菜单的「伙伴管理」中切换。 |
+| `defaultWindowSnapEnabled` | false | 新建桌宠的「吸附应用窗口」初始值。下载包预设为 `true`，可在「全局设置 → 外观与声音」调整。 |
+| `defaultWindowPinEnabled` | false | 新建桌宠的「悬挂时置顶窗口」初始值。下载包预设为 `true`，可在「全局设置 → 外观与声音」调整。 |
 | `fleetHotkey` | `Ctrl+Alt+G` | 单桌宠模式下开始或停止跟随，多桌宠模式下让已有舰队「暂时散开」或「重新集合」。在「全局设置 → 快捷键」修改，两种模式共用。 |
 | `interaction.dispersalSpeedMultiplier` | 1 | 停止跟随或暂时散开时的飞行速度倍率，可设 0.1–10。两种模式共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
 | `interaction.hoverDelaySeconds` | 0.45 | 鼠标停留多久开始注视，单位为秒 |
@@ -53,7 +55,7 @@
 | `ambient.intervalSecondsMin/Max` | 45 / 120 | 两次收藏自动播放之间的安静间隔；从完成或中断后起算 |
 | `ambient.avoidRecentCount` | 1 | 尽量避开最近播放的收藏动画；吹风不计入这份记录 |
 
-「活动与落点 → 吸附应用窗口」由每只桌宠的存档字段 `windowSnapEnabled` 控制，默认关闭。窗口绑定只在本次运行期间有效。
+每只桌宠的「吸附应用窗口」和「悬挂时置顶窗口」分别保存在 `windowSnapEnabled` 和 `windowPinEnabled` 中。修改默认值不会覆盖已有桌宠和恢复的伙伴。置顶只在实际挂上时生效，窗口绑定只在本次运行期间有效。
 
 「伙伴管理 → 自动问候附近伙伴」对应每只桌宠的 `autoGreetEnabled`，默认开启。只有双方都开启时才会自动问候。关闭后仍能手动打招呼。
 

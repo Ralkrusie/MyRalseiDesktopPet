@@ -250,6 +250,7 @@ namespace RalseiPet
 
         protected override void OnHandleDestroyed(EventArgs e)
         {
+            hostRefreshPosted = false;
             if (cursorLockDetector != null) cursorLockDetector.Reset();
             ReleaseMenuShortcut();
             ReleaseFleetShortcut();

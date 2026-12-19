@@ -114,10 +114,14 @@ namespace RalseiPet
             });
             ToolStripItem recall = group.DropDownItems.Add("回到固定落点(&C)", null, delegate { Recall(); });
             group.DropDownItems.Add(new ToolStripSeparator());
-            var snap = new ToolStripMenuItem("吸附应用窗口(&W)", null, delegate { ToggleWindowSnap(); }) {
+            var snap = new ToolStripMenuItem("吸附应用窗口(&W)", null, delegate { ToggleWindowOption(pin: false); }) {
                 Name = "windowSnap", ToolTipText = "停止跟随后，拖到窗口上沿附近松手。悬挂时会看向鼠标，单击让他弹一下，拖走即可离开。"
             };
+            var pin = new ToolStripMenuItem("悬挂时置顶窗口(&T)", null, delegate { ToggleWindowOption(pin: true); }) {
+                Name = "windowPin", ToolTipText = "这只桌宠挂上去时，将应用窗口置顶。最后一只开启此项的桌宠离开后恢复原状。"
+            };
             group.DropDownItems.Add(snap);
+            group.DropDownItems.Add(pin);
             group.DropDownOpening += delegate
             {
                 string prefix = FollowingMouse ? (SyncMouse ? "鼠标锁定时：" : config.multiplayerEnabled ? "离开跟随后：" : "") : "";
@@ -133,6 +137,9 @@ namespace RalseiPet
                 snap.Checked = saved.windowSnapEnabled;
                 snap.ShortcutKeyDisplayString = windowSuspended ? "等待窗口显示" : windowSupport != null ? "悬挂中" :
                     !saved.windowSnapEnabled ? "" : FollowingMouse ? "请先停止跟随" : "拖到窗口上沿";
+                pin.Checked = saved.windowPinEnabled;
+                pin.ShortcutKeyDisplayString = !saved.windowPinEnabled ? "" : !saved.windowSnapEnabled ? "需开启吸附" :
+                    windowSupport == null ? "" : windowSupport.IsTopmost ? "已置顶" : "未能置顶";
             };
             return group;
         }

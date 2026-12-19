@@ -49,6 +49,7 @@ namespace RalseiPet
                 string original = File.ReadAllText(path);
                 // Keep extension settings and the original chapter references, as in the editor.
                 var fields = (Dictionary<string,object>)new JavaScriptSerializer().DeserializeObject(original);
+                PetConfig.MigrateWindowPin(fields);
                 if (enabled) fields["fleetHotkey"] = PetConfig.LoadText(root, original, true).fleetHotkey;
                 fields["multiplayerEnabled"] = enabled;
                 string draft = ConfigEditor.Format(fields, 0) + Environment.NewLine;
@@ -60,6 +61,7 @@ namespace RalseiPet
             }
         }
 
+        ConfigEditor settingsDialog;
         void EditConfig()
         {
             if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.EditConfig(); return; }
@@ -73,11 +75,23 @@ namespace RalseiPet
                 }, config, companionRoster.PrimaryCompanion.saved.windEnabled, SetWindEnabled, companionRoster.PrimaryCompanion.saved.automaticIdle))
                 {
                     dialog.BindPetSettings(this);
-                    if (dialog.ShowDialog(this) == DialogResult.Retry) ReloadConfig();
+                    // ShowDialog disables dragging. Keep the way out accessible even
+                    // when the user reactivates a pinned host while editing settings.
+                    foreach (PetWindow member in Companions)
+                    {
+                        var host = member.windowSupport;
+                        if (host == null || (!host.PinsWindow && !host.IsTopmost)) continue;
+                        dialog.TopMost = true;
+                        settingsDialog = dialog;
+                        break;
+                    }
+                    try { if (dialog.ShowDialog(this) == DialogResult.Retry) ReloadConfig(); }
+                    finally { settingsDialog = null; }
                 }
             }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "无法打开配置"); }
         }
+
     }
 
     internal sealed partial class ConfigEditor : Form
@@ -92,6 +106,7 @@ namespace RalseiPet
         readonly Dictionary<string,object> data;
         readonly PetConfig animationCatalog;
         string lastSaved;
+        bool pendingPinMigration;
         readonly Action<string> save;
         readonly Dictionary<string,Button> navigation = new Dictionary<string,Button>();
         readonly List<Func<bool>> edits = new List<Func<bool>>();
@@ -154,6 +169,7 @@ namespace RalseiPet
             windDraft["windEnabled"] = lastSavedWind = windEnabled;
             configPath = Path.GetFullPath(path);
             data = (Dictionary<string,object>)new JavaScriptSerializer().DeserializeObject(original);
+            pendingPinMigration = PetConfig.MigrateWindowPin(data);
             // Read chapter names and legacy defaults from the same file as the draft.
             // An invalid external edit can still be corrected using the running catalog.
             try
@@ -282,6 +298,8 @@ namespace RalseiPet
             AddMissing(data, "menuHotkeyAllModes", defaults.menuHotkeyAllModes);
             AddMissing(data, "fleetHotkey", animationCatalog.fleetHotkey);
             AddMissing(data, "multiplayerEnabled", animationCatalog.multiplayerEnabled);
+            AddMissing(data, "defaultWindowSnapEnabled", defaults.defaultWindowSnapEnabled);
+            AddMissing(data, "defaultWindowPinEnabled", defaults.defaultWindowPinEnabled);
             AddMissing(data, "obsEnabled", defaults.obsEnabled);
             AddMissing(data, "showObsMenu", defaults.showObsMenu);
             AddMissing(data, "sceneSoundsEnabled", defaults.sceneSoundsEnabled);
@@ -334,14 +352,16 @@ namespace RalseiPet
             try
             {
                 string current = Json.Encode(data);
+                bool configChanged = current != lastSaved || pendingPinMigration;
                 bool wind = (bool)windDraft["windEnabled"];
                 bool windChanged = saveWind != null && wind != lastSavedWind;
                 feedback.ForeColor = Accent;
-                if (current == lastSaved && !windChanged && !FleetSettingsChanged && !ObsDisplayChanged) { feedback.Text = "没有待保存的修改"; return; }
-                if (current != lastSaved)
+                if (!configChanged && !windChanged && !FleetSettingsChanged && !ObsDisplayChanged) { feedback.Text = "没有待保存的修改"; return; }
+                if (configChanged)
                 {
                     save(Format(data,0) + Environment.NewLine);
                     lastSaved = current;
+                    pendingPinMigration = false;
                     configApplied = true;
                 }
                 if (windChanged)
@@ -418,7 +438,7 @@ namespace RalseiPet
                     Group("菜单", data, "showObsMenu");
                     break;
                 case "外观与声音":
-                    Group("伙伴", data, "multiplayerEnabled");
+                    Group("伙伴", data, "multiplayerEnabled defaultWindowSnapEnabled defaultWindowPinEnabled");
                     var appearance = GroupCard("桌宠外观");
                     AddRow(appearance, data, "defaultScale");
                     AddRow(appearance, data, "opacityPercent");

@@ -11,7 +11,7 @@
 
 ## 制作 Windows 稳定版压缩包
 
-构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。脚本使用当前配置，只在包内关闭 OBS 和对应菜单，不带本地存档或原始导出目录。正式打包请使用发行版默认配置。
+构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。脚本以当前配置为基础，在包内关闭 OBS 和对应菜单，为新桌宠开启窗口吸附和悬挂置顶，不带本地存档或原始导出目录。正式打包请使用发行版默认配置。
 
 打包时会把配置中的快捷键填入[简明说明](quickstart.txt)，生成随包的 `使用说明.txt`。详细教程和排障步骤放在[完整手册](guide.md)中。
 

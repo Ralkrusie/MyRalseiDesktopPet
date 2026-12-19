@@ -268,8 +268,8 @@ namespace RalseiPet
                 {
                     int scale = PrimaryCompanion.config.defaultScale;
                     Point location = Walking.Window(FindSpace(inviter, scale), scale);
-                    profiles[index] = new PetState { form = "white",
-                        scale = scale, x = location.X, y = location.Y, positioned = true,
+                    profiles[index] = new PetState(PrimaryCompanion.config) {
+                        x = location.X, y = location.Y, positioned = true,
                         fleetFollowStyle = PrimaryCompanion.saved.fleetFollowStyle, fleetClickThrough = PrimaryCompanion.saved.fleetClickThrough };
                     WriteRoster();
                     recorded = true;
