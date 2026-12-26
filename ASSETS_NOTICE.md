@@ -2,7 +2,7 @@
 
 Ralsei 桌宠是非官方同人项目，与《DELTARUNE》的创作者及发行方没有隶属关系，也不代表其立场。
 
-本项目的 [MIT 许可证](LICENSE) 仅适用于项目原创代码。以下内容不在该许可范围内，相关权利归各自权利人所有。
+本项目的 [PolyForm Noncommercial License 1.0.0 和直播与视频创作额外许可](LICENSE) 只覆盖原创代码。以下内容的权利归各自权利人所有，在直播或视频中使用时也需另行确认相应权利。
 
 - 《DELTARUNE》、Ralsei 及其他原作角色的名称、形象和标识。
 - 整个 `assets/` 目录，包括原画帧、头像、图标、场景数据、字幕、音效、导出记录和元数据。
@@ -18,4 +18,4 @@ Ralsei 桌宠是非官方同人项目，与《DELTARUNE》的创作者及发行�
 
 ## Asset rights
 
-This is an unofficial fan project. The MIT license covers only the original project code. It excludes the entire `assets/` directory, characters, artwork, icons, sounds, and game-derived content wherever stored or embedded. All such rights remain with their respective holders. This project grants no permission to reuse or redistribute those materials.
+This is an unofficial fan project. The [PolyForm Noncommercial License 1.0.0 and additional permission for livestreams and videos](LICENSE) cover only the original project code. Neither grants rights to the `assets/` directory, characters, artwork, icons, sounds, or game-derived content wherever stored or embedded. All such rights remain with their respective holders.

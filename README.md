@@ -21,6 +21,10 @@
 
 ## 许可证与素材
 
-本项目的原创代码采用 [MIT 许可证](LICENSE)。你可以修改、商用和分发这些代码，复制或分发代码或其实质性部分时请保留版权和许可声明。
+本项目的原创代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。你可以出于非商业目的使用、修改和分享代码。分发代码或程序时，即使只分发一部分，也须附上许可全文或[官方链接](https://polyformproject.org/licenses/noncommercial/1.0.0)，并保留以 `Required Notice:` 开头的声明。
 
-这是非官方同人项目。Ralsei 等角色、`assets/` 目录及嵌入程序的原作素材均不在 MIT 许可范围内，相关权利归各自权利人所有。详见[素材权利声明](ASSETS_NOTICE.md)和[第三方软件声明](THIRD_PARTY_NOTICES.md)。
+**直播与视频创作**　根据[额外许可](LICENSE)，个人创作者可以在自己的直播、录播和视频中展示桌宠并发布这些内容，即使有平台广告、打赏或订阅收入。这项许可不包括出售软件原版或修改版，也不包括将其随付费产品分发。
+
+这是非官方同人项目。两项许可都只覆盖原创代码。使用 Ralsei 等角色、`assets/` 目录或嵌入程序的原作素材时，请另行确认相应权利。详见[素材权利声明](ASSETS_NOTICE.md)和[第三方软件声明](THIRD_PARTY_NOTICES.md)。
+
+新条款从本分支引入上述许可的提交起生效。此前已按 [MIT](https://github.com/Ralkrusie/MyRalseiDesktopPet/blob/f9c976a545646dc94760a1c50ac96139dfa66a67/LICENSE) 授予的权利不受影响。
