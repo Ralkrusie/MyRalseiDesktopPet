@@ -1,6 +1,6 @@
 # 第三方软件声明
 
-[MIT 许可证](LICENSE) 只覆盖桌宠的原创代码。第三方软件各自适用其许可条款，游戏内容另见[素材权利声明](ASSETS_NOTICE.md)。
+[PolyForm Noncommercial License 1.0.0 和直播与视频创作额外许可](LICENSE) 只覆盖桌宠的原创代码。第三方软件各自适用其许可条款，游戏内容另见[素材权利声明](ASSETS_NOTICE.md)。
 
 ## Windows 稳定版（WinForms）
 
