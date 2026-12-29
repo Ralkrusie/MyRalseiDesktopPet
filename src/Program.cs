@@ -3,6 +3,9 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyTitle("Ralsei 桌宠")]
+[assembly: System.Reflection.AssemblyProduct("Ralsei 桌宠")]
+
 namespace RalseiPet
 {
     internal static class Program

@@ -13,6 +13,18 @@ namespace RalseiPet
         }
 
         bool MenuVisible { get { return menu != null && menu.Visible; } }
+        void FindAnimation()
+        {
+            menu.Close();
+            using (var finder = new AnimationFinder(config, saved.form, SharedFavorites, ToggleSharedFavorite,
+                assets, SharedRecent, config.multiplayerEnabled ? CompanionName : "Ralsei"))
+            {
+                finder.Text = "动画图鉴 · " + (config.multiplayerEnabled ? CompanionName + " · " : "") + FormName(this);
+                if (finder.ShowDialog(this) != DialogResult.OK || closing || IsDisposed) return;
+                EndFollow(true);
+                PlayManualAnimation(finder.ActionId);
+            }
+        }
         ContextMenuStrip GetPetMenu() { return menu ?? (menu = BuildMenu()); }
 
         ContextMenuStrip BuildMenu()
@@ -30,7 +42,10 @@ namespace RalseiPet
                 if (IsInvitedCompanion && IsFleetMember && FleetMembers.Count > 1) LeaveFleet();
             }) { Name = "leaveFleet" };
             var departureSeparator = new ToolStripSeparator();
-            var sendBack = SendBackCompanionItem("sendBackCompanion");
+            var sendBack = new ToolStripMenuItem("送回这只（清除记录）(&D)", null, delegate { SendBackCompanion(); }) {
+                Name = "sendBackCompanion", Enabled = IsInvitedCompanion,
+                ToolTipText = "只关闭" + CompanionName + "并清除它的个人记录，其他伙伴和收藏保留。"
+            };
             var tail = BuildTailCommand(false);
             var sendTail = BuildTailCommand(true);
             var directAdd = BuildAddMembersMenu();
@@ -68,31 +83,30 @@ namespace RalseiPet
             followSettings.DropDownItems.Add(through);
             followSettings.DropDownOpening += delegate { through.Checked = FleetClickThrough; };
             var companions = BuildCompanionManagementMenu();
+            var recovery = RecoveryCommand();
+            recovery.Available = false;
             var obsDisplay = BuildObsDisplayMenu();
             result.Items.AddRange(new ToolStripItem[] {
                 identity, dismissMenu, new ToolStripSeparator(), followMouse, followSettings, first, join, directAdd, tail, sendTail, last, styles, manager, fleetGhost,
                 departureSeparator, leave, sendBack,
                 new ToolStripSeparator(), scenes, favorites, BuildMovementMenu(), appearance,
-                new ToolStripSeparator(), companions, obsDisplay, settings,
+                new ToolStripSeparator(), companions, recovery, obsDisplay, settings,
                 new ToolStripMenuItem("退出桌宠程序(&X)", null, delegate { ExitApplication(); }) { Name = "exitApplication" }
             });
             foreach (ToolStripItem item in result.Items)
                 if (item is ToolStripMenuItem) item.Padding = new Padding(2, 4, 2, 4);
-            result.Opening += delegate(object sender, CancelEventArgs e)
+            Action refreshCommands = delegate
             {
-                if (!Enabled || closing || SwitchingForm || clicks.Pressed) { e.Cancel = true; return; }
-                menuFollowPointer = pointerPosition();
-                attention.Reset(); clicks.Clear();
                 bool member = IsFleetMember, head = IsFleetHead;
                 first.Available = member && (head || FleetDispersed);
                 last.Available = member && !head && !FleetDispersed;
-                identity.Available = companions.Available = config.multiplayerEnabled;
+                identity.Available = config.multiplayerEnabled;
                 obsDisplay.Available = config.showObsMenu;
                 followMouse.Available = followSettings.Available = !config.multiplayerEnabled;
                 styles.ShortcutKeyDisplayString = followSettings.ShortcutKeyDisplayString = FollowSettingsSummary;
                 join.Available = config.multiplayerEnabled && !member;
                 join.Text = (FleetMembers.Count == 0 ? "跟随鼠标" : "加入队尾") + "(&K)";
-                departureSeparator.Available = sendBack.Available = member && IsInvitedCompanion;
+                departureSeparator.Available = sendBack.Available = config.multiplayerEnabled && IsInvitedCompanion;
                 leave.Available = member && IsInvitedCompanion && FleetMembers.Count > 1;
                 leave.ToolTipText = head && FleetMembers.Count > 1 ? FleetMembers[1].CompanionName + " 将接任队首。" : "";
                 directAdd.Available = head;
@@ -100,6 +114,18 @@ namespace RalseiPet
                 styles.Available = manager.Available = member;
                 fleetGhost.Available = member;
                 RefreshFleetMenu();
+            };
+            // A first invitation can switch modes while the submenu is still in use.
+            // Wait until the pointer leaves it before changing the parent layout.
+            companions.DropDownClosed += delegate {
+                if (result.Visible && identity.Available != config.multiplayerEnabled) refreshCommands();
+            };
+            result.Opening += delegate(object sender, CancelEventArgs e)
+            {
+                if (!Enabled || closing || SwitchingForm || clicks.Pressed) { e.Cancel = true; return; }
+                menuFollowPointer = pointerPosition();
+                attention.Reset(); clicks.Clear();
+                refreshCommands();
                 white.Checked = saved.form == "white"; black.Checked = !white.Checked;
                 foreach (ToolStripMenuItem size in sizes.DropDownItems)
                 {
@@ -120,9 +146,10 @@ namespace RalseiPet
             get
             {
                 int pos = FleetMembers.IndexOf(this);
-                if (pos < 0) return CompanionName + (FleetMembers.Count > 0 ? " · 舰队外" : "") + " · 自由活动";
-                return CompanionName + (pos == 0 ? " · 队首 " : " · 队员 ") + (pos + 1) + "/" + FleetMembers.Count +
-                    (FleetManuallyDispersed ? " · 舰队已解散" : PointerLocked ? " · 鼠标锁定，" + ActivityName(saved.movementMode) : " · 跟随中");
+                string name = IsInvitedCompanion ? CompanionName : CompanionName + "（常驻）";
+                if (pos < 0) return name + (FleetMembers.Count > 0 ? " · 舰队外" : "") + " · 自由活动";
+                return name + (pos == 0 ? " · 队首 " : " · 队员 ") + (pos + 1) + "/" + FleetMembers.Count +
+                    (FleetManuallyDispersed ? " · 舰队已散开" : PointerLocked ? " · 鼠标锁定，" + ActivityName(saved.movementMode) : " · 跟随中");
             }
         }
 
@@ -135,7 +162,6 @@ namespace RalseiPet
             menu.Items["leaveFleet"].Enabled = IsInvitedCompanion && IsFleetMember && FleetMembers.Count > 1;
             menu.Items["addMembers"].Enabled = IsFleetHead;
             menu.Items["fleetManagement"].Enabled = IsFleetMember;
-            menu.Items["sendBackCompanion"].Enabled = IsInvitedCompanion && IsFleetMember;
             RefreshTailCommands(menu.Items);
             SetGatheringCaption((ToolStripMenuItem)menu.Items["soloFollow"], "(&K)");
             SetGatheringCaption((ToolStripMenuItem)menu.Items["toggleFleetGatheringFirst"]);
@@ -146,7 +172,7 @@ namespace RalseiPet
             var ghost = (ToolStripMenuItem)((ToolStripMenuItem)menu.Items["appearance"]).DropDownItems["ghostMode"];
             ghost.Checked = saved.ghostMode;
             ghost.Text = config.multiplayerEnabled ? "个人幽魂形态(&Y)" : "幽魂形态(&Y)";
-            ghost.ShortcutKeyDisplayString = config.multiplayerEnabled && FollowingMouse ? "离队或解散后生效" : "";
+            ghost.ShortcutKeyDisplayString = config.multiplayerEnabled && FollowingMouse ? "离队或散开后生效" : "";
             ghost.ToolTipText = config.multiplayerEnabled ? "跟随时使用舰队幽魂设置。个人幽魂可从托盘的「退出幽魂」中关闭。" : "左右键穿透。可从托盘打开菜单关闭幽魂形态。";
         }
 
@@ -184,14 +210,38 @@ namespace RalseiPet
 
         ToolStripMenuItem BuildCompanionManagementMenu()
         {
-            var group = new ToolStripMenuItem("伙伴管理(&P)") { Name = "companionManagement" };
-            var invite = new ToolStripMenuItem("邀请一位(&A)", null, delegate { InviteCompanion(); }) { Name = "inviteCompanion" };
+            var group = new FleetSubmenu("伙伴管理(&P)") { Name = "companionManagement" };
+            FleetEditItem invite = null;
+            invite = new FleetEditItem("邀请伙伴(&A)", delegate {
+                InviteCompanion();
+                // Keep the solo popup compact until it reopens. Adding rows near
+                // the screen edge would move another command under the pointer.
+                RefreshInviteCount(invite);
+                if (group.DropDownItems["greetNearby"].Available) RefreshSocialMenuItems(group);
+            }) { Name = "inviteCompanion" };
+            var restore = new ToolStripMenuItem("恢复上次的伙伴(&R)", null, delegate { SetCompanionMode(true); }) {
+                Name = "restoreCompanions", ToolTipText = "开启多桌宠模式，恢复上次的伙伴和编队。"
+            };
             var members = new ToolStripMenuItem("伙伴菜单(&M)") { Name = "companionMenus" };
-            group.DropDownItems.AddRange(new ToolStripItem[] { invite, members });
-            if (IsInvitedCompanion) group.DropDownItems.Add(SendBackCompanionItem("sendBackCompanion"));
+            var solo = new ToolStripMenuItem("切回单桌宠模式(&S)", null, delegate { SetCompanionMode(false); }) {
+                Name = "switchToSolo", ToolTipText = "只显示常驻伙伴，保留其他伙伴的设置和编队。"
+            };
+            group.DropDownItems.AddRange(new ToolStripItem[] { invite, restore, members, solo, RecoveryCommand() });
+            AddSocialMenuItems(group);
             group.DropDownOpening += delegate {
-                invite.ShortcutKeyDisplayString = Companions.Count + " / " + MaxCompanions;
-                invite.Enabled = Companions.Count < MaxCompanions;
+                bool multi = config.multiplayerEnabled;
+                int count = companionRoster.SavedCompanionCount;
+                restore.Available = !multi && count > 0;
+                restore.ShortcutKeyDisplayString = count + " 只";
+                invite.Available = !restore.Available;
+                RefreshInviteCount(invite);
+                invite.ToolTipText = companionRoster.RosterUnreadable ? "无法读取伙伴存档，请检查 data/companions.json 和备份。" :
+                    "每点一次邀请一只独立活动的伙伴，按 Esc 收起菜单。";
+                members.Available = solo.Available = multi;
+                RefreshSocialMenuItems(group);
+            };
+            members.DropDownItems.Add("载入名单");
+            members.DropDownOpening += delegate {
                 ClearMenu(members);
                 foreach (PetWindow member in Companions)
                 {
@@ -206,10 +256,11 @@ namespace RalseiPet
             return group;
         }
 
-        ToolStripMenuItem SendBackCompanionItem(string name)
+        void RefreshInviteCount(ToolStripMenuItem invite)
         {
-            return new ToolStripMenuItem("送回这只(&D)", null, delegate { SendBackCompanion(); })
-                { Name = name, ToolTipText = "送回会清除这位伙伴的个人记录。" };
+            invite.Enabled = Companions.Count < MaxCompanions && !companionRoster.RosterUnreadable;
+            invite.ShortcutKeyDisplayString = companionRoster.RosterUnreadable ? "存档无法读取" :
+                invite.Enabled ? Companions.Count + " / " + MaxCompanions : "桌面已满 " + MaxCompanions + " 只";
         }
 
         static void ClearMenu(ToolStripMenuItem group)
@@ -226,23 +277,26 @@ namespace RalseiPet
         void PopulateScenes(ToolStripMenuItem scenes)
         {
             while (scenes.DropDownItems.Count > 0) scenes.DropDownItems[0].Dispose();
-            string[] chapters = { "第一章(&A)", "第二章(&B)", "第三章(&C)", "第四章(&D)", "第五章(&E)", "其他动画" };
-            for (int index = 0; index < chapters.Length; index++)
+            foreach (int chapter in PetConfig.MenuGroups)
             {
                 ToolStripMenuItem group = null;
-                foreach (PetEvent scene in config.MenuAnimations(index == 5 ? 0 : index + 1))
+                foreach (PetEvent scene in config.MenuAnimations(chapter))
                 {
                     if (group == null)
                     {
-                        group = new AnimationGroup(chapters[index], ToggleFavorite);
+                        string label = PetConfig.MenuGroupNames[chapter];
+                        if (chapter > 0) label += "(&" + PetConfig.MenuGroupKeys[chapter] + ")";
+                        group = new AnimationGroup(label, ToggleFavorite);
                         scenes.DropDownItems.Add(group);
                     }
                     AddEventItem(group, scene);
                 }
             }
             scenes.DropDownItems.Add(new ToolStripSeparator());
+            scenes.DropDownItems.Add(new ToolStripMenuItem("动画图鉴（查找动画）(&S)…", null, delegate { FindAnimation(); })
+                { Name = "findAnimation", ToolTipText = "查找、预览、收藏动画或查看最近播放。" });
             scenes.DropDownItems.Add(Command((config.actions.ContainsKey(action) ? "停止本次动画" : "回到站姿") + "(&T)", delegate {
-                PauseWalking(); StopAction("manual-rest"); scheduler.DeferAmbient(Now); StartIdle();
+                PauseWalking(); StopManualAnimation();
             }));
             scenes.DropDownItems.Add(new ToolStripMenuItem("右键动画可收藏") { Enabled = false });
         }
@@ -267,7 +321,7 @@ namespace RalseiPet
             PopulateFavorites((ToolStripMenuItem)menu.Items["favorites"]);
         }
 
-        static void RefreshFavoriteMarks(ToolStripItemCollection items, string id, bool starred)
+        void RefreshFavoriteMarks(ToolStripItemCollection items, string id, bool starred)
         {
             foreach (ToolStripItem entry in items)
             {
@@ -278,23 +332,26 @@ namespace RalseiPet
             }
         }
 
-        static void SetFavoriteMark(ToolStripMenuItem item, bool starred)
+        void SetFavoriteMark(ToolStripMenuItem item, bool starred)
         {
             item.ShortcutKeyDisplayString = starred ? "★" : "";
             string change = starred ? "取消收藏" : "收藏";
-            item.ToolTipText = (item.Enabled ? "左键播放" : "切换形态后可播放") + "，右键" + change + "（Ctrl+D）";
+            var entry = config.MenuAnimationFor((string)item.Tag);
+            string play = entry == null || entry.form == saved.form ? "左键播放" :
+                "左键临时切换为" + (entry.form == "white" ? "白羊" : "黑羊") + "播放，播完恢复";
+            item.ToolTipText = play + "，右键" + change + "（Ctrl+D）";
             item.AccessibleDescription = item.ToolTipText;
         }
 
         void AddEventItem(ToolStripMenuItem group, PetEvent scene)
         {
-            const string keys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string keys = PetConfig.MenuItemKeys;
             int index = group.DropDownItems.Count;
             string key = index < keys.Length ? "(&" + keys[index] + ")" : "";
             string label = (scene.form == "white" ? "白羊 · " : "黑羊 · ") + scene.label.Replace("&", "&&") + key;
-            ToolStripMenuItem item = Command(label, delegate { PlayAction(scene.action); });
+            ToolStripMenuItem item = Command(label, delegate { PlayManualAnimation(scene.action); });
             item.Tag = scene.action;
-            item.Enabled = config.CanPlay(scene.action, saved.form);
+            item.Enabled = config.CanPlay(scene.action, scene.form);
             SetFavoriteMark(item, SharedFavorites.Contains(scene.action));
             group.DropDownItems.Add(item);
         }

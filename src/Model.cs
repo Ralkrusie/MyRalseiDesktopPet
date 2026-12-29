@@ -49,6 +49,7 @@ namespace RalseiPet
 
     public sealed class Prop
     {
+        internal int repeatRows = 1;
         public Prop() { opacity = 255; tint = 0xffffff; }
         public int opacity { get; set; }
         public int tint { get; set; }
@@ -65,6 +66,7 @@ namespace RalseiPet
     {
         // Chapter menu location for actions defined in the base profile.
         public int menuChapter { get; set; }
+        public bool appendToMenu { get; set; }
         public string action { get; set; }
         public string form { get; set; }
         public string label { get; set; }
@@ -94,11 +96,23 @@ namespace RalseiPet
     public sealed class PetConfig
     {
         public bool multiplayerEnabled { get; set; }
+        public bool desktopOnly { get; set; }
+        public bool defaultWindowSnapEnabled { get; set; }
+        public bool defaultWindowPinEnabled { get; set; }
+        public decimal scarfSecondsPerStep { get; set; }
+        internal int ScarfStepHundredths { get { return (int)(scarfSecondsPerStep * 100m); } }
+        internal const string ScarfStepError = "围巾每格时长须为 0.01–300 秒，最多两位小数。";
+        internal static bool ValidScarfStep(decimal seconds)
+        {
+            return seconds >= .01m && seconds <= 300m && Decimal.Round(seconds, 2) == seconds;
+        }
+        public string scarfGradient { get; set; }
         public bool obsEnabled { get; set; }
         public bool showObsMenu { get; set; }
         public int defaultScale { get; set; }
         public int opacityPercent { get; set; }
         public bool sceneSoundsEnabled { get; set; }
+        public int sceneVolumePercent { get; set; }
         public bool muteGhostSounds { get; set; }
         internal byte DisplayAlpha(int relativePercent)
         {
@@ -120,8 +134,11 @@ namespace RalseiPet
         public PetConfig()
         {
             menuHotkey = MenuKey.Default;
+            defaultScale = 5;
+            scarfSecondsPerStep = 60;
+            scarfGradient = "length";
             opacityPercent = 100; windIntervalSeconds = 60; windCalmProbability = 1.0 / 3;
-            sceneSoundsEnabled = true; muteGhostSounds = true;
+            sceneSoundsEnabled = true; sceneVolumePercent = 100; muteGhostSounds = true;
             finalFrameHoldEnabled = true; finalFrameHoldSeconds = .25;
             actionFinalFrameHolds = new Dictionary<string, bool>();
         }
@@ -134,6 +151,10 @@ namespace RalseiPet
         public Dictionary<string, Clip> animations { get; set; }
         public Dictionary<string, string[]> actions { get; set; }
         public PetEvent[] events { get; set; }
+        internal static readonly int[] MenuGroups = { 1, 2, 3, 4, 5, 0 };
+        internal static readonly string[] MenuGroupNames = { "其他动画", "第一章", "第二章", "第三章", "第四章", "第五章" };
+        internal static readonly string[] MenuGroupKeys = { "", "A", "B", "C", "D", "E" };
+        internal const string MenuItemKeys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         // Menu chapters can differ from the source scene pack. Keep the original
         // action IDs and packs so saved favorites and animation data remain valid.
         static readonly Dictionary<string, int> assignedChapters = new Dictionary<string, int> {
@@ -155,15 +176,18 @@ namespace RalseiPet
         public IEnumerable<PetEvent> MenuAnimations(int group)
         {
             if (group > 0) foreach (PetEvent scene in events)
-                if (scene.chapter == group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter == group && MenuChapterFor(scene) == group) yield return scene;
             foreach (PetEvent scene in events)
-                if (scene.chapter == 0 && scene.menuChapter == group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter == 0 && scene.menuChapter == group && MenuChapterFor(scene) == group) yield return scene;
             foreach (PetEvent gesture in menuGestures)
                 if (gesture.menuChapter == group && actions.ContainsKey(gesture.action) && EventFor(gesture.action) == null)
                     yield return gesture;
-            // Append relocated animations after the existing chapter entries and gestures.
+            // Relocated entries keep their shortcuts even if their source pack loads last.
             foreach (PetEvent scene in events)
-                if (scene.chapter != group && scene.menuChapter != group && MenuChapterFor(scene) == group) yield return scene;
+                if (!scene.appendToMenu && scene.chapter != group && scene.menuChapter != group &&
+                    MenuChapterFor(scene) == group) yield return scene;
+            foreach (PetEvent scene in events)
+                if (scene.appendToMenu && MenuChapterFor(scene) == group) yield return scene;
         }
         public PetEvent MenuAnimationFor(string id)
         {
@@ -189,10 +213,32 @@ namespace RalseiPet
         {
             return LoadText(root, File.ReadAllText(Path.Combine(root, "pet.config.json")), true);
         }
+        internal static bool MigrateWindowPin(Dictionary<string,object> fields)
+        {
+            object oldGlobal;
+            if (!fields.TryGetValue("windowPinEnabled", out oldGlobal)) return false;
+            if (!fields.ContainsKey("defaultWindowPinEnabled")) fields["defaultWindowPinEnabled"] = oldGlobal;
+            fields.Remove("windowPinEnabled");
+            return true;
+        }
         internal static PetConfig LoadText(string root, string text, bool readExisting = false)
         {
-            PetConfig c = Json.Decode<PetConfig>(text);
-            Require(c != null, "配置为空。");
+#if NET
+            var fields = System.Text.Json.Nodes.JsonNode.Parse(text) as System.Text.Json.Nodes.JsonObject;
+            Require(fields != null, "配置为空。");
+            if (fields.Remove("windowPinEnabled", out var oldPin) && !fields.ContainsKey("defaultWindowPinEnabled"))
+                fields["defaultWindowPinEnabled"] = oldPin;
+            var c = Json.Decode<PetConfig>(fields.ToJsonString());
+#else
+            var serializer = new JavaScriptSerializer();
+            var fields = serializer.DeserializeObject(text) as Dictionary<string,object>;
+            Require(fields != null, "配置为空。");
+            object seconds;
+            Require(!fields.TryGetValue("scarfSecondsPerStep", out seconds) ||
+                seconds is int || seconds is decimal || seconds is double, ScarfStepError);
+            MigrateWindowPin(fields);
+            PetConfig c = serializer.ConvertToType<PetConfig>(fields);
+#endif
             // Older solo settings never validated the unused fleet shortcut. Keep the
             // existing menu binding and supply a usable follow shortcut on upgrade.
             MenuKey parsed;
@@ -241,7 +287,10 @@ namespace RalseiPet
         {
             Require(c != null, "配置为空。");
             Require(c.opacityPercent >= 0 && c.opacityPercent <= 100, "opacityPercent 必须在 0–100 之间。");
+            Require(c.sceneVolumePercent >= 0 && c.sceneVolumePercent <= 100, "桌宠音量必须在 0–100 之间。");
             Require(c.defaultScale >= 1 && c.defaultScale <= 8, "defaultScale 必须是 1–8 的整数。");
+            Require(ValidScarfStep(c.scarfSecondsPerStep), ScarfStepError);
+            Require(c.scarfGradient == "length" || c.scarfGradient == "ratio", "围巾变色依据须选择拉伸长度或剩余比例。");
             Require(Finite(c.finalFrameHoldSeconds) && c.finalFrameHoldSeconds >= 0, "finalFrameHoldSeconds 必须是非负的秒数。");
             MenuKey.Parse(c.menuHotkey);
             MenuKey.Parse(c.fleetHotkey);
@@ -369,7 +418,23 @@ namespace RalseiPet
 
     public sealed class PetState
     {
-        public PetState() { automaticIdle = true; windEnabled = true; movementMode = Walking.Still; favoriteAnimations = new List<string>(); }
+        internal static readonly string[] ScarfColors = { "#64B5FF", "#BC91FF", "#FF647D", "#FFAD58", "#4BE4C1" };
+        public PetState()
+        {
+            automaticIdle = windEnabled = autoGreetEnabled = true;
+            movementMode = Walking.Still;
+            favoriteAnimations = new List<string>();
+            scarfMode = "plain";
+            scarfElasticColor = ScarfColors[0];
+        }
+        // Only brand-new profiles use these defaults. Deserialization keeps each pet's choices.
+        internal PetState(PetConfig config) : this()
+        {
+            form = "white";
+            scale = config.defaultScale;
+            windowSnapEnabled = config.defaultWindowSnapEnabled;
+            windowPinEnabled = config.defaultWindowPinEnabled;
+        }
         FollowStyle selectedStyle = FollowStyle.Spring;
         public FollowStyle fleetFollowStyle
         {
@@ -378,6 +443,11 @@ namespace RalseiPet
         }
         public bool windEnabled { get; set; }
         public bool edgeClockwise { get; set; }
+        public bool windowSnapEnabled { get; set; }
+        public bool windowPinEnabled { get; set; }
+        public string scarfMode { get; set; }
+        public string scarfElasticColor { get; set; }
+        public bool autoGreetEnabled { get; set; }
         public string movementMode { get; set; }
         public bool isFollowingMouse { get; set; }
         public bool soloFollowEnabled { get; set; }
@@ -390,6 +460,8 @@ namespace RalseiPet
         public bool fleetDispersed { get; set; }
         public bool? fleetGhostMode { get; set; }
         public List<string> favoriteAnimations { get; set; }
+        public List<string> recentAnimations { get; set; }
+        internal const int RecentLimit = 12;
         public bool hasCenter { get; set; }
         public int centerX { get; set; }
         public int centerY { get; set; }
@@ -404,26 +476,42 @@ namespace RalseiPet
         public bool automaticIdle { get; set; }
         public static PetState Load(string path, int defaultScale)
         {
+            return Load(path, new PetConfig { defaultScale = defaultScale });
+        }
+        public static PetState Load(string path, PetConfig config)
+        {
+            bool firstRun = true;
             foreach (string candidate in new[] { path, path + ".bak" })
             {
                 try
                 {
                     if (!File.Exists(candidate)) continue;
+                    firstRun = false;
                     PetState s = Json.Read<PetState>(candidate);
                     if (s == null) continue;
-                    s.Normalize(defaultScale);
+                    s.Normalize(config.defaultScale);
                     return s;
                 }
                 catch (Exception) { /* Recover from interrupted or hand-edited state files. */ }
             }
-            return new PetState { form = "white", scale = defaultScale };
+            if (!firstRun) return new PetState { form = "white", scale = config.defaultScale };
+            var state = new PetState(config);
+            // Only a new primary save gets favorites. Companions share this list.
+            state.favoriteAnimations.AddRange(new[] { "glasses", "ears", "wave", "e1LiftRest", "lullaby", "pirouette" });
+            return state;
         }
         internal void Normalize(int defaultScale)
         {
             favoriteAnimations = (favoriteAnimations ?? new List<string>())
                 .Where(id => !String.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+            if (recentAnimations != null)
+                recentAnimations = recentAnimations.Where(id => !String.IsNullOrWhiteSpace(id))
+                    .Distinct(StringComparer.Ordinal).Take(RecentLimit).ToList();
             if (scale < 1 || scale > 8) scale = defaultScale;
             if (form != "white" && form != "black") form = "white";
+            if (scarfMode != "spring" && scarfMode != "timer") scarfMode = "plain";
+            scarfElasticColor = Array.Find(ScarfColors, color => String.Equals(scarfElasticColor, color, StringComparison.OrdinalIgnoreCase))
+                ?? ScarfColors[0];
             if (!Walking.IsMode(movementMode)) movementMode = Walking.Still;
             if (Math.Abs((long)centerX) > 100000 || Math.Abs((long)centerY) > 100000) hasCenter = false;
             if (Math.Abs((long)homeX) > 100000 || Math.Abs((long)homeY) > 100000) hasHome = false;
@@ -441,7 +529,7 @@ namespace RalseiPet
 #if NET
     public static class AssetBank
 #else
-    public sealed class AssetBank : IDisposable
+    public sealed partial class AssetBank : IDisposable
 #endif
     {
         // Extra transparent space to the right accommodates the original book pile.
@@ -464,6 +552,7 @@ namespace RalseiPet
             return 0;
         }
         readonly Dictionary<string, Bitmap> bitmaps = new Dictionary<string, Bitmap>();
+        internal readonly SceneSounds Sounds;
         readonly Dictionary<string, Rectangle> clipBounds = new Dictionary<string, Rectangle>();
         public Rectangle BoundsOf(string clip) { return clipBounds[clip]; }
         static Rectangle InkBounds(Bitmap image)
@@ -487,13 +576,14 @@ namespace RalseiPet
         }
         public AssetBank(string root, PetConfig config)
         {
+            Sounds = new SceneSounds(root, config.sceneVolumePercent);
             try
             {
+                LoadLongPose(root, config.animations["windowHangRight"]);
                 foreach (KeyValuePair<string, Clip> pair in config.animations)
                 {
                     Clip clip = pair.Value;
-                    if (clip.sound != null)
-                        PetConfig.Require(File.Exists(Path.Combine(root, "assets", "sounds", clip.sound + ".wav")), "缺少音效：" + clip.sound);
+                    if (clip.sound != null) Sounds.Load(clip.sound);
                     Rectangle bounds = Rectangle.Empty;
                     string directory = Path.Combine(root, "assets", "sprites", clip.sprite);
                     SpriteMetadata meta = Json.Read<SpriteMetadata>(Path.Combine(directory, "metadata.json"));
@@ -503,7 +593,8 @@ namespace RalseiPet
                         int index = clip.frames[sequence];
                         string key = Key(pair.Key, clip.ImageIndex(sequence));
                         if (bitmaps.ContainsKey(key)) continue;
-                        using (Bitmap source = new Bitmap(Path.Combine(directory, index.ToString("00") + ".png")))
+                        using (Bitmap source = pair.Key == "windowHangUp" ? HangingUpHead(directory)
+                            : new Bitmap(Path.Combine(directory, index.ToString("00") + ".png")))
                         {
                             PetConfig.Require(source.Width == meta.width && source.Height == meta.height, "素材尺寸与原始元数据不符。");
                             int left = clip.sceneCanvas ? SceneLeft : 0, top = clip.sceneCanvas ? SceneTop - clip.sceneBelow : 0;
@@ -511,7 +602,7 @@ namespace RalseiPet
                             // Side climbs anchor their wall-facing outline to the work-area edge.
                             int dx = left + 6 - meta.origin[0] + clip.offsetX;
                             if (pair.Key == "whiteClimbSideLeft" || pair.Key == "whiteClimbSideRight")
-                                dx = WallOffset(source, clip.mirrorX, pair.Key == "whiteClimbSideLeft");
+                                dx = WallOffset(source, clip.mirrorX, pair.Key.EndsWith("Left"));
                             int dy = top + 2 - meta.origin[1] + clip.offsetY;
                             try
                             {
@@ -538,6 +629,20 @@ namespace RalseiPet
                 }
             }
             catch { Dispose(); throw; }
+        }
+        static Bitmap HangingUpHead(string directory)
+        {
+            // Only the eyes and rims move. Copy transparent pixels too so the
+            // lowered green rim disappears without moving the ears or horns.
+            using (var right = new Bitmap(Path.Combine(directory, "00.png")))
+            using (var stepped = new Bitmap(Path.Combine(directory, "02.png")))
+            {
+                var head = new Bitmap(right);
+                for (int y = 12; y < 19; y++)
+                    for (int x = 12; x < 22; x++)
+                        head.SetPixel(x, y, stepped.GetPixel(x, y));
+                return head;
+            }
         }
         static void CompositePixel(Bitmap canvas, int x, int y, Color color)
         {
@@ -574,9 +679,12 @@ namespace RalseiPet
                         if (color.A == 0) continue;
                         int tx = left + prop.x - meta.origin[0] + (prop.mirrorX ? image.Width - 1 - x : x);
                         int ty = top + prop.y - meta.origin[1] + y;
-                        PetConfig.Require(tx >= 0 && ty >= 0 && tx < canvas.Width && ty < canvas.Height, "道具超出画布：" + key);
-                        PetConfig.Require(behind || clip.sceneCanvas || canvas.GetPixel(tx, ty).A == 0, "道具遮挡角色：" + key);
-                        CompositePixel(canvas, tx, ty, color);
+                        PetConfig.Require(tx >= 0 && ty >= 0 && tx < canvas.Width && ty + prop.repeatRows <= canvas.Height, "道具超出画布：" + key);
+                        for (int row = ty; row < ty + prop.repeatRows; row++)
+                        {
+                            PetConfig.Require(behind || clip.sceneCanvas || canvas.GetPixel(tx, row).A == 0, "道具遮挡角色：" + key);
+                            CompositePixel(canvas, tx, row, color);
+                        }
                     }
                 }
             }
@@ -624,7 +732,14 @@ namespace RalseiPet
             }
             return pixels;
         }
-        public void Dispose() { foreach (Bitmap b in bitmaps.Values) b.Dispose(); bitmaps.Clear(); }
+        public void Dispose()
+        {
+            Sounds.Stop();
+            foreach (Bitmap part in longParts) if (part != null) part.Dispose();
+            if (longKnot != null) longKnot.Dispose();
+            foreach (Bitmap b in bitmaps.Values) b.Dispose();
+            bitmaps.Clear();
+        }
 #endif
     }
 

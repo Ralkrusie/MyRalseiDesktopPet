@@ -61,13 +61,18 @@ internal sealed partial class PetView
         group.Save();
         foreach (var v in group.Windows)
         {
+            v.gallery?.Close();
             v.CancelGesture();
             v.pet.RecordPosition();
+            if (next.desktopOnly && group.Edges.CanLayer) v.ResetWindowPose();
+            v.windowSound.Stop();
             v.config = next;
+            v.ApplyLayer();
             v.sprites = bank;
             v.pet = new PetSession(next, v.State, v.Primary, v.WorkAt, new Random(), v == this ? null : pet.Weather);
+            v.pet.OnManualScene = v.RememberScene;
             v.pet.RefreshFavorites(Now);
-            v.Draw(v.pet.Tick(Now, null));
+            if (!v.AdvanceWindow(Now, null)) v.Draw(v.pet.Tick(Now, null));
         }
         group.Restore();
         old.Dispose();
@@ -151,6 +156,7 @@ internal sealed partial class PetView
 
     void SelectActivity(string mode)
     {
+        ResetWindowPose();
         if (!config.multiplayerEnabled && !Main.State.syncMouse) group.Stop(false);
         pet.SelectActivity(mode, Now);
         Save();
@@ -158,6 +164,7 @@ internal sealed partial class PetView
 
     void FlyHome()
     {
+        ResetWindowPose();
         if (!State.hasHome) return;
         if (Joined && pet.Following) group.Leave(this);
         if (!config.multiplayerEnabled) group.Stop(false);

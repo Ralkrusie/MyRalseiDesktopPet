@@ -21,18 +21,29 @@ internal sealed partial class PetView
         }
     }
 
-    MenuItem SendBackItem() => Item("送回这只", Close, key: Key.D, tip: "送回后会清除这只伙伴的个人记录。");
+    MenuItem SendBackItem() => Item("送回这只（清除记录）", Close, key: Key.D, tip: "送回后会清除这只伙伴的个人记录。");
 
     MenuItem Partners() => Named(Shortcut(Group("伙伴管理", PartnerRows()), Key.P), "partners");
 
     Control[] PartnerRows()
     {
+        var recover = Item("找回所有桌宠", RecoverEveryone, key: Key.Z);
+        if (!config.multiplayerEnabled)
+        {
+            int saved = group.Stored;
+            return [Item(saved == 0 ? "邀请伙伴" : $"恢复上次的伙伴  ·  {saved} 只",
+                () => SetMultiplayer(true, saved == 0), key: Key.A), recover];
+        }
         var members = group.Windows.OrderBy(v => v.slot)
             .Select((v, i) => Item(v.Identity, () => Dispatcher.UIThread.Post(v.OpenMenu), key: NumberKey(i))).ToArray();
+        var invite = Named(Repeat("邀请伙伴", Key.A, () => group.Invite(this, false)), "invite");
+        invite.IsEnabled = members.Length < FollowFormation.MaxCompanions;
+        ToolTip.SetTip(invite, $"当前 {members.Length} / {FollowFormation.MaxCompanions} 只");
         var commands = new List<Control>
         {
-            Item("邀请伙伴", () => group.Invite(this, false), enabled: members.Length < FollowFormation.MaxCompanions,
-                key: Key.A, tip: $"当前 {members.Length} / {FollowFormation.MaxCompanions} 只"),
+            invite, recover,
+            Item("向附近的伙伴打招呼", () => group.Greet(this), enabled: group.Nearest(this, false) != null, key: Key.H),
+            Item("自动打招呼", () => { State.autoGreetEnabled = !State.autoGreetEnabled; Save(); }, State.autoGreetEnabled),
             Shortcut(Group("伙伴菜单", members), Key.M),
             Item("退出所有幽魂", () =>
             {
@@ -42,7 +53,7 @@ internal sealed partial class PetView
                 Save();
             }, enabled: Main.State.fleetGhostMode == true || group.Windows.Any(v => v.State.ghostMode))
         };
-        if (slot != 0) commands.Add(SendBackItem());
+        commands.Add(Item("切回单桌宠模式", () => SetMultiplayer(false, false)));
         return commands.ToArray();
     }
 
@@ -89,7 +100,17 @@ internal sealed partial class PetView
                 case "identity": row.Header = $"{Identity}  ·  共 {group.Windows.Count} 只"; break;
                 case "roster": row.ItemsSource = RosterRows(); break;
                 case "add": row.ItemsSource = AddRows(); break;
-                case "partners": row.ItemsSource = PartnerRows(); break;
+                case "partners":
+                    if (row.IsSubMenuOpen && row.Items.OfType<MenuItem>().FirstOrDefault(i => i.Name == "invite") is MenuItem add)
+                    {
+                        add.IsEnabled = group.Windows.Count < FollowFormation.MaxCompanions;
+                        ToolTip.SetTip(add, $"当前 {group.Windows.Count} / {FollowFormation.MaxCompanions} 只");
+                        var list = row.Items.OfType<MenuItem>().FirstOrDefault(i => i.InputGesture?.Key == Key.M);
+                        if (list != null) list.ItemsSource = group.Windows.OrderBy(v => v.slot)
+                            .Select((v, i) => Item(v.Identity, () => Dispatcher.UIThread.Post(v.OpenMenu), key: NumberKey(i))).ToArray();
+                    }
+                    else row.ItemsSource = PartnerRows();
+                    break;
                 case "leave": row.IsEnabled = group.Fleet.Count > 1; break;
                 case "manage": RefreshFleetRows(row.Items.OfType<MenuItem>()); break;
             }

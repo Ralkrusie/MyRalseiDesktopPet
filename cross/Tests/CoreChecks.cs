@@ -12,7 +12,7 @@ internal static class CoreChecks
     {
         var config = PetConfig.Load(root);
         var menu = Enumerable.Range(1, 5).SelectMany(config.MenuAnimations).ToArray();
-        Check(menu.Length >= 62 && menu.Select(e => e.action).Distinct().Count() == menu.Length,
+        Check(menu.Length >= 68 && menu.Select(e => e.action).Distinct().Count() == menu.Length,
             "Chapter menu lost scenes or contains duplicate actions");
         foreach (var entry in menu)
         {

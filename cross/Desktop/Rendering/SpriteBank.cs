@@ -8,7 +8,7 @@ using static RalseiPet.AssetBank;
 
 namespace RalseiPet;
 
-internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
+internal sealed partial class SpriteBank(string root, PetConfig config) : IDisposable
 {
     readonly record struct FrameKey(string Clip, int Image, int Mix, string Form, bool Mirror);
     readonly record struct Sprite(SpriteMetadata Meta, SKColor[] Pixels);
@@ -27,6 +27,7 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
                 Get(name, clip.ImageIndex(i));
                 framesChecked++;
             }
+        using var longPose = LongPose(32, 32);
         return framesChecked;
     }
 
@@ -62,12 +63,13 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
         if (sequence == data.frames.Length) throw new InvalidDataException("未知动画帧：" + clip + "/" + imageIndex);
         frame = Compose(data, sequence, key);
 
-        // At most 128 unscaled canvases, even for mirrored scenes with many fade levels.
-        while (frames.Count >= 128)
+        // Galleries and pets can hold all 128 slots. Scan at most once, then
+        // allow the cache to grow until a viewer releases its current frame.
+        int remaining = order.Count;
+        while (frames.Count >= 128 && remaining-- > 0)
         {
             var candidate = order.Dequeue();
             var oldest = frames[candidate];
-            // Up to 64 windows can still be displaying a cached frame.
             if (oldest.Viewers != 0) { order.Enqueue(candidate); continue; }
             frames.Remove(candidate);
             oldest.Dispose();
@@ -83,6 +85,14 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
         int pad = clip.sceneCanvas ? SceneLeft : 0, top = clip.sceneCanvas ? SceneTop - clip.sceneBelow : 0;
         var canvas = new SKColor[width * height];
         var body = Load(clip.sprite, clip.frames[sequence]);
+        if (key.Clip == "windowHangUp")
+        {
+            var pressed = Load(clip.sprite, 2);
+            var head = (SKColor[])body.Pixels.Clone();
+            for (int y = 12; y < 19; y++)
+                Array.Copy(pressed.Pixels, y * body.Meta.width + 12, head, y * body.Meta.width + 12, 10);
+            body = new Sprite(body.Meta, head);
+        }
         int left = pad + 6 - body.Meta.origin[0] + clip.offsetX;
         if (key.Clip is "whiteClimbSideLeft" or "whiteClimbSideRight")
         {
@@ -138,12 +148,17 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
                 }
                 int x = dx + (mirror ? w - 1 - i % w : i % w), y = dy + i / w;
                 if ((uint)x >= width || (uint)y >= height) throw new InvalidDataException("素材超出画布：" + key.Clip);
-                int pos = y * width + x;
-                var back = canvas[pos];
-                if (prop is { behind: false } && !clip.sceneCanvas && back.Alpha != 0)
-                    throw new InvalidDataException("道具遮挡角色：" + key.Clip);
-                int wa = back.Alpha * (255 - c.Alpha), wb = c.Alpha * 255;
-                canvas[pos] = wa == 0 ? c : Combine(back, wa, c, wb, (wa + wb + 127) / 255, (wa + wb) / 2);
+                int count = prop?.repeatRows ?? 1;
+                if (count < 1 || count > height - y) throw new InvalidDataException("道具超出画布：" + key.Clip);
+                for (int row = y; row < y + count; row++)
+                {
+                    int pos = row * width + x;
+                    var back = canvas[pos];
+                    if (prop is { behind: false } && !clip.sceneCanvas && back.Alpha != 0)
+                        throw new InvalidDataException("道具遮挡角色：" + key.Clip);
+                    int wa = back.Alpha * (255 - c.Alpha), wb = c.Alpha * 255;
+                    canvas[pos] = wa == 0 ? c : Combine(back, wa, c, wb, (wa + wb + 127) / 255, (wa + wb) / 2);
+                }
             }
         }
     }
@@ -173,15 +188,14 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
         return bounds[name] = result;
     }
 
-    // Choose one offset for the entire performance, including the standing pose during
-    // fades. Only mirror if that reduces how far the pet has to move away from the edge.
-    public (Point Offset, bool Mirrored) Layout(string action, string form, Point logical, Rectangle work, double scale)
+    readonly Dictionary<(string Action, string Form), Rectangle> performanceBounds = new();
+
+    Rectangle PerformanceBounds(string action, string form)
     {
-        if (action == null || config.EventFor(action) == null) return (Point.Empty, false);
+        if (performanceBounds.TryGetValue((action, form), out var cached)) return cached;
         string[] stages = config.actions[action];
         Clip first = config.animations[stages[0]];
         int pad = first.sceneCanvas ? SceneLeft : 0, top = first.sceneCanvas ? SceneTop - first.sceneBelow : 0;
-        int width = first.sceneCanvas ? SceneWidth : Width;
         Rectangle ink = BoundsOf(form + "Idle");
         ink.Offset(pad, top);
         foreach (string stage in stages)
@@ -189,6 +203,36 @@ internal sealed class SpriteBank(string root, PetConfig config) : IDisposable
             var next = BoundsOf(stage);
             if (!next.IsEmpty) ink = Rectangle.Union(ink, next);
         }
+        return performanceBounds[(action, form)] = ink;
+    }
+
+    // On XWayland the compositor can apply a move and a resize on different
+    // frames. Keep the feet in a fixed viewport across the whole animation.
+    internal Rectangle StableCrop(Pose pose, string form, SpriteFrame frame, bool mirrored)
+    {
+        // PetEffects already reserves space for the hat's entire flight.
+        if (pose.Clip == "watchHat") return new Rectangle(0, 0, frame.Width, frame.Height);
+        var ink = pose.Action == null ? BoundsOf(pose.Clip) : PerformanceBounds(pose.Action, form);
+        if (mirrored) ink.X = frame.Width - ink.Right;
+        if (!config.animations[pose.Clip].sceneCanvas && !mirrored)
+        {
+            // Keep walking, standing, waving and changing expression in the
+            // same small window. The hand reaches one column past the body.
+            var body = new Rectangle(0, 0, BodyWidth + 1, Height);
+            ink = ink.IsEmpty ? body : Rectangle.Union(body, ink);
+        }
+        return ink.IsEmpty ? new Rectangle(0, 0, frame.Width, frame.Height) : ink;
+    }
+
+    // Choose one offset for the entire performance, including the standing pose during
+    // fades. Only mirror if that reduces how far the pet has to move away from the edge.
+    public (Point Offset, bool Mirrored) Layout(string action, string form, Point logical, Rectangle work, double scale)
+    {
+        if (action == null || config.EventFor(action) == null) return (Point.Empty, false);
+        Clip first = config.animations[config.actions[action][0]];
+        int pad = first.sceneCanvas ? SceneLeft : 0, top = first.sceneCanvas ? SceneTop - first.sceneBelow : 0;
+        int width = first.sceneCanvas ? SceneWidth : Width;
+        Rectangle ink = PerformanceBounds(action, form);
 
         int Px(int n) => (int)Math.Round(n * scale);
         static int Fit(int a, int b) => Math.Clamp(0, Math.Min(a, b), Math.Max(a, b));

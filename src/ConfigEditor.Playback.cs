@@ -14,8 +14,7 @@ namespace RalseiPet
         void AddAnimationHoldOverrides(CheckBox master)
         {
             // Match the scene menu's chapter order, including relocated scenes and gestures.
-            string[] chapters = { "其他动画", "第一章", "第二章", "第三章", "第四章", "第五章" };
-            var scenes = new[] { 1, 2, 3, 4, 5, 0 }.SelectMany(animationCatalog.MenuAnimations).ToList();
+            var scenes = PetConfig.MenuGroups.SelectMany(animationCatalog.MenuAnimations).ToList();
             if (scenes.Count == 0) return;
 
             Panel section = GroupCard("按动画调整末帧");
@@ -30,7 +29,7 @@ namespace RalseiPet
             foreach (PetEvent scene in scenes)
             {
                 string form = scene.form == "white" ? "白羊" : "黑羊";
-                string text = scene.label + "  ·  " + chapters[PetConfig.MenuChapterFor(scene)] + " / " + form;
+                string text = scene.label + "  ·  " + PetConfig.MenuGroupNames[PetConfig.MenuChapterFor(scene)] + " / " + form;
                 sceneBox.Items.Add(text);
                 sceneBox.DropDownWidth = Math.Max(sceneBox.DropDownWidth,
                     TextRenderer.MeasureText(text, Font).Width + SystemInformation.VerticalScrollBarWidth + D(10));

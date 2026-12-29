@@ -15,6 +15,7 @@ internal sealed class SpriteFrame : IDisposable
 {
     readonly SKColor[] pixels;
     Bitmap bitmap;
+    readonly Func<int, int, bool> hit;
     static int nextId;
     string png;
     internal int Id { get; } = System.Threading.Interlocked.Increment(ref nextId);
@@ -40,10 +41,36 @@ internal sealed class SpriteFrame : IDisposable
         Ink = Bounds(pixels, width);
     }
 
-    public bool ContainsInk(int x, int y) =>
-        (uint)x < Width && (uint)y < Height && pixels[y * Width + x].Alpha != 0;
+    // ScarfRenderer supplies a transient premultiplied buffer. Preserve the
+    // separate body-only mask so neither an outline nor a timer steals clicks.
+    internal SpriteFrame(int width, int height, int[] buffer, int left, int right, Func<int, int, bool> hit)
+    {
+        Width = width;
+        Height = height;
+        this.hit = hit;
+        pixels = new SKColor[width * height];
+        for (int i = 0; i < pixels.Length; ++i)
+        {
+            int p = buffer[i];
+            if (p == 0) continue;
+            var c = new SKColor(unchecked((uint)p));
+            if (c.Alpha is > 0 and < 255)
+                c = new SKColor((byte)(c.Red * 255 / c.Alpha), (byte)(c.Green * 255 / c.Alpha),
+                    (byte)(c.Blue * 255 / c.Alpha), c.Alpha);
+            pixels[i] = c;
+        }
+        Ink = Bounds(pixels, width);
+    }
 
-    internal SKColor At(int x, int y) => ContainsInk(x, y) ? pixels[y * Width + x] : default;
+    internal int[] Argb() => Array.ConvertAll(pixels, c => unchecked((int)(uint)c));
+
+    internal SpriteFrame TintScarf(int rgb) => new(Width, Height, Array.ConvertAll(pixels, c =>
+        ((uint)c & 0xffffff) == 0xff3eb7 ? new SKColor(((uint)c & 0xff000000) | (uint)rgb) : c));
+
+    public bool ContainsInk(int x, int y) =>
+        (uint)x < Width && (uint)y < Height && (hit?.Invoke(x, y) ?? pixels[y * Width + x].Alpha != 0);
+
+    internal SKColor At(int x, int y) => (uint)x < Width && (uint)y < Height ? pixels[y * Width + x] : default;
 
     internal static Rectangle Bounds(SKColor[] pixels, int width)
     {

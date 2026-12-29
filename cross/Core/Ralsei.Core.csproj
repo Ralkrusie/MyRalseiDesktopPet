@@ -11,6 +11,8 @@
     <Compile Include="../../src/Interaction.cs" Link="Interaction.cs" />
     <Compile Include="../../src/MenuKey.cs" Link="MenuKey.cs" />
     <Compile Include="../../src/Model.cs" Link="Model.cs" />
+    <Compile Include="../../src/ScarfMotion.cs" Link="ScarfMotion.cs" />
+    <Compile Include="../../src/RecoveryLayout.cs" Link="RecoveryLayout.cs" />
     <Compile Include="../../src/Movement.cs" Link="Movement.cs" />
     <InternalsVisibleTo Include="Ralsei.Desktop" />
     <InternalsVisibleTo Include="Ralsei.Tests" />

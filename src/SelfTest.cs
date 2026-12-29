@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 
 namespace RalseiPet
 {
@@ -89,6 +90,99 @@ namespace RalseiPet
             catch (InvalidDataException) { rejected = true; }
             Check(rejected, "New solo settings reject conflicting menu and follow shortcuts");
         }
+        static void TestWindowDefaults(string root, string path)
+        {
+            var fields = Json.Read<Dictionary<string, object>>(Path.Combine(root, "pet.config.json"));
+            fields.Remove("windowPinEnabled");
+            fields.Remove("defaultWindowPinEnabled");
+            fields.Remove("defaultWindowSnapEnabled");
+            fields.Remove("desktopOnly");
+            var defaults = PetConfig.LoadText(root, Json.Encode(fields), true);
+            Check(!defaults.desktopOnly, "Older configurations keep pets above applications");
+            fields["desktopOnly"] = true;
+            Check(PetConfig.LoadText(root, Json.Encode(fields), true).desktopOnly,
+                "Desktop-only display is a global preference");
+            Check(!defaults.defaultWindowPinEnabled && !defaults.defaultWindowSnapEnabled,
+                "Legacy configurations leave window snapping and pinning off");
+            fields["windowPinEnabled"] = true;
+            var migrated = PetConfig.LoadText(root, Json.Encode(fields), true);
+            Check(migrated.defaultWindowPinEnabled && !migrated.defaultWindowSnapEnabled,
+                "The old global pin switch becomes a new-pet default without enabling snapping");
+            fields["defaultWindowPinEnabled"] = false;
+            Check(PetConfig.MigrateWindowPin(fields) && !fields.ContainsKey("windowPinEnabled") &&
+                !(bool)fields["defaultWindowPinEnabled"], "An explicit pin default wins and the old global key is removed");
+            migrated.defaultWindowSnapEnabled = true;
+            var primary = PetState.Load(path, migrated);
+            var guest = new PetState(migrated);
+            Check(primary.windowSnapEnabled && primary.windowPinEnabled && guest.windowSnapEnabled && guest.windowPinEnabled,
+                "Fresh primary and invited pets share the configured window defaults");
+        }
+        static void TestScarfStep(string root)
+        {
+            const string key = "scarfSecondsPerStep";
+            var fields = Json.Read<Dictionary<string, object>>(Path.Combine(root, "pet.config.json"));
+            fields.Remove(key);
+            Check(PetConfig.LoadText(root, Json.Encode(fields), true).scarfSecondsPerStep == 60,
+                "Older profiles keep one minute per step");
+            foreach (decimal value in new[] { .01m, .1m, .25m, .33m, 1m, 2.75m, 300m })
+            {
+                fields[key] = value;
+                var config = PetConfig.LoadText(root, Json.Encode(fields), true);
+                Check(config.scarfSecondsPerStep == value && config.ScarfStepHundredths == value * 100m,
+                    "Preserve scarf step in hundredths: " + value);
+            }
+            foreach (object value in new object[] { null, true, "0.5", 0, -1, .001m, 1.234m, 300.01m })
+            {
+                fields[key] = value;
+                bool rejected = false;
+                try { PetConfig.LoadText(root, Json.Encode(fields), true); }
+                catch (InvalidDataException) { rejected = true; }
+                Check(rejected, "Reject invalid scarf step: " + value);
+            }
+            Check(ScarfRenderer.Clock(0) == "00:00" && ScarfRenderer.Clock(1) == "00:01" &&
+                ScarfRenderer.Clock(100) == "00:01" && ScarfRenderer.Clock(125) == "00:02" &&
+                ScarfRenderer.Clock(5999) == "01:00" && ScarfRenderer.Clock(359999) == "1:00:00" &&
+                ScarfRenderer.Clock(9006125) == "25:01:02", "Fractional steps display whole seconds through minute and hour rollovers");
+        }
+
+        static void TestSceneVolume(string root, PetConfig config)
+        {
+            var fields = Json.Read<Dictionary<string, object>>(Path.Combine(root, "pet.config.json"));
+            fields.Remove("sceneVolumePercent");
+            Check(PetConfig.LoadText(root, Json.Encode(fields), true).sceneVolumePercent == 100,
+                "Older profiles keep their original volume");
+            foreach (int percent in new[] { -1, 101 })
+            {
+                fields["sceneVolumePercent"] = percent;
+                bool rejected = false;
+                try { PetConfig.LoadText(root, Json.Encode(fields)); }
+                catch (InvalidDataException) { rejected = true; }
+                Check(rejected, "Reject out-of-range volume " + percent);
+            }
+
+            // Two stereo frames and a one-byte JUNK chunk with RIFF padding.
+            byte[] wave = {
+                82,73,70,70,54,0,0,0,87,65,86,69, 74,85,78,75,1,0,0,0,11,0,
+                102,109,116,32,16,0,0,0,1,0,2,0, 68,172,0,0,16,177,2,0,4,0,16,0,
+                100,97,116,97,8,0,0,0,0,128,255,127, 0,0,0,32
+            };
+            byte[] copy = (byte[])wave.Clone();
+            Check(SceneSounds.ScalePcm16(copy, 100) && copy.SequenceEqual(wave),
+                "Full volume preserves every byte");
+            Check(SceneSounds.ScalePcm16(copy, 50) && BitConverter.ToInt16(copy, 54) == -16384 &&
+                BitConverter.ToInt16(copy, 56) == 16383 && BitConverter.ToInt16(copy, 58) == 0 &&
+                BitConverter.ToInt16(copy, 60) == 4096 && copy.Take(54).SequenceEqual(wave.Take(54)),
+                "Half volume scales both channels toward zero and leaves the RIFF header and padding intact");
+            Check(SceneSounds.ScalePcm16(copy, 0) && BitConverter.ToInt64(copy, 54) == 0,
+                "Zero volume silences both channels");
+            copy[50] = 12;
+            Check(!SceneSounds.ScalePcm16(copy, 50), "Reject a truncated audio chunk");
+
+            foreach (string cue in config.animations.Values.Select(c => c.sound).Where(c => c != null)
+                .Concat(new[] { "snd_your_long" }).Distinct())
+                Check(SceneSounds.ScalePcm16(File.ReadAllBytes(Path.Combine(root, "assets", "sounds", cue + ".wav")), 37),
+                    "Volume adjustment supports " + cue);
+        }
         static void TestObsOverlay()
         {
             var primary = System.Windows.Forms.Screen.PrimaryScreen;
@@ -144,6 +238,9 @@ namespace RalseiPet
                 PetConfig config = PetConfig.Load(root);
                 TestCursorLock();
                 TestFollowShortcut(root);
+                TestWindowDefaults(root, tempState);
+                TestScarfStep(root);
+                TestSceneVolume(root, config);
                 TestWindClock(config);
                 TestUpWindPoses();
                 Clip varied = new Clip { frames = new[] { 1, 0, 1 }, frameTicks = new[] { 3.0, 9.0, 6.0 }, speed = 2 };
@@ -176,6 +273,42 @@ namespace RalseiPet
 
                 using (AssetBank bank = new AssetBank(root, config))
                 {
+                    Bitmap rightHead = bank.Get("windowHangRight", 0), upHead = bank.Get("windowHangUp", 0);
+                    Bitmap stepped = bank.Get("windowHangPressed", 2);
+                    bool matchesHead = true;
+                    int eyeChanges = 0;
+                    var glasses = new Rectangle(28, 30, 10, 7);
+                    for (int y = 0; y < upHead.Height; y++)
+                        for (int x = 0; x < upHead.Width; x++)
+                        {
+                            int original = rightHead.GetPixel(x, y).ToArgb();
+                            int actual = upHead.GetPixel(x, y).ToArgb();
+                            matchesHead &= actual == (glasses.Contains(x, y) ? stepped.GetPixel(x, y + 2).ToArgb() : original);
+                            if (original != actual) eyeChanges++;
+                        }
+                    Check(matchesHead && eyeChanges == 23, "Upward gaze uses only the stepped-on eyes and rims on the unpressed right pose");
+                    Check(PetWindow.LongReach(20) == 0 && PetWindow.LongReach(21) == 11 &&
+                        PetWindow.LongReach(27) == 35 && PetWindow.LongReach(32) == 32 &&
+                        PetWindow.LongReach(56) == 32 && PetWindow.LongReach(65) == 0,
+                        "The spoken cue leads into the twelve-tick overshoot, hold and desktop return");
+                    foreach (int extent in new[] { 32, 64, 70 })
+                    foreach (int left in new[] { 0, extent / 2, extent })
+                    using (var extended = bank.LongPose(left, extent - left))
+                    {
+                        bool linked = true;
+                        for (int x = 3; x < 38 + extent; x++)
+                        {
+                            bool opaque = false;
+                            for (int y = 19; y < AssetBank.Ground; y++) opaque |= extended.GetPixel(x, y).A != 0;
+                            linked &= opaque;
+                        }
+                        for (int y = 7; y <= 32; y++)
+                            linked &= extended.GetPixel(AssetBank.Center + left, y).A != 0;
+                        for (int x = 38 + extent; x < extended.Width; x++)
+                            for (int y = 19; y < AssetBank.Ground; y++)
+                                linked &= extended.GetPixel(x, y).A == 0;
+                        Check(linked, "Hanging parts stay connected at left/right reach " + left + "/" + (extent - left));
+                    }
                     foreach (KeyValuePair<string, Bitmap> frame in bank.Frames)
                     {
                         string[] parts = frame.Key.Split(':');
@@ -215,6 +348,14 @@ namespace RalseiPet
                                 frame.Key + " touches the wall at its outermost opaque pixel");
                         }
                         if (parts[0] == "whiteClimb") expected = 45 - 4 * (index % 2);
+                        if (parts[0].StartsWith("windowHang"))
+                        {
+                            expected = index == 2 ? 46 : 45;
+                            bool continuous = true;
+                            for (int row = 7; row <= 32; row++)
+                                continuous &= frame.Value.GetPixel(AssetBank.Center, row).A != 0;
+                            Check(continuous, frame.Key + " keeps the scarf connected to the window edge");
+                        }
                         if (parts[0].StartsWith("whiteLand")) expected = AssetBank.Ground - config.interaction.landingLiftPixels;
                         if (parts[0].Contains("Float")) expected = parts[0].StartsWith("white") ? 39 : (index == 4 ? 42 : 43);
                         Check(bottom == expected, frame.Key + " retains its original motion relative to the common anchor");
@@ -239,6 +380,7 @@ namespace RalseiPet
                         Check(mirrored, "Hover frame " + i + " mirrors original pixels around a stable center");
                     }
                 }
+                TestInitialProfile(tempState);
                 Json.WriteAtomic(tempState, new PetState { x = -300, y = 240, scale = 6, form = "black", positioned = true });
                 PetState roundtrip = PetState.Load(tempState, 4);
                 Check(roundtrip.x == -300 && roundtrip.y == 240 && roundtrip.scale == 6 && roundtrip.form == "black", "Position including negative monitor coordinates, scale and form round-trip");
@@ -282,6 +424,33 @@ namespace RalseiPet
 
         static PetConfig Clone(PetConfig config)
         { return new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<PetConfig>(Json.Encode(config)); }
+
+        static void TestInitialProfile(string path)
+        {
+            var defaults = new PetConfig();
+            var state = PetState.Load(path, defaults);
+            Check(state.scale == 5 && new PetState(defaults).scale == 5,
+                "Fresh primary and invited pets default to 5x");
+            Check(state.favoriteAnimations.Count == 6 && new PetState().favoriteAnimations.Count == 0,
+                "Only the first primary profile starts with shared favorites");
+            Json.WriteAtomic(path, new { form = "black", scale = 4 });
+            var legacy = PetState.Load(path, new PetConfig { defaultWindowPinEnabled = true, defaultWindowSnapEnabled = true });
+            Check(legacy.scale == 4, "A saved scale takes precedence over the new default");
+            Check(!legacy.windowPinEnabled && !legacy.windowSnapEnabled, "New defaults leave existing pets unchanged");
+            Check(legacy.favoriteAnimations.Count == 0, "Legacy saves without favorites remain empty");
+            state.windowPinEnabled = true;
+            state.favoriteAnimations.Clear();
+            state.favoriteAnimations.Add("wave");
+            Json.WriteAtomic(path, state);
+            state.favoriteAnimations.Clear();
+            Json.WriteAtomic(path, state);
+            Check(PetState.Load(path, 4).favoriteAnimations.Count == 0, "Cleared favorites stay empty across restarts");
+            File.WriteAllText(path, "{");
+            var recovered = PetState.Load(path, 4);
+            Check(recovered.windowPinEnabled && !recovered.windowSnapEnabled, "Backup recovery preserves individual window preferences");
+            Check(recovered.favoriteAnimations.Count == 1 && recovered.favoriteAnimations[0] == "wave",
+                "Backup recovery keeps only the saved favorites");
+        }
 
         static void TestUpWindPoses()
         {
@@ -567,6 +736,10 @@ namespace RalseiPet
 
         static void TestInteraction(PetConfig config)
         {
+            var hang = config.animations["windowHangRight"];
+            var torso = Array.Find(hang.props, prop => prop.sprite == "spr_plat_ralsei_hanging_torso");
+            Check(torso != null && torso.x == 6 + config.animations["windowFalling"].offsetX,
+                "The PLAT fall starts on the hanging torso's horizontal origin");
             ClickTracker c = new ClickTracker();
             Point p = new Point(-513, 809);
             Size tolerance = new Size(4, 4);

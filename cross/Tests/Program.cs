@@ -34,6 +34,8 @@ internal static class Tests
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Requires a Windows desktop");
             return Program.ConfigurePlatform<GameWindowChecks>(args).StartWithClassicDesktopLifetime(args);
         }
+        if (OperatingSystem.IsWindows() && args.Contains("--native-window"))
+            return Program.ConfigurePlatform<WindowChecksApp>(args).StartWithClassicDesktopLifetime(args);
         if (OperatingSystem.IsWindows() && args.Contains("--native"))
             return Program.ConfigurePlatform<NativeChecks>(args).StartWithClassicDesktopLifetime(args);
         string root = AppContext.BaseDirectory;
@@ -56,6 +58,7 @@ internal static class Tests
         EffectChecks.Run(root);
         SettingsChecks.Run(root);
         RendererChecks.Run(root);
+        UpdateChecks.Run(root);
         WindowChecks(root);
         SoakChecks.Run(root);
         ScatterChecks.Run();
@@ -115,9 +118,11 @@ internal static class Tests
         }
         foreach (var scene in Enumerable.Range(1, 5).SelectMany(config.MenuAnimations))
         {
-            session.Play(scene.action, 115);
+            state.form = scene.form;
+            session.RequestScene(scene.action, 115);
             Check(session.Tick(115, null).Action == scene.action && state.form == scene.form, scene.label);
         }
+        state.form = "white";
         session.SetMode(Walking.Still, 116);
         session.Play("wave", 117);
         session.ToggleFavorite("wave", 117);
@@ -185,7 +190,7 @@ internal static class Tests
             Check(view.ContextMenu.IsOpen, "Right-click menu did not open");
             var items = view.ContextMenu.Items.OfType<MenuItem>().ToArray();
             var chapters = items.Single(i => Equals(i.Header, "场景动画"));
-            Check(chapters.Items.OfType<MenuItem>().Sum(i => i.Items.Count) == 62, "Scene menu");
+            Check(chapters.Items.OfType<MenuItem>().Sum(i => i.Items.Count) == 68, "Scene menu");
             Check(items.Any(i => Equals(i.Header, "退出桌宠")), "Missing exit");
             view.ContextMenu.Close();
             view.ShowAccessMenu();

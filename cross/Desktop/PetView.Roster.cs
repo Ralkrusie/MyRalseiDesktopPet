@@ -14,14 +14,14 @@ internal sealed partial class PetView
     PetView Main => group.Main;
     string Label => "伙伴" + slot;
     bool Joined { get; set; }
-    bool Ghost => pointer.SupportsClickThrough &&
+    bool Ghost => !Revealed && pointer.SupportsClickThrough &&
         (config.multiplayerEnabled && pet.Following ? Main.State.fleetGhostMode == true : State.ghostMode);
     // Preserve pass-through after dispersal until the game releases the pointer.
     internal bool PassingGame { get; private set; }
     internal Roster Party => group;
     internal PetState State => pet.State;
 
-    internal sealed class Roster
+    internal sealed partial class Roster
     {
         internal readonly PetView Main;
         internal readonly List<PetView> Windows = new();
@@ -46,6 +46,7 @@ internal sealed partial class PetView
         {
             Main = main;
             Windows.Add(main);
+            Edges = new DesktopEdges(Main.WorkAt, IgnoreWindow, !Main.injected);
             if (main.stateFile == null) return;
             rosterPath = Path.Combine(Path.GetDirectoryName(main.stateFile), "companions.json");
             foreach (string path in new[] { rosterPath, rosterPath + ".bak" })
@@ -126,6 +127,7 @@ internal sealed partial class PetView
                 bool resume = !active && (v.pet.Following || (gathering && Locked && v.State.isFollowingMouse));
                 if (protectInput || start || resume) v.CancelGesture();
                 if (protectInput) v.SetThrough(true); // Even while an open menu suspends ApplyMouse.
+                if (start) v.ResetWindowPose();
                 if (start) v.pet.StartFollow(Primary.fleetFollowStyle, Now, gathering);
                 if (resume) v.pet.Resume(Now, Primary.syncMouse);
                 var ambient = Config.ambient;
@@ -170,6 +172,7 @@ internal sealed partial class PetView
             layout.SetMembers([]);
             Fleet.Clear();
             foreach (var child in Windows.Skip(1).ToArray()) child.Close();
+            Edges.Dispose();
         }
 
         public void Remove(PetView v)
@@ -217,7 +220,7 @@ internal sealed partial class PetView
             int scale = Config.defaultScale;
             var location = Walking.Window(Space(owner.pet.Work, scale, Windows.ConvertAll(v => Body(v.pet.Feet, v.Zoom)),
                 owner.pet.Feet), scale);
-            var state = new PetState { scale = scale, form = "white", positioned = true, x = location.X, y = location.Y };
+            var state = new PetState(Config) { scale = scale, positioned = true, x = location.X, y = location.Y };
             var child = Open(index + 1, state);
             profiles[index] = state;
             if (join) Join(child);
@@ -346,6 +349,7 @@ internal sealed partial class PetView
                 Main.CheckCorner(cursor.Value, now);
             else Main.cornerSince = double.NaN;
 
+            if (menu == null && Windows.Count > 1 && !locked && now >= nextGreeting) AutomaticGreeting(now);
             bool grouped = Fleet.Count > 1 && Enabled && !Locked && aim.HasValue;
             if (grouped)
             {
@@ -361,11 +365,12 @@ internal sealed partial class PetView
             {
                 if ((!grouped || !v.Joined) && (!v.pet.Following || aim.HasValue))
                     v.Advance(now, v.pet.Following ? aim : cursor, default);
-                moving |= v.pet.Airborne || v.pet.Dragging || v.pet.Tracker?.Moving == true;
+                moving |= v.WindowMoving(now) || v.pet.Airborne || v.pet.Dragging || v.pet.Tracker?.Moving == true;
                 if (menu != null) continue;
                 v.cursorOnInk = cursor.HasValue && !v.Ghost && !v.PassingGame && v.Hit(x, y);
                 if (v.pet.Following && v.cursorOnInk) hover = true;
             }
+            UpdateLayers(now);
             if (moving) fastUntil = now + .35;
             Main.timer.SetMoving(now < fastUntil);
             if (menu != null) return;

@@ -12,6 +12,12 @@
     <ProjectReference Include="../Core/Ralsei.Core.csproj" />
     <Compile Include="../../src/ObsServer.cs" Link="ObsServer.cs" />
     <Compile Include="../../src/CursorLockDetector.cs" Link="CursorLockDetector.cs" />
+    <Compile Include="../../src/Native.cs" Link="Platform/Native.cs" />
+    <Compile Include="../../src/DesktopLayer.cs" Link="Platform/DesktopLayer.cs" />
+    <Compile Include="../../src/WindowSupport.cs" Link="Platform/WindowSupport.cs" />
+    <Compile Include="../../src/ScarfRenderer.cs" Link="Rendering/ScarfRenderer.cs" />
+    <Compile Include="../../src/LoginStartup.cs" Link="Platform/LoginStartup.cs" />
+    <Compile Include="../../src/SceneSounds.cs" Link="Effects/SceneSounds.cs" />
     <Compile Include="../../src/ConfigNotes.cs" Link="ConfigNotes.cs" />
     <EmbeddedResource Include="../../src/obs.html" LogicalName="RalseiPet.obs.html" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />

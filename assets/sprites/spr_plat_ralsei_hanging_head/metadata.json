@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:1bea97108cabd46cb5b7248ab7d5ea3a871f3d8d5365c8a92e527e5c72582517",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_hanging_head",
+  "width": 24,
+  "height": 24,
+  "origin": [
+    0,
+    0
+  ],
+  "bbox": [
+    0,
+    2,
+    21,
+    22
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/21/21194311caf8b2abe455becd81ee11507146a2728ab192c968a47851b004def8.png",
+      "pixel_sha256": "21194311caf8b2abe455becd81ee11507146a2728ab192c968a47851b004def8",
+      "width": 24,
+      "height": 24,
+      "target": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "source": [
+        1605,
+        694,
+        24,
+        24
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/7e/7e4ab620996a5dd4dbf780b86b49545e52dcd3c112168ae9ca4f2f05b9ee33a8.png",
+      "pixel_sha256": "7e4ab620996a5dd4dbf780b86b49545e52dcd3c112168ae9ca4f2f05b9ee33a8",
+      "width": 24,
+      "height": 24,
+      "target": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "source": [
+        1413,
+        699,
+        24,
+        24
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/73/73f74c61f0534f7361489be7097536ecf9c80376e564d365a236910520d80757.png",
+      "pixel_sha256": "73f74c61f0534f7361489be7097536ecf9c80376e564d365a236910520d80757",
+      "width": 24,
+      "height": 24,
+      "target": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "source": [
+        1748,
+        698,
+        24,
+        24
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 7090
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

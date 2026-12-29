@@ -12,6 +12,7 @@ internal static class RendererChecks
     {
         var config = PetConfig.Load(root);
         using var bank = new SpriteBank(root, config);
+        StableFrameChecks.Run(root, config, bank);
         int count = 0;
         foreach (var (name, clip) in config.animations)
         {
@@ -35,6 +36,16 @@ internal static class RendererChecks
         CheckPixels(bank.Get("e5LovelyBoyAt47", 0), "kABE+hwGRLfP3LuLtYRRS9sNjg2gOgZaaaPWfOcM5kg=");
         CheckPixels(bank.Get("teaReachCup", 0, 9), "58jxz+Y/IpzRyTALgNuMfJ/iVVF4USC6kJDCYN0i7yI=");
 
+        void First(string name, string hash) => CheckPixels(bank.Get(name, config.animations[name].ImageIndex(0)), hash);
+        First("windowHangRight", "sud4ECIO9M1Sszv3yoUfYIBMy5qnltdAXXXGefuZuks=");
+        First("windowHangLeft", "5/extSvWZLdSff5d1BEMyYzWH03m6RFLERAx2qDSDyU=");
+        First("windowHangUp", "rkCmm/hEkI+mOkn1238TM0FmCGBXX+Nr/H2I/m8ewSM=");
+        First("windowHangPressed", "OrXiTVSiPzITAyX6y6geEOg8X/oYkDMzC53ZPMZZRK8=");
+        First("windowFalling", "/K9klbdX+IZDyE233anDkP6GKdeJSekXb6yF1CZZpC0=");
+        First("windowSplat", "L0Gy+Y8VCkGpiZELCLzqLh0cuAbjrmfrRwjDoQqBF6w=");
+        using (var left = bank.LongPose(0, 64)) CheckPixels(left, "A3wISgbk4h0bggStkp843HVZIZBBZ9z/ZVNlkxXhH+E=");
+        using (var mid = bank.LongPose(32, 32)) CheckPixels(mid, "jifhTq5/VufJhdQ+eYqHkySIlXicC9RKbHisuuEpZpg=");
+        using (var right = bank.LongPose(64, 0)) CheckPixels(right, "WHQDkKzMK05w44qoNrfzstLhigY1yPclcwktJLWljYY=");
         var work = new Rectangle(-1920, 0, 1920, 1080);
         foreach (var scene in config.events)
         {
@@ -42,12 +53,26 @@ internal static class RendererChecks
             {
                 const int scale = 3;
                 var (offset, mirror) = bank.Layout(scene.action, scene.form, origin, work, scale);
+                Rectangle? viewport = null;
                 foreach (string stage in config.actions[scene.action])
                 {
                     var clip = config.animations[stage];
                     for (int i = 0; i < clip.frames.Length; ++i)
                     {
-                        var ink = bank.Get(stage, clip.ImageIndex(i), mirrored: mirror).Ink;
+                        var pose = new Pose(stage, clip.ImageIndex(i), Action: scene.action);
+                        var frame = bank.Get(stage, pose.Image, mirrored: mirror);
+                        var ink = frame.Ink;
+                        var crop = bank.StableCrop(pose, scene.form, frame, mirror);
+                        viewport ??= crop;
+                        if (viewport != crop || !new Rectangle(0, 0, frame.Width, frame.Height).Contains(crop) ||
+                            (!ink.IsEmpty && !crop.Contains(ink)))
+                            throw new InvalidOperationException("Unstable scene viewport: " + stage);
+                        if (i == 0)
+                        {
+                            var mix = bank.Get(stage, pose.Image, 8, scene.form, mirror);
+                            if (!mix.Ink.IsEmpty && !crop.Contains(mix.Ink))
+                                throw new InvalidOperationException("Cropped scene fade: " + stage);
+                        }
                         if (ink.IsEmpty) continue;
                         var visible = new Rectangle(origin.X + offset.X + ink.Left * scale,
                             origin.Y + offset.Y + ink.Top * scale, ink.Width * scale, ink.Height * scale);
@@ -56,7 +81,7 @@ internal static class RendererChecks
                 }
             }
         }
-        Console.WriteLine($"Renderer passed · {count} sequence frames, 6 Windows pixel hashes and both screen edges");
+        Console.WriteLine($"Renderer passed · {count} sequence frames, 15 Windows pixel hashes and both screen edges");
     }
 
     static void CheckPixels(SpriteFrame frame, string expected)

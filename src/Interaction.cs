@@ -150,6 +150,40 @@ namespace RalseiPet
                 Travel(clips, "whiteRest" + side, "spr_plat_ralsei_idle", 10, 19, 6, left);
                 Travel(clips, "blackRest" + side, "spr_ralseib_idle", left ? -18 : -4, -2, 5, left);
             }
+            HangingPose(clips, "windowHangRight", 0, 0);
+            HangingPose(clips, "windowHangLeft", 1, 0);
+            HangingPose(clips, "windowHangUp", 0, 0);
+            HangingPose(clips, "windowHangPressed", 2, 1);
+            // Keep the falling scarf at the hanging torso's X origin. The splat
+            // instead centers the spread-out body on the landing point.
+            clips["windowFalling"] = new Clip {
+                sprite = "spr_plat_ralsei_falling", sceneCanvas = true, offsetX = HangingOriginX - 6, offsetY = 25,
+                frames = new[] { 0 }, frameTicks = new[] { 2d }, minLoops = 1, maxLoops = 1,
+                speed = 1, holdFinalFrame = false
+            };
+            clips["windowSplat"] = new Clip {
+                sprite = "spr_plat_ralsei_splat", sceneCanvas = true, offsetX = 10, offsetY = 15,
+                frames = new[] { 0 }, frameTicks = new[] { 60d }, minLoops = 1, maxLoops = 1,
+                speed = 1, holdFinalFrame = false, sound = "snd_splat"
+            };
+        }
+
+        const int HangingOriginX = AssetBank.Center + 11;
+        static void HangingPose(Dictionary<string, Clip> clips, string key, int head, int weight)
+        {
+            // Chapter 5 draws the head independently. Keep the knot fixed and shorten
+            // the straight length of scarf by three pixels to fit the 48-row pet canvas.
+            const string sprite = "spr_plat_ralsei_hanging_";
+            const int x = HangingOriginX, y = 29;
+            clips[key] = new Clip {
+                sprite = sprite + "head", offsetX = x - 11 - 6, offsetY = y - 11 + 2 * weight - 2,
+                frames = new[] { head }, frameTicks = new[] { 12.0 }, minLoops = 1, maxLoops = 1, speed = 1,
+                props = new[] {
+                    new Prop { sprite = sprite + "back_loop", x = x, y = 22, repeatRows = 14, behind = true },
+                    new Prop { sprite = sprite + "back", frame = weight, x = x, y = 32, behind = true },
+                    new Prop { sprite = sprite + "torso", frame = weight, x = x, y = y, behind = true }
+                }
+            };
         }
         static bool IsBlockingPose(Clip clip)
         {

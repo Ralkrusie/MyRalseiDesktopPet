@@ -116,6 +116,8 @@ namespace RalseiPet
                                     (int)Math.Floor((mouse.Y - Top) / (double)saved.scale));
             bool stroked;
             Gaze gaze = attention.Observe(local, Now, config.interaction.hoverDelaySeconds, out stroked);
+            if (config.desktopOnly && (stroked || gaze != Gaze.None) && !PetAboveHitWindow(mouse))
+            { attention.Reset(); return false; }
             if (stroked && Now >= petReadyAt)
             {
                 petReadyAt = Now + config.interaction.petCooldownSeconds;
@@ -132,6 +134,7 @@ namespace RalseiPet
         }
         void StartFollow(bool gathering = false)
         {
+            DetachFromWindow();
             if (!saved.hasCenter && saved.movementMode == Walking.Nearby) SetCenter(Feet);
             clicks.Clear(); attention.Reset(); PauseWalking(); StopAction("follow");
             StartIdle();
@@ -169,6 +172,7 @@ namespace RalseiPet
         }
         void FlyToLanding(Point target, double speed = 1, bool resumeActivity = false)
         {
+            DetachFromWindow();
             landingForActivity = resumeActivity;
             landingSpeed = speed;
             landingTarget = target;
@@ -402,10 +406,10 @@ namespace RalseiPet
             }
             PresentIdleFrame(pose, followPoseClock.Sample(Now).sourceFrame, false);
         }
-        void Land()
+        void Land(Point? release = null)
         {
-            Dropped();
-            if (saved.form == "black") React("land", "blackBlush");
+            Dropped(release);
+            if (windowSupport == null && saved.form == "black") React("land", "blackBlush");
             else
             {
                 attention.Reset();

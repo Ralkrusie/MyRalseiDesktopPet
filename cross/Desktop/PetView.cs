@@ -67,12 +67,14 @@ internal sealed partial class PetView : Window
         this.config = config;
         this.stateFile = stateFile;
         injected = input != null;
-        var state = profile ?? (stateFile == null ? new PetState { scale = config.defaultScale, form = "white" }
-            : PetState.Load(stateFile, config.defaultScale));
+        var state = profile ?? (stateFile == null ? new PetState(config)
+            : PetState.Load(stateFile, config));
         group = main?.group ?? new Roster(this);
         pet = new PetSession(config, state, Primary, WorkAt, new Random(), main?.pet.Weather);
+        pet.OnManualScene = RememberScene;
         sprites = main?.sprites ?? new SpriteBank(root, config);
         effects = new PetEffects(root);
+        windowSound = new SceneAudio(root);
         pointer = input ?? DesktopPointer.Open();
 
         Title = slot == 0 ? "Ralsei 桌宠" : "Ralsei 桌宠 · " + Label;
@@ -80,7 +82,7 @@ internal sealed partial class PetView : Window
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
         CanResize = false;
-        Topmost = true;
+        Topmost = !OnDesktop;
         ShowActivated = false;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.Manual;
@@ -107,6 +109,7 @@ internal sealed partial class PetView : Window
             {
                 if (ContextMenu.IsOpen) return;
                 ContextMenu.Items.Clear();
+                timerMenu = null;
                 sceneMarks.Clear();
                 favorites = null;
             });
@@ -117,6 +120,7 @@ internal sealed partial class PetView : Window
         Opened += (_, _) =>
         {
             pointer.Attach(this, CanRouteRightClick, OpenMenu);
+            StartLayer();
             if (slot != 0) return;
             group.Restore();
             Screens.Changed += OnScreensChanged;
@@ -134,15 +138,24 @@ internal sealed partial class PetView : Window
         };
         KeyDown += (_, e) =>
         {
-            if (!e.Handled && e.Key == Key.Escape && e.Source == this && !ContextMenu.IsOpen) Stop();
+            if (!e.Handled && e.Key == Key.Escape && !ContextMenu.IsOpen)
+            {
+                if (scarf.Pulling) { CancelGesture(); e.Handled = true; }
+                else if (e.Source == this) Stop();
+            }
         };
         Closing += (_, _) =>
         {
+            ResetWindowPose();
+            EndLayer();
+            windowSound.Dispose();
+            noticeFrame?.Dispose();
             if (slot == 0)
             {
                 group.Close();
                 editor?.Close();
             }
+            gallery?.Close();
             CancelGesture();
             timer?.Dispose();
             obs?.Dispose();
@@ -200,6 +213,7 @@ internal sealed partial class PetView : Window
     internal void Recall()
     {
         Stop();
+        ResetWindowPose();
         Rectangle area = Primary;
         pet.Place(new Point(area.Left + area.Width / 2, area.Top + area.Height / 2), Now);
         Refresh();
@@ -231,6 +245,7 @@ internal sealed partial class PetView : Window
 
     void Advance(double now, Point? cursor, FleetTarget target, WindowMoves moves = null)
     {
+        if (AdvanceWindow(now, cursor ?? localCursor)) return;
         if (clicks.TakeSingle(now, DoubleClickMs)) pet.Click(now);
         if (!positionOnlyPress && ((clicks.Pressed && !clicks.Dragged) || PendingClick)) return;
         Draw(pet.Tick(now, (Ghost && !pet.Following) || PassingGame ? null : cursor ?? localCursor, target), moves);
@@ -238,7 +253,8 @@ internal sealed partial class PetView : Window
 
     void ApplyMouse(double now, Point? cursor, bool hover)
     {
-        bool pass = pet.Following && Main.State.fleetClickThrough;
+        if (hostHidden) { SetThrough(true); return; }
+        bool pass = !Revealed && pet.Following && Main.State.fleetClickThrough;
         SetThrough(PassingGame || (!clicks.Pressed && (Ghost || pass || (cursor.HasValue && !cursorOnInk))));
         bool needsMenu = OperatingSystem.IsWindows() && pass && through && !Ghost && !PassingGame;
         if (rightMenu != needsMenu)
@@ -249,7 +265,7 @@ internal sealed partial class PetView : Window
         }
         bool dim = Ghost || (pet.Following && (hover ||
             Main.State.syncMouse && config.interaction.dimWhileSyncFollowing));
-        double target = config.DisplayAlpha(dim ? config.interaction.followHoverOpacityPercent : 100) / 255d;
+        double target = Revealed ? 1 : config.DisplayAlpha(dim ? config.interaction.followHoverOpacityPercent : 100) / 255d;
         if (target != opacityTarget)
         {
             opacityFrom = image.Opacity;
@@ -257,7 +273,7 @@ internal sealed partial class PetView : Window
             fadeAt = now;
         }
         var duration = config.interaction.followHoverFadeSeconds;
-        double t = Ghost || duration == 0 ? 1 : Math.Clamp((now - fadeAt) / duration, 0, 1);
+        double t = Ghost || Revealed || duration == 0 ? 1 : Math.Clamp((now - fadeAt) / duration, 0, 1);
         double opacity = opacityFrom + (target - opacityFrom) * t * t * (3 - 2 * t);
         if (!pointer.SupportsClickThrough) opacity = Math.Max(.1, opacity);
         if (image.Opacity != opacity) image.Opacity = opacity;
@@ -267,20 +283,35 @@ internal sealed partial class PetView : Window
     {
         Point origin = pet.Origin;
         var layout = pose.Action == null ? (Offset: Point.Empty, Mirrored: false) :
-            sprites.Layout(pose.Action, State.form, origin, pet.Work, Zoom);
-        var frame = sprites.Get(pose.Clip, pose.Image, pose.Mix, State.form, layout.Mirrored);
+            sprites.Layout(pose.Action, pet.DisplayForm, origin, pet.Work, Zoom);
+        var frame = sprites.Get(pose.Clip, pose.Image, pose.Mix, pet.DisplayForm, layout.Mirrored);
         (frame, layout.Offset) = effects.Update(config, pose, Now, Ghost, frame, layout.Offset, origin,
             pose.Clip == "watchHat" ? pet.Work : default, Zoom);
-        // Without a native input mask, keep the window tight around the visible pixels.
-        var crop = !pointer.SupportsClickThrough && !frame.Ink.IsEmpty
-            ? frame.Ink : new Rectangle(0, 0, frame.Width, frame.Height);
-        image.Show(frame, crop);
+        var crop = pointer.SupportsClickThrough ? default :
+            sprites.StableCrop(pose, pet.DisplayForm, frame, layout.Mirrored);
+        ShowArt(frame, new Point(origin.X + layout.Offset.X, origin.Y + layout.Offset.Y), Zoom, moves, crop);
+    }
+
+    int artScale = 1;
+    void ShowArt(SpriteFrame frame, Point origin, int scale, WindowMoves moves = null, Rectangle crop = default)
+    {
+        if (noticeFrame != null || arrivalUntil > Now)
+        {
+            AddNotice(ref frame, ref origin, ref scale);
+            if (frame == noticeFrame) crop = default;
+        }
+        artScale = scale;
+        if (crop.IsEmpty)
+            crop = !pointer.SupportsClickThrough && !frame.Ink.IsEmpty
+                ? frame.Ink : new Rectangle(0, 0, frame.Width, frame.Height);
         double scaling = DesktopScaling;
-        double width = crop.Width * Zoom / scaling, height = crop.Height * Zoom / scaling;
+        double width = crop.Width * scale / scaling, height = crop.Height * scale / scaling;
+        image.Show(frame, crop, new Size(width, height));
+        pointer.SetInputBounds(frame.Ink, crop, scale);
         if (Width != width) Width = width;
         if (Height != height) Height = height;
-        var target = new PixelPoint(origin.X + layout.Offset.X + crop.X * Zoom,
-            origin.Y + layout.Offset.Y + crop.Y * Zoom);
+        var target = new PixelPoint(origin.X + crop.X * scale,
+            origin.Y + crop.Y * scale);
         if (Position == target) return;
         if (moves != null) moves.Add(this, target);
         else Position = target;
@@ -290,8 +321,8 @@ internal sealed partial class PetView : Window
     {
         var pos = Position;
         return image.Frame != null && image.Frame.ContainsInk(
-            image.Crop.Left + (int)Math.Floor((x - pos.X) / (double)Zoom),
-            image.Crop.Top + (int)Math.Floor((y - pos.Y) / (double)Zoom));
+            image.Crop.Left + (int)Math.Floor((x - pos.X) / (double)artScale),
+            image.Crop.Top + (int)Math.Floor((y - pos.Y) / (double)artScale));
     }
 
     Point ScreenPoint(PointerEventArgs e)
@@ -304,27 +335,31 @@ internal sealed partial class PetView : Window
                          pos.Y + (int)Math.Floor(p.Y * DesktopScaling));
     }
 
-    sealed class SpriteView : Control
+    internal sealed class SpriteView : Control
     {
+        Size drawSize;
         public SpriteFrame Frame { get; private set; }
         public Rectangle Crop { get; private set; }
 
         public SpriteView() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
 
-        public void Show(SpriteFrame frame, Rectangle crop)
+        public void Show(SpriteFrame frame, Rectangle crop, Size size = default)
         {
-            if (Frame == frame && Crop == crop) return;
+            if (Frame == frame && Crop == crop && drawSize == size) return;
             if (Frame != null) Frame.Viewers--;
             Frame = frame;
             if (frame != null) frame.Viewers++;
             Crop = crop;
+            drawSize = size;
             InvalidateVisual();
         }
 
         public override void Render(DrawingContext context)
         {
             if (Frame == null) return;
-            context.DrawImage(Frame.Bitmap, new Rect(Crop.X, Crop.Y, Crop.Width, Crop.Height), new Rect(Bounds.Size));
+            // Native resize acknowledgements can lag by a frame. Drawing into
+            // the previous Bounds would squeeze or stretch the new pixels.
+            context.DrawImage(Frame.Bitmap, new Rect(Crop.X, Crop.Y, Crop.Width, Crop.Height), new Rect(drawSize));
         }
     }
 }

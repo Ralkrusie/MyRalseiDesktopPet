@@ -1,0 +1,86 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:fdda07ae0bf543eadadc6c08bec5b1270e9bf162dcd50c8ddd8390efa237ed2d",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_hanging_back",
+  "width": 36,
+  "height": 50,
+  "origin": [
+    25,
+    32
+  ],
+  "bbox": [
+    7,
+    0,
+    23,
+    26
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/0d/0d27a4b4d21df334b9360a582a4ff329603aebc43f4722081ea7153e2f7274fc.png",
+      "pixel_sha256": "0d27a4b4d21df334b9360a582a4ff329603aebc43f4722081ea7153e2f7274fc",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        929,
+        1868,
+        36,
+        50
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/ac/ac57c9ba65005014aa37529e7c5c40c602b963f42b0d2228ccf50e4b2ac3ab0e.png",
+      "pixel_sha256": "ac57c9ba65005014aa37529e7c5c40c602b963f42b0d2228ccf50e4b2ac3ab0e",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        929,
+        1015,
+        36,
+        50
+      ],
+      "texture_page": 59
+    },
+    {
+      "image": "images/dc/dc8aefdd7aa4f3ae341b555a172c5238a1c8de8df0333140d632946acb21362d.png",
+      "pixel_sha256": "dc8aefdd7aa4f3ae341b555a172c5238a1c8de8df0333140d632946acb21362d",
+      "width": 36,
+      "height": 50,
+      "target": [
+        0,
+        0,
+        36,
+        50
+      ],
+      "source": [
+        929,
+        1069,
+        36,
+        50
+      ],
+      "texture_page": 59
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 2508
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

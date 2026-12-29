@@ -31,22 +31,30 @@ namespace RalseiPet
         string[] currentClips;
         bool playingSound;
         bool playingAutomatic;
-        [System.Runtime.InteropServices.DllImport("winmm.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-        static extern bool PlaySound(string path, IntPtr module, uint flags);
-
         void StopSceneSound()
         {
             if (companionRoster.SoundOwner == this)
             {
-                PlaySound(null, IntPtr.Zero, 0);
+                assets.Sounds.Stop();
                 companionRoster.SoundOwner = null;
             }
             playingSound = false;
         }
+        bool CanHearScene
+        {
+            get { return config.sceneSoundsEnabled && config.sceneVolumePercent > 0 && !(EffectiveGhostMode && config.muteGhostSounds); }
+        }
+        void PlaySceneCue(string cue, string source, double elapsed)
+        {
+            if (companionRoster.SoundOwner != null) companionRoster.SoundOwner.playingSound = false;
+            playingSound = assets.Sounds.Play(cue);
+            companionRoster.SoundOwner = playingSound ? this : null;
+            Log("scene-sound", new { action = source, cue, playingSound, elapsed });
+        }
         void PresentSceneSound(int stage)
         {
             if (stage <= lastSoundStage) return;
-            if (!config.sceneSoundsEnabled || (EffectiveGhostMode && config.muteGhostSounds))
+            if (!CanHearScene)
             {
                 lastSoundStage = stage;
                 return;
@@ -57,11 +65,8 @@ namespace RalseiPet
                 cue = config.animations[currentClips[i]].sound ?? cue;
             lastSoundStage = stage;
             if (cue == null) return;
-            const uint fileAsyncNoDefault = 0x20000 | 1 | 2;
-            if (companionRoster.SoundOwner != null) companionRoster.SoundOwner.playingSound = false;
-            playingSound = PlaySound(Path.Combine(root, "assets", "sounds", cue + ".wav"), IntPtr.Zero, fileAsyncNoDefault);
-            companionRoster.SoundOwner = playingSound ? this : null;
-            Log("scene-sound", new { action, cue, playingSound, elapsed = Now - animation.startedAt });
+            if (action == "window-splat" && !ClaimWindowSplatSound()) return;
+            PlaySceneCue(cue, action, Now - animation.startedAt);
         }
         Point dragStartCursor, dragStartWindow;
         bool positionOnlyPress, ignoreRightRelease;
@@ -92,7 +97,7 @@ namespace RalseiPet
             config = IsInvitedCompanion ? companionRoster.PrimaryCompanion.config : PetConfig.Load(root);
             fadeAlpha = fadeFrom = fadeTarget = shownAlpha = config.DisplayAlpha(100);
             assets = IsInvitedCompanion ? companionRoster.PrimaryCompanion.assets : new AssetBank(root, config);
-            saved = initialState ?? PetState.Load(statePath, config.defaultScale);
+            saved = initialState ?? PetState.Load(statePath, config);
             if (!IsInvitedCompanion) companionRoster.LoadProfiles();
             ResetScheduler();
             if (tracing)
@@ -108,7 +113,7 @@ namespace RalseiPet
             ShowInTaskbar = inspectable;
             // Form.CreateHandle reapplies TopMost through an activating SetWindowPos.
             // Give companions the native style at creation so inviting one preserves the open menu.
-            TopMost = !IsInvitedCompanion;
+            TopMost = !config.desktopOnly && !IsInvitedCompanion;
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.Manual;
             SetStyle(ControlStyles.StandardDoubleClick, false);
@@ -124,6 +129,7 @@ namespace RalseiPet
                 {
                     PollPointerLock();
                     TickFollowOpacity();
+                    UpdatePetWindowOrder();
                 }
                 TickAnimation();
             };
@@ -136,7 +142,8 @@ namespace RalseiPet
             {
                 CreateParams cp = base.CreateParams;
                 cp.ExStyle |= 0x80000;
-                if (IsInvitedCompanion) cp.ExStyle |= 0x00000008; // WS_EX_TOPMOST
+                if (config != null && config.desktopOnly) cp.ExStyle = (cp.ExStyle & ~0x8) | DesktopLayer.NoActivate;
+                else cp.ExStyle |= 0x00000008; // WS_EX_TOPMOST
                 if (clickThrough) cp.ExStyle |= TransparentStyle;
                 if (!inspectable) cp.ExStyle |= 0x80;
                 return cp;
@@ -166,6 +173,23 @@ namespace RalseiPet
         protected override void OnPaint(PaintEventArgs e) { }
         protected override void WndProc(ref Message m)
         {
+            if (config != null && config.desktopOnly && DesktopLayer.HandleMessage(ref m)) return;
+            if (m.Msg == 0x84 && scarfSurfaceKey != null && !Capture) // WM_NCHITTEST
+            {
+                int xy = unchecked((int)m.LParam.ToInt64());
+                Surface active;
+                if (surfaces.TryGetValue(scarfSurfaceKey, out active) &&
+                    !active.ContainsInk((short)xy - Left, (short)(xy >> 16) - Top))
+                {
+                    m.Result = new IntPtr(-1); // HTTRANSPARENT for the glow and readout
+                    return;
+                }
+            }
+            if (m.Msg == RefreshHostWindows)
+            {
+                ApplyHostChanges();
+                return;
+            }
             if (m.Msg == 0x00FF && cursorLockDetector != null)
                 cursorLockDetector.ObserveRawMouse(m.LParam); // WM_INPUT still needs default processing.
             if (m.Msg == EnableObsMessage && !IsInvitedCompanion && !closing)
@@ -211,8 +235,13 @@ namespace RalseiPet
         void PlayAction(string name, bool automatic)
         {
             if (!config.CanPlay(name, saved.form)) return;
+            if (HangingFromWindow) DetachFromWindow();
             if (leg != null || landingFlight != null) PauseWalking();
             StopAction(automatic ? "automatic" : "manual-action");
+            BeginAction(name, automatic);
+        }
+        void BeginAction(string name, bool automatic)
+        {
             playingAutomatic = automatic;
             scheduler.Started(name);
             Log("action-request", new { action = name, automatic });
@@ -220,6 +249,10 @@ namespace RalseiPet
         }
         void StopAction(string reason)
         {
+            InterruptRecovery();
+            temporaryForm = pendingScene = null;
+            CloseFlyingHat();
+            CancelSocialGreeting();
             StopSceneSound();
             if (animation == null || action.EndsWith("Idle")) return;
             scheduler.Finished(action, Now);
@@ -242,6 +275,8 @@ namespace RalseiPet
         void TickAnimation()
         {
             if (!loaded || closing) return;
+            TickScarfClock();
+            if (TickRecovery()) return;
             FavoriteRole role = CurrentFavoriteRole;
             if (role != lastFavoriteRole)
             {
@@ -250,6 +285,9 @@ namespace RalseiPet
             }
             scheduler.AdvanceWind(Now);
             if (scheduler.WindDirection == 0) standingAfterWindyWalk = null;
+            bool windowHandled = windowSupport != null && TickWindowSupport();
+            // The primary still schedules greetings for other pets while hidden.
+            if (TickSocialGreeting() || windowHandled) return;
             if (!SwitchingForm && !positionOnlyPress && TickInteractions()) return;
             if (leg != null) { UpdateWalking(); return; }
             AnimationSample sample = animation.Sample(Now);
@@ -264,7 +302,7 @@ namespace RalseiPet
                 bool canStart = action.EndsWith("Idle") && !clicks.Pressed && !clicks.Pending && (buttons & MouseButtons.Right) == 0 && !MenuVisible;
                 string next = canStart && buttons == MouseButtons.None ? NextFavorite(saved.movementMode) : null;
                 if (next != null) PlayAction(next, true);
-                else if (canStart && saved.movementMode != Walking.Still && Now >= nextWalkAt)
+                else if (canStart && windowSupport == null && saved.movementMode != Walking.Still && Now >= nextWalkAt)
                     BeginWalk();
                 else Present(false);
             }
@@ -280,16 +318,24 @@ namespace RalseiPet
         }
         void FinishAction(AnimationSample sample)
         {
+            if (action == "window-fall") { UpdateWindowFall(); return; }
             Log("action-complete", new { action, elapsed = Now - animation.startedAt, scheduled = sample.scheduledSeconds });
             scheduler.Finished(action, Now);
+            if (action == "window-splat") { RecoverFromWindowFall(); return; }
+            if (AdvanceManualAnimation()) return;
             StartIdle();
         }
         void Present(bool force)
         {
             if (!loaded || animation == null) return;
+            if (HangingFromWindow) { PresentHangingPet(force); return; }
             double now = Now;
             AnimationSample sample = animation.Sample(now);
-            if (sample.complete) return;
+            if (sample.complete)
+            {
+                if (action == "window-fall") PresentFrame("windowFalling", 0, force);
+                return;
+            }
             PresentSceneSound(sample.stage);
             UpdateFlyingHat(sample.clip, now);
             if (config.EventFor(action) != null)
@@ -357,6 +403,8 @@ namespace RalseiPet
         void PresentFrame(string clip, int frame, bool force, int mix = 16)
         {
             string key = EventSurfaceKey(clip, frame);
+            bool tintFall = fallScarfRgb != OriginalPink && (clip == "windowFalling" || clip == "windowSplat");
+            if (tintFall) key += ":scarf" + fallScarfRgb;
             if (mix < 16) key += ":mix" + mix;
             Surface surface;
             if (blendSurfaceKey != null && blendSurfaceKey != key)
@@ -381,12 +429,17 @@ namespace RalseiPet
                             surfaces.Remove(oldest);
                         }
                     }
-                    surface = AcquireFrame(key, image);
+                    if (tintFall)
+                    {
+                        using (Bitmap dyed = ScarfRenderer.Tint(image, fallScarfRgb))
+                            surface = AcquireFrame(key, dyed);
+                    }
+                    else surface = AcquireFrame(key, image);
                     if (config.animations[clip].sceneCanvas) sceneSurfaces.Enqueue(key);
                 }
                 else
                 {
-                    string idle = saved.form + "Idle";
+                    string idle = DisplayForm + "Idle";
                     using (Bitmap blended = AssetBank.BlendScene(assets.Get(idle, config.animations[idle].frames[0]), image, mix, config.animations[clip].sceneBelow))
                         surface = MakeEventSurface(blended);
                     blendSurfaceKey = key;
@@ -401,20 +454,24 @@ namespace RalseiPet
         }
         void SwitchForm(string form)
         {
-            if (form == saved.form) return;
+            if (form == saved.form && temporaryForm == null) return;
+            bool alreadyWearing = form == DisplayForm;
+            if (HangingFromWindow) DetachFromWindow();
             clicks.Clear();
             quickSingles = 0; clickReadyAt = petReadyAt = 0; attention.Reset();
             PauseWalking();
             StopAction("form-switch");
             saved.form = form;
             scheduler.DeferAmbient(Now);
-            if (form == "white") StartAnimation("remove-hat", new[] { "pullHat", "reveal" }, true);
-            else StartAnimation("put-on-hat", new[] { "watchHat", "hatLands" }, true);
+            if (alreadyWearing) StartIdle();
+            else PlayHatChange(form);
             SaveState();
             Log("form", new { form });
         }
         void ChangeScale(int scale)
         {
+            CancelScarfPull();
+            EndWindowLong();
             PauseWalking();
             Point feet = Feet;
             ClearSurfaces();
@@ -423,6 +480,7 @@ namespace RalseiPet
             PlaceFeet(feet);
             ClampToScreen();
             RestoreMovement();
+            if (HangingFromWindow) TickWindowSupport();
             Present(true);
             SaveState();
             Log("scale", new { scale, x = Left, y = Top });
@@ -466,6 +524,7 @@ namespace RalseiPet
                 member.config = candidate;
                 member.assets = replacement;
             }
+            foreach (PetWindow member in Companions) member.ApplyDisplayLayer();
             previous.Dispose();
             if (modeChanged)
             {
@@ -477,6 +536,9 @@ namespace RalseiPet
         }
         void PrepareConfigChange()
         {
+            CancelScarfPull();
+            CloseScarfNotice();
+            EndWindowLong();
             EndFollow();
             PauseWalking();
             StopAction("config-reload");
@@ -495,7 +557,8 @@ namespace RalseiPet
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            if (EffectiveGhostMode || (clickThrough && e.Button == MouseButtons.Left)) return;
+            if ((EffectiveGhostMode && !Recovering) || (clickThrough && e.Button == MouseButtons.Left)) return;
+            CancelSocialGreeting();
             base.OnMouseDown(e);
             if (e.Button == MouseButtons.Right)
             {
@@ -507,9 +570,10 @@ namespace RalseiPet
             if (e.Button == MouseButtons.Right && !clicks.Pressed) clicks.Clear();
             if (e.Button == MouseButtons.Left)
             {
-                positionOnlyPress = SwitchingForm;
+                positionOnlyPress = SwitchingForm && temporaryForm == null;
                 PauseWalking();
                 dragStartCursor = PointToScreen(e.Location); dragStartWindow = LogicalLocation;
+                BeginScarfPress();
                 facingReferenceX = dragStartCursor.X;
                 clicks.Begin(dragStartCursor, Now); Capture = true;
             }
@@ -518,11 +582,16 @@ namespace RalseiPet
         {
             base.OnMouseMove(e);
             if (!clicks.Pressed) return;
-            Point cursor = PointToScreen(e.Location);
+            UpdatePetDrag(PointToScreen(e.Location));
+        }
+        void UpdatePetDrag(Point cursor)
+        {
             bool alreadyDragged = clicks.Dragged;
             clicks.Move(cursor, SystemInformation.DragSize);
             if (clicks.Dragged)
             {
+                if (UpdateScarfPull(cursor)) return;
+                DetachFromWindow();
                 LogicalLocation = new Point(dragStartWindow.X + cursor.X - dragStartCursor.X, dragStartWindow.Y + cursor.Y - dragStartCursor.Y);
                 if (positionOnlyPress) { if (SwitchingForm) Present(false); return; }
                 if (Math.Abs(cursor.X - facingReferenceX) >= Math.Max(2, saved.scale))
@@ -541,7 +610,7 @@ namespace RalseiPet
         }
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            if (EffectiveGhostMode) return;
+            if (EffectiveGhostMode && !Recovering) return;
             base.OnMouseUp(e);
             if (e.Button == MouseButtons.Right)
             {
@@ -552,7 +621,15 @@ namespace RalseiPet
             }
             if (e.Button != MouseButtons.Left || !clicks.Pressed) return;
             Point release = PointToScreen(e.Location);
-            clicks.Move(release, SystemInformation.DragSize);
+            // A quick release can be the first event beyond the drag threshold.
+            // Cancel temporary playback before landing in that case as well.
+            if (!clicks.Dragged || PullingScarf) UpdatePetDrag(release);
+            if (PullingScarf)
+            {
+                FinishScarfPull(true);
+                return;
+            }
+            scarfCandidate = false;
             bool dragged = clicks.Dragged;
             if (positionOnlyPress)
             {
@@ -564,16 +641,23 @@ namespace RalseiPet
             Capture = false;
             if (dragged)
             {
-                Land();
+                Land(release);
                 Log("drag-end", new { x = Left, y = Top, form = saved.form });
             }
-            if (toggle) SwitchForm(saved.form == "white" ? "black" : "white");
+            else if (HangingFromWindow && clicks.Pending && !clickThrough)
+            {
+                skipWindowSingle = PlayingWindowLong;
+                windowPressedUntil = Now + .4;
+                PresentHangingPet(false);
+            }
+            if (toggle) SwitchForm(DisplayForm == "white" ? "black" : "white");
         }
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
             if (!Capture && clicks.Pressed)
             {
+                if (PullingScarf) { CancelScarfPull(); return; }
                 if (positionOnlyPress) { FinishPositionOnlyPress(); return; }
                 bool wasDragged = clicks.Dragged;
                 clicks.Clear();
@@ -634,6 +718,7 @@ namespace RalseiPet
         }
         void ClearSurfaces()
         {
+            ReleaseScarfFrame();
             foreach (Surface surface in surfaces.Values) ReleaseFrame(surface);
             surfaces.Clear(); sceneSurfaces.Clear(); blendSurfaceKey = shownKey = null;
         }
@@ -647,6 +732,7 @@ namespace RalseiPet
                 return;
             }
             closing = true; timer.Stop();
+            DetachFromWindow();
             if (!IsInvitedCompanion) companionRoster.CloseCompanions();
             if (config.EventFor(action) != null) StopAction("exit");
             if (!IsInvitedCompanion || companionRoster.HasProfile(companionSlot)) SaveState();
@@ -657,6 +743,9 @@ namespace RalseiPet
             if (disposing)
             {
                 closing = true;
+                CloseScarfNotice();
+                DetachFromWindow();
+                CancelSocialGreeting();
                 if (obsOverlay != null) { obsOverlay.Dispose(); obsOverlay = null; }
                 if (!IsInvitedCompanion) companionRoster.CloseCompanions();
                 StopSceneSound();

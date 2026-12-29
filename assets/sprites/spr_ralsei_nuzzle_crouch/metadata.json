@@ -1,0 +1,105 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+  "kind": "sprite",
+  "name": "spr_ralsei_nuzzle_crouch",
+  "width": 20,
+  "height": 32,
+  "origin": [
+    2,
+    -11
+  ],
+  "bbox": [
+    0,
+    0,
+    19,
+    31
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/f8/f850cee7b0e225c72724e722ac8c3b00ee2a8548d75d956d66e170681ead2f78.png",
+      "pixel_sha256": "f850cee7b0e225c72724e722ac8c3b00ee2a8548d75d956d66e170681ead2f78",
+      "width": 20,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "source": [
+        1164,
+        1435,
+        20,
+        32
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/5e/5e19ddf79ba1b68d2171416c2c2db4afcb4097b11ebdd82f70303437aa2ecd26.png",
+      "pixel_sha256": "5e19ddf79ba1b68d2171416c2c2db4afcb4097b11ebdd82f70303437aa2ecd26",
+      "width": 20,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "source": [
+        1164,
+        1063,
+        20,
+        32
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/f8/f850cee7b0e225c72724e722ac8c3b00ee2a8548d75d956d66e170681ead2f78.png",
+      "pixel_sha256": "f850cee7b0e225c72724e722ac8c3b00ee2a8548d75d956d66e170681ead2f78",
+      "width": 20,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "source": [
+        1164,
+        1435,
+        20,
+        32
+      ],
+      "texture_page": 61
+    },
+    {
+      "image": "images/79/796941e09c515b242ed095a6209a7f5dc986bd8bd165755d4eb66c82f442b6cb.png",
+      "pixel_sha256": "796941e09c515b242ed095a6209a7f5dc986bd8bd165755d4eb66c82f442b6cb",
+      "width": 20,
+      "height": 32,
+      "target": [
+        0,
+        0,
+        20,
+        32
+      ],
+      "source": [
+        1164,
+        1471,
+        20,
+        32
+      ],
+      "texture_page": 61
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 3393
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

@@ -98,7 +98,11 @@ internal static class MenuChecks
             Check(PetState.Load(file, 1).form == "black", "Form shortcut");
             view.Session.Rest(0);
             Keys(Key.F, Key.D1);
-            Check(view.Session.CurrentAction == "wave" && view.State.form == "white", "Favorite playback");
+            Check(view.Session.Switching && view.Session.DisplayForm == "white" && view.State.form == "black",
+                "Favorite should take off the hat without changing the saved form");
+            view.Session.Tick(999, null);
+            Check(view.State.form == "black" && view.Session.DisplayForm == "black" &&
+                view.State.recentAnimations?.FirstOrDefault() == "wave", "Favorite playback and restore");
             Open();
             Press(menu, Key.I);
             Press(menu, Key.B);

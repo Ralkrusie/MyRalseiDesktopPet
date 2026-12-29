@@ -13,7 +13,7 @@ internal sealed partial class PetView
     // NeedsUpdate event. Publish a snapshot after changes, never mid-click.
     Action<NativeMenu> publishTray;
     bool trayQueued;
-    readonly record struct TrayMember(PetView View, string Identity, bool Ghost, int Scale);
+    readonly record struct TrayMember(PetView View, string Identity, bool Ghost, int Scale, string Timer);
     readonly record struct TrayOptions(bool Multiplayer, bool Following, bool Locked, bool Sync, FollowStyle Style,
         bool Through, bool FleetGhost, int DefaultScale, bool ShowObs, string Display, object Screens);
     TrayMember[] trayMembers = [];
@@ -37,7 +37,7 @@ internal sealed partial class PetView
             var options = new TrayOptions(config.multiplayerEnabled, group.Enabled, group.Locked, State.syncMouse,
                 State.fleetFollowStyle, State.fleetClickThrough, State.fleetGhostMode == true,
                 config.defaultScale, config.showObsMenu, State.obsDisplayName, config.showObsMenu ? Displays() : null);
-            var members = group.Windows.Select(v => new TrayMember(v, v.Identity, v.State.ghostMode, v.Zoom)).ToArray();
+            var members = group.Windows.Select(v => new TrayMember(v, v.Identity, v.State.ghostMode, v.Zoom, v.TimerText)).ToArray();
             if (options == trayOptions && members.SequenceEqual(trayMembers)) return;
             trayOptions = options;
             trayMembers = members;
@@ -91,6 +91,13 @@ internal sealed partial class PetView
         menu.Items.Add(dismiss);
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(TrayAction("桌宠菜单", ShowAccessMenu));
+        var timers = new NativeMenu();
+        foreach (var member in group.Windows.Where(v => v.TimerText.Length != 0))
+        {
+            string action = member.scarf.Finished ? "清除提醒" : "取消计时";
+            timers.Items.Add(TrayAction($"{member.Label}  ·  {member.TimerText}  ·  {action}", member.StopTimer));
+        }
+        if (timers.Items.Count > 0) menu.Items.Add(new NativeMenuItem("围巾倒计时") { Menu = timers });
         var ghosts = new NativeMenu();
         if (config.multiplayerEnabled && group.Fleet.Count > 0 && State.fleetGhostMode == true)
             ghosts.Items.Add(TrayAction("舰队", () => SetFleetGhost(false)));
@@ -116,12 +123,13 @@ internal sealed partial class PetView
             }
         }
         menu.Items.Add(TrayAction("停止跟随并召回", Recall));
+        menu.Items.Add(TrayAction("找回所有桌宠", RecoverEveryone));
         if (config.multiplayerEnabled)
         {
             menu.Items.Add(new NativeMenuItemSeparator());
             if (group.Fleet.Count > 0) menu.Items.Add(group.Fleet[0].TrayGroup(group.Fleet[0].FleetMenu()));
-            menu.Items.Add(TrayGroup(Partners()));
         }
+        menu.Items.Add(TrayGroup(Partners()));
         if (config.showObsMenu)
         {
             var screens = new NativeMenu();

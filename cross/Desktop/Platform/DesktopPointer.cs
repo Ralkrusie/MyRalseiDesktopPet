@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 
@@ -9,9 +10,13 @@ namespace RalseiPet;
 internal sealed class DesktopPointer : IDisposable
 {
     private IntPtr display, root, setIgnoresMouseEvents;
+    private bool localShape;
+    private IntPtr shapeWindow;
+    private Rectangle? lastInput;
     private WindowsInput windows;
 
-    public bool IsWaylandSession { get; } = OperatingSystem.IsLinux() &&
+    public bool IsWaylandSession => WaylandSession;
+    internal static bool WaylandSession { get; } = OperatingSystem.IsLinux() &&
         (string.Equals(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland", StringComparison.OrdinalIgnoreCase) ||
          !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ||
          !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_SOCKET")));
@@ -32,9 +37,6 @@ internal sealed class DesktopPointer : IDisposable
     public static DesktopPointer Open(Func<System.Drawing.Point?> position = null, Func<bool> locked = null)
     {
         var pointer = new DesktopPointer(position, locked);
-        // XWayland may provide DISPLAY, but its last pointer position can go
-        // stale as soon as the pointer enters a native Wayland application.
-        if (pointer.IsWaylandSession) return pointer;
         try
         {
             if (OperatingSystem.IsWindows())
@@ -49,12 +51,19 @@ internal sealed class DesktopPointer : IDisposable
             {
                 pointer.display = X11.XOpenDisplay(IntPtr.Zero);
                 if (pointer.display == IntPtr.Zero) return pointer;
-                pointer.root = X11.XDefaultRootWindow(pointer.display);
-                pointer.SupportsTracking = pointer.root != IntPtr.Zero;
-                pointer.SupportsClickThrough =
+                // XWayland can restrict input on our own X window. It cannot
+                // reliably report the pointer outside X11, so never query it.
+                if (!pointer.IsWaylandSession)
+                {
+                    pointer.root = X11.XDefaultRootWindow(pointer.display);
+                    pointer.SupportsTracking = pointer.root != IntPtr.Zero;
+                }
+                bool shape =
                     X11.XShapeQueryExtension(pointer.display, out _, out _) != 0 &&
                     X11.XShapeQueryVersion(pointer.display, out int major, out int minor) != 0 &&
                     (major > 1 || (major == 1 && minor >= 1));
+                pointer.localShape = pointer.IsWaylandSession && shape;
+                pointer.SupportsClickThrough = !pointer.IsWaylandSession && shape;
             }
         }
         catch (Exception error) when (NativeUnavailable(error))
@@ -67,10 +76,36 @@ internal sealed class DesktopPointer : IDisposable
 
     public void Attach(Window host, Func<int, int, bool> hit, Action openMenu)
     {
+        if (localShape && host.TryGetPlatformHandle() is { HandleDescriptor: "XID" } surface)
+            shapeWindow = surface.Handle;
         if (!OperatingSystem.IsWindows() || !SupportsTracking || positionSource != null || windows != null) return;
         var handle = host.TryGetPlatformHandle();
         if (handle?.HandleDescriptor == "HWND" && handle.Handle != IntPtr.Zero)
             windows = new WindowsInput(host, handle.Handle, hit, openMenu);
+    }
+
+    // Only the input region follows the ink. Transparent padding outside the
+    // old tight window must not intercept clicks on the underlying desktop.
+    internal static Rectangle InputBounds(Rectangle ink, Rectangle crop, int scale) =>
+        new((ink.X - crop.X) * scale, (ink.Y - crop.Y) * scale, ink.Width * scale, ink.Height * scale);
+
+    internal void SetInputBounds(Rectangle ink, Rectangle crop, int scale)
+    {
+        if (shapeWindow == IntPtr.Zero || ink.IsEmpty) return;
+        var rect = InputBounds(ink, crop, scale);
+        if (lastInput == rect) return;
+        var region = new X11.XRectangle
+        {
+            X = (short)rect.X, Y = (short)rect.Y, Width = (ushort)rect.Width, Height = (ushort)rect.Height
+        };
+        try
+        {
+            const int shapeInput = 2, shapeSet = 0, unsorted = 0;
+            X11.XShapeCombineRectangles(display, shapeWindow, shapeInput, 0, 0, ref region, 1, shapeSet, unsorted);
+            X11.XFlush(display);
+            lastInput = rect;
+        }
+        catch (Exception e) when (NativeUnavailable(e)) { shapeWindow = IntPtr.Zero; }
     }
 
     public string SetHotkeys(string menu, string follow, Action openMenu, Action toggleFollow) =>
@@ -161,6 +196,7 @@ internal sealed class DesktopPointer : IDisposable
     {
         windows?.Dispose();
         windows = null;
+        shapeWindow = IntPtr.Zero;
         SupportsTracking = SupportsClickThrough = false;
         if (display == IntPtr.Zero) return;
         X11.XCloseDisplay(display);
@@ -195,6 +231,11 @@ internal sealed class DesktopPointer : IDisposable
         [DllImport(Xlib)] internal static extern int XCloseDisplay(IntPtr display);
         [DllImport(Xlib)] internal static extern IntPtr XDefaultRootWindow(IntPtr display);
         [DllImport(Xlib)] internal static extern int XSync(IntPtr display, int discard);
+        [DllImport(Xlib)] internal static extern int XFlush(IntPtr display);
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct XRectangle { internal short X, Y; internal ushort Width, Height; }
+        [DllImport(Xext)] internal static extern void XShapeCombineRectangles(IntPtr display, IntPtr window,
+            int kind, int x, int y, ref XRectangle rectangles, int nRectangles, int op, int ordering);
         [DllImport(Xlib)] internal static extern int XQueryPointer(IntPtr display, IntPtr window,
             out IntPtr root, out IntPtr child, out int rootX, out int rootY, out int x, out int y, out uint mask);
         [DllImport(Xext)] internal static extern int XShapeQueryExtension(IntPtr display, out int events, out int errors);

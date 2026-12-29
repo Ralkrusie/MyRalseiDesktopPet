@@ -16,6 +16,7 @@ internal sealed partial class PetView
     // before releasing capture so PointerCaptureLost cannot commit a drop.
     void CancelGesture()
     {
+        scarf.Release(Now, false);
         if (clicks.Pressed) pet.EndPress(false, Now);
         clicks.Clear();
         var gesture = grabbedPointer;
@@ -60,6 +61,12 @@ internal sealed partial class PetView
         dragSize = OperatingSystem.IsWindows()
             ? new Size(GetSystemMetrics(smCxDrag), GetSystemMetrics(smCyDrag)) : DoubleTapSize();
         double now = Now;
+        if (Hanging)
+        {
+            pressedUntil = now + .4;
+            skipSingle = LongAt(now);
+            scarf.Begin(State.scarfMode, p, now, !skipSingle && e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+        }
         pet.BeginPress(now);
         clicks.Begin(p, now);
         grab = new Point(p.X - pet.Feet.X, p.Y - pet.Feet.Y);
@@ -76,6 +83,17 @@ internal sealed partial class PetView
         clicks.Move(p, dragSize);
         if (!clicks.Dragged) return;
         double now = Now;
+        MoveGrab(p, now);
+    }
+
+    void MoveGrab(Point p, double now)
+    {
+        if (Hanging && scarf.Move(p, Room, GripArea.Bottom, Zoom, config.ScarfStepHundredths))
+        {
+            DrawHanging(now, p);
+            return;
+        }
+        if (WindowBound) ResetWindowPose();
         pet.Drag(new Point(p.X - grab.X, p.Y - grab.Y), now);
         Draw(pet.Tick(now, null));
     }
@@ -83,6 +101,7 @@ internal sealed partial class PetView
     void Drop()
     {
         bool dragged = clicks.Pressed && clicks.Dragged;
+        if (scarf.Pulling) { CancelGesture(); return; }
         if (clicks.Pressed) pet.EndPress(dragged, Now);
         clicks.Clear();
         if (dragged) Save();
@@ -99,19 +118,30 @@ internal sealed partial class PetView
         if (e.InitialPressMouseButton != MouseButton.Left || !clicks.Pressed) return;
         Point p = ScreenPoint(e);
         double now = Now;
-        // A quick drag can reach the release event without an intervening move.
-        if (!clicks.Dragged)
+        // A quick drag can reach mouse-up without an intervening move.
+        clicks.Move(p, dragSize);
+        if (clicks.Dragged) MoveGrab(p, now);
+        if (scarf.Pulling)
         {
-            clicks.Move(p, dragSize);
-            if (clicks.Dragged) pet.Drag(new Point(p.X - grab.X, p.Y - grab.Y), now);
+            scarf.Release(now, true);
+            pet.EndPress(false, now);
+            clicks.Clear();
+            Main.RequestTrayRefresh();
         }
-        if (positionOnlyPress || clicks.Dragged) Drop();
+        else if (positionOnlyPress || clicks.Dragged)
+        {
+            bool trySnap = clicks.Dragged && !positionOnlyPress && !e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            Drop();
+            if (trySnap) TryHang(p, now);
+        }
         else
         {
+            scarf.Release(now, false);
             bool toggle = clicks.End(p, now, DoubleClickMs, DoubleTapSize());
             pet.EndPress(false, now);
             if (toggle)
             {
+                if (Hanging || falling || splat) ResetWindowPose();
                 pet.SwitchForm(now);
                 Save();
             }

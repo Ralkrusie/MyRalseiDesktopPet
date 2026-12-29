@@ -43,7 +43,7 @@
     "edgePause": 3,
     "hoverSpeedMultiplier": 1.8
   },
-  "defaultScale": 4,
+  "defaultScale": 5,
   "windIntervalSeconds": 60,
   "windCalmProbability": 0.3333333333333333,
   "gameFramesPerSecond": 30,
@@ -595,5 +595,11 @@
   },
   "menuHotkey": "Ctrl+Alt+Shift+R",
   "fleetHotkey": "Ctrl+G",
-  "menuHotkeyAllModes": true
+  "menuHotkeyAllModes": true,
+  "defaultWindowPinEnabled": true,
+  "defaultWindowSnapEnabled": true,
+  "desktopOnly": false,
+  "sceneVolumePercent": 100,
+  "scarfGradient": "length",
+  "scarfSecondsPerStep": 60
 }

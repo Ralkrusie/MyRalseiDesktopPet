@@ -22,6 +22,7 @@ internal sealed partial class SettingsWindow
         "followSpringHz" => "Hz",
         "gameFramesPerSecond" => "帧/秒",
         "defaultScale" => "倍",
+        "scarfSecondsPerStep" => "秒",
         "intervalSecondsMin" or "intervalSecondsMax" or "edgePause" or "nearbyPauseMin" or "nearbyPauseMax" => "秒",
         _ when key.EndsWith("Seconds", StringComparison.Ordinal) => "秒",
         _ when key.EndsWith("Multiplier", StringComparison.Ordinal) => "倍",
@@ -42,7 +43,7 @@ internal sealed partial class SettingsWindow
         if (key == "followPathHorizontalDistance")
         {
             label = "悬浮时的水平距离";
-            note = "调大后，单只桌宠会离鼠标更远。多人时会增大椭圆队形的间距。";
+            note = "调大后，单只桌宠会离鼠标更远。多只跟随时会增大椭圆队形的间距。";
         }
         if (key == "followFinishIdleAnimation")
         {
@@ -57,9 +58,21 @@ internal sealed partial class SettingsWindow
         object value = property.GetValue(section) ?? true;
         Control input;
         Func<object> read;
-        if (value is bool enabled)
+        if (key == "scarfGradient" || key == "desktopOnly")
+        {
+            bool layer = key == "desktopOnly";
+            var choice = new ComboBox
+            {
+                ItemsSource = layer ? new[] { "始终置顶", "仅在桌面显示" } : new[] { "按拉伸长度", "按剩余比例" },
+                SelectedIndex = value is true or "ratio" ? 1 : 0, Width = 157
+            };
+            input = choice;
+            read = () => layer ? choice.SelectedIndex == 1 : (choice.SelectedIndex == 1 ? "ratio" : "length");
+        }
+        else if (value is bool enabled)
         {
             var toggle = new ToggleSwitch { IsChecked = enabled, OnContent = "开", OffContent = "关" };
+            if (key == "sceneSoundsEnabled") audioEnabled = toggle;
             input = toggle;
             read = () => toggle.IsChecked == true;
         }
@@ -86,6 +99,11 @@ internal sealed partial class SettingsWindow
             read = () =>
             {
                 if (field.Text == text) return value;
+                if (value is decimal)
+                {
+                    if (TryStep(field.Text, out var seconds)) return seconds;
+                    throw new FormatException(PetConfig.ScarfStepError);
+                }
                 if (value is int)
                 {
                     if (int.TryParse(field.Text, NumberStyles.Integer, culture, out int integer)) return integer;
@@ -162,6 +180,42 @@ internal sealed partial class SettingsWindow
         };
     }
 
+    static bool TryStep(string text, out decimal seconds) =>
+        (decimal.TryParse(text?.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.CurrentCulture, out seconds) ||
+         decimal.TryParse(text?.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out seconds)) &&
+        PetConfig.ValidScarfStep(seconds);
+
+    static ComboBox StepPresets(TextBox field, TextBlock help, string note)
+    {
+        var choices = new ComboBox
+        {
+            Name = "scarfPresets", PlaceholderText = "常用值", Width = 103,
+            ItemsSource = new decimal[] { .01m, .05m, .1m, .25m, .5m, 1, 5, 15, 30, 60, 120 }
+        };
+        AutomationProperties.SetName(choices, "每格秒数常用值");
+        choices.SelectionChanged += (_, _) =>
+        {
+            if (choices.SelectedItem is not decimal seconds) return;
+            field.Text = seconds.ToString(CultureInfo.CurrentCulture);
+            choices.SelectedIndex = -1;
+        };
+        void Update()
+        {
+            if (!TryStep(field.Text, out var seconds)) help.Text = PetConfig.ScarfStepError;
+            else
+            {
+                decimal total = seconds * 10;
+                string minutes = total >= 60 ? (int)(total / 60) + " 分钟" : "";
+                string rest = total % 60 == 0 ? "" : (total % 60).ToString("0.##") + " 秒";
+                help.Text = $"拉 10 格（5 倍时约 100 像素）计时 {minutes}{rest}。{note}";
+            }
+            AutomationProperties.SetHelpText(field, help.Text);
+        }
+        field.TextChanged += (_, _) => Update();
+        Update();
+        return choices;
+    }
+
     static Control FieldRow(Control input, string key, string label, string note, string group = null)
     {
         input.Name = key;
@@ -169,10 +223,11 @@ internal sealed partial class SettingsWindow
         AutomationProperties.SetName(input, label);
         AutomationProperties.SetHelpText(input, note);
         ToolTip.SetTip(input, group == null ? key : group + "." + key);
+        var help = Label(note, 12.5, Muted);
         var textColumn = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center, Spacing = 4, Margin = new Thickness(0, 0, 20, 0),
-            Children = { Label(label, 14, Ink, true), Label(note, 12.5, Muted) }
+            Children = { Label(label, 14, Ink, true), help }
         };
         var controls = new StackPanel
         {
@@ -181,6 +236,8 @@ internal sealed partial class SettingsWindow
         };
         string unit = Unit(key);
         if (unit != "") controls.Children.Add(Label(unit, 13, Muted));
+        if (key == "scarfSecondsPerStep" && input is TextBox field)
+            controls.Children.Add(StepPresets(field, help, note));
         Grid.SetColumn(controls, 1);
         return new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { textColumn, controls } };
     }

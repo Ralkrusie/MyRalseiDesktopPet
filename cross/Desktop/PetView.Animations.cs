@@ -12,6 +12,37 @@ internal sealed partial class PetView
     readonly List<Action> sceneMarks = new();
     MenuItem favorites;
 
+    AnimationGallery gallery;
+    List<string> History => Main.State.recentAnimations ??= [];
+
+    void RememberScene(string id)
+    {
+        var list = History;
+        if (list.Count != 0 && list[0] == id) return;
+        list.Remove(id);
+        list.Insert(0, id);
+        if (list.Count > PetState.RecentLimit) list.RemoveRange(PetState.RecentLimit, list.Count - PetState.RecentLimit);
+        Save();
+    }
+
+    void RequestScene(string id)
+    {
+        if (Hanging || falling || splat) ResetWindowPose();
+        pet.RequestScene(id, Now);
+    }
+
+    void ShowGallery()
+    {
+        if (gallery == null)
+        {
+            gallery = new AnimationGallery(config, sprites, State.favoriteAnimations, History, RequestScene, ToggleFavorite);
+            gallery.Closed += (_, _) => gallery = null;
+            gallery.Show();
+        }
+        if (gallery.WindowState == WindowState.Minimized) gallery.WindowState = WindowState.Normal;
+        gallery.Activate();
+    }
+
     MenuItem Scene(PetEvent scene, int index, bool edit = false, bool inFavorites = false)
     {
         string id = scene.action;
@@ -19,7 +50,7 @@ internal sealed partial class PetView
         var entry = Item("", () =>
         {
             if (edit) ToggleFavorite(id);
-            else { pet.Play(id, Now); Save(); }
+            else RequestScene(id);
         }, key: NumberKey(index));
 
         void UpdateMark()
@@ -61,6 +92,7 @@ internal sealed partial class PetView
         }
         if (edit) return Group("添加或取消收藏", rows.ToArray());
         rows.Add(new Separator());
+        rows.Add(Item("动画图鉴（查找动画）…", ShowGallery, key: Key.S));
         rows.Add(Item(pet.CurrentAction == null ? "回到站姿" : "停止本次动画", () => pet.Rest(Now), key: Key.T));
         rows.Add(Hint("右键动画或按 Ctrl+D 可切换收藏"));
         return Shortcut(Group("场景动画", rows.ToArray()), Key.I);

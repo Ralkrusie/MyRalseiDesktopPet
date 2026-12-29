@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | `obsEnabled` | false | 启动本机 OBS 浏览器源，同步所选屏幕上的桌宠。 |
 | `showObsMenu` | false | 在桌宠的一级菜单显示「OBS 浏览器源」。隐藏入口后仍可从全局设置中选择采集屏幕。 |
-| `fleetHotkey` | `Ctrl+Alt+G` | 单人时开始或停止跟随，多人时集合或解散已有舰队。在「全局设置 → 快捷键」修改，两种模式共用。 |
-| `interaction.dispersalSpeedMultiplier` | 1 | 解散飞行速度相对原速的倍率，可设 0.1–10。单宠和舰队共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
+| `fleetHotkey` | `Ctrl+Alt+G` | 单桌宠时开始或停止跟随，多桌宠时集合或解散已有舰队。在「全局设置 → 快捷键」修改，两种模式共用。 |
+| `interaction.dispersalSpeedMultiplier` | 1 | 解散飞行速度相对原速的倍率，可设 0.1–10。单桌宠和舰队共用，包含同步鼠标时飞回桌边或散步范围的路程。 |
 | `interaction.hoverDelaySeconds` | 0.45 | 鼠标停留多久开始注视，单位为秒 |
 | `interaction.petCooldownSeconds` | 4 | 两次抚摸回应的最短间隔，单位为秒 |
 | `interaction.followHoverFadeSeconds` | 0.18 | 同步跟随淡化和鼠标悬停淡化共用的渐变时长，降低和恢复各用此时长。范围 0–3 秒，0 表示立即切换。 |
@@ -19,7 +19,7 @@
 | `interaction.followHoverOpacityPercent` | 50 | 同步跟随淡化、跟随穿透时的悬停淡化和幽魂形态共用的比例，整数 0–100。100 表示使用整体不透明度。 |
 | `interaction.followPathSlowDelaySeconds` | 0.06 | 最后一次快速采样后，恢复停靠判断的等待秒数。设为 0 表示在第一次慢速采样时立即恢复。 |
 | `interaction.followPathFastCursorSpeed` | 650 | 路径跟随把鼠标判为快速移动的速度，单位为屏幕像素/秒。调低更容易触发，设为 0 关闭快速掠过判断。 |
-| `interaction.followPathHorizontalDistance` | 35 | 路径跟随的环绕距离，范围 1–200。多人舰队用它调整椭圆环的间距，并为各只伙伴的实际体形留出空间。 |
+| `interaction.followPathHorizontalDistance` | 35 | 路径跟随的环绕距离，范围 1–200。多只桌宠组成的舰队用它调整椭圆环的间距，并为各只伙伴的实际体形留出空间。 |
 | `interaction.followPathVerticalOffset` | -5 | 单只跟随时的悬浮高度，范围 −200 到 200 原图像素。负数向上，正数向下。两只及以上时鼠标在独立的小椭圆的两个焦点之间切换。 |
 | `interaction.followPathBobAmplitude` | 1.25 | 单侧浮动幅度，范围 0–100 原图像素。设为 0 时维持悬浮姿势并停止上下起伏。 |
 | `interaction.followPathBobPeriodSeconds` | 2.8 | 完成一次上下起伏的秒数，范围 0.1–120。 |
@@ -48,11 +48,18 @@
 | `actionFinalFrameHolds` | {} | 按动作 ID 覆盖末帧规则。例如 `{"wave": false}` 让挥手按原节奏收尾。移除该项即恢复动画自己的规则。 |
 | `gameFramesPerSecond` | 30 | 每秒游戏 tick 数 |
 | 每个动作的 `speed` | 1 | 速度倍率；2 为两倍速，0.5 为半速 |
-| `defaultScale` | 4 | 首次运行大小；已有保存设置时以保存的大小为准 |
+| `defaultScale` | 5 | 首次使用和新伙伴的大小。已保存的个人大小优先。 |
+| `desktopOnly` | false | 仅在桌面显示，暂停窗口吸附。 |
+| `defaultWindowSnapEnabled` | true | 新伙伴可拖放到窗口上沿。 |
+| `defaultWindowPinEnabled` | true | 支持时新伙伴悬挂会置顶所挂窗口。 |
+| `sceneSoundsEnabled` | false | 打开动画和围巾音效。 |
+| `sceneVolumePercent` | 100 | 所有伙伴共享音量，整数 0–100，设为 0 静音。 |
+| `scarfSecondsPerStep` | 60 | 每 2 个原图像素对应的秒数，0.01–300，最多两位小数。仅在下次计时时生效。 |
+| `scarfGradient` | `length` | 柔性围巾按当前可用长度变色。可选 `ratio` 按剩余时间比例渐变。 |
 | `ambient.intervalSecondsMin/Max` | 45 / 120 | 两次收藏自动播放之间的安静间隔；从完成或中断后起算 |
 | `ambient.avoidRecentCount` | 1 | 尽量避开最近播放的收藏动画；吹风不计入这份记录 |
 
-每次抽选使用当前形态可播放的收藏，默认避开最近播放的一项。有多个候选时等概率抽选。修改收藏后下一次抽选即生效。收藏保存在 `data/state.json`。
+每次抽选使用当前形态可播放的收藏，默认避开最近播放的一项。有多个候选时等概率抽选。修改收藏后下一次抽选即生效。收藏及个人围巾偏好和窗口开关保存在用户目录的 `state.json` 和 `companions.json` 中。开机自启读取当前系统的注册状态，不随配置文件复制。部分选项按[平台支持情况](cross-platform.md#平台差异)显示。
 
 `events` 定义场景的形态和名称。六个基础场景在根目录的 `pet.config.json`，其他场景的原始片段在 `assets/scenes/chapter1.json` 至 `chapter5.json`。
 

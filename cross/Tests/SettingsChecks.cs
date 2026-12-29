@@ -30,6 +30,9 @@ internal static class SettingsChecks
             File.WriteAllText(target, "{");
             Check(profile.EditablePath() == target && File.ReadAllText(target) == "{", "Opening the editor overwrote an external edit");
             Check(new SettingsProfile(root, target).Recovered, "Invalid user profile should fall back to bundled data");
+            File.WriteAllText(target, "[]");
+            Check(new SettingsProfile(root, target).Recovered && File.ReadAllText(target) == "[]",
+                "Invalid profile root should be recoverable without overwriting the file");
             var copy = JsonNode.Parse(bundled).AsObject();
             copy["custom"] = new JsonObject { ["keep"] = 5 };
             File.WriteAllText(target, copy.ToJsonString());
@@ -62,6 +65,14 @@ internal static class SettingsChecks
                 opacity.Text = "110";
                 Check(!window.SaveDraft() && attempts == 0, "Opacity range");
                 opacity.Text = "83";
+                var step = Field<TextBox>("scarfSecondsPerStep");
+                step.Text = "0.001";
+                Check(!window.SaveDraft() && attempts == 0, "Sub-centisecond time accepted");
+                Field<ComboBox>("scarfPresets").SelectedItem = .25m;
+                Check(decimal.Parse(step.Text) == .25m, "Scarf preset did not update the editable field");
+                step.Text = "0.1";
+                Field<Slider>("sceneVolumePercent").Value = 42;
+                Field<ComboBox>("scarfGradient").SelectedIndex = 1;
                 Field<ToggleSwitch>("multiplayerEnabled").IsChecked = true;
                 foreach (string page in new[] { "鼠标与移动", "收藏播放", "快捷键", "通用与普通跟随", "弹簧跟随", "路径跟随" })
                     Page(page);
@@ -70,7 +81,7 @@ internal static class SettingsChecks
                 Field<TextBox>("windCalmProbability").Text = "25";
                 Page("动画播放");
                 var action = Field<ComboBox>("holdAction");
-                Check(action.ItemCount == 62, "Animation list");
+                Check(action.ItemCount == 68, "Animation list");
                 action.SelectedIndex = 5;
                 Field<ComboBox>("holdMode").SelectedIndex = 2;
                 Page("OBS 浏览器源");
@@ -79,7 +90,8 @@ internal static class SettingsChecks
                 reject = false;
                 Check(window.SaveDraft() && applied?.opacityPercent == 83 && applied.multiplayerEnabled &&
                     applied.interaction.followPathVerticalOffset == -13 && !applied.obsEnabled &&
-                    applied.windCalmProbability == .25, "Settings across pages");
+                    applied.windCalmProbability == .25 && applied.sceneVolumePercent == 42 &&
+                    applied.scarfGradient == "ratio" && applied.scarfSecondsPerStep == .1m, "Settings across pages");
                 string id = Enumerable.Range(1, 5).SelectMany(applied.MenuAnimations).ElementAt(5).action;
                 Check(!applied.actionFinalFrameHolds[id], "Hold override");
                 var saved = JsonNode.Parse(File.ReadAllText(target)).AsObject();
@@ -116,6 +128,11 @@ internal static class SettingsChecks
                 settings.GetVisualDescendants().OfType<T>().Single(item => item.Name == name);
             pet.Show();
             settings.Show();
+            settings.OpenPage("外观与声音");
+            Dispatcher.UIThread.RunJobs();
+            Check(!settings.GetVisualDescendants().OfType<Control>().Any(c => c.Name is
+                "defaultWindowSnapEnabled" or "defaultWindowPinEnabled" or "desktopOnly" or "scarfSecondsPerStep"),
+                "Unsupported window controls should be hidden");
             settings.OpenPage("通用与普通跟随");
             Dispatcher.UIThread.RunJobs();
             var style = Field<ComboBox>("fleetFollowStyle");

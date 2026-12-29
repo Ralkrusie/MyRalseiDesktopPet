@@ -27,11 +27,17 @@ def prepare_profile(publish: Path) -> None:
     # staged directory entry, never rewrite the source profile through a link.
     profile = publish / "pet.config.json"
     config = json.loads(profile.read_text(encoding="utf-8-sig"))
-    for name in ("obsEnabled", "showObsMenu"):
+    defaults = {
+        "obsEnabled": False, "showObsMenu": False, "multiplayerEnabled": False,
+        "sceneSoundsEnabled": False, "sceneVolumePercent": 100, "desktopOnly": False,
+        "defaultScale": 5, "defaultWindowSnapEnabled": True, "defaultWindowPinEnabled": True,
+        "scarfSecondsPerStep": 60, "scarfGradient": "length",
+    }
+    for name, value in defaults.items():
         for key in list(config):
             if key.casefold() == name.casefold():
                 del config[key]
-        config[name] = False
+        config[name] = value
     staged = publish / "pet.config.json.new"
     staged.write_bytes((json.dumps(config, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     staged.replace(profile)
@@ -88,7 +94,7 @@ def prepare_mac_bundle(app: Path) -> None:
         "CFBundleName": "Ralsei",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": version,
-        "CFBundleVersion": "1",
+        "CFBundleVersion": "2",
         "NSHighResolutionCapable": True,
     }))
     if sys.platform != "darwin":
@@ -159,7 +165,9 @@ def package(runtime: str, no_restore: bool) -> None:
                             "licenses/ui/ANGLE-Khronos-LICENSE.txt", "licenses/ui/ANGLE-astc-encoder-LICENSE.txt",
                             "licenses/ui/ANGLE-xxHash-LICENSE.txt", "licenses/ui/ANGLE-zlib-LICENSE.txt"])
         for required in (*binaries, *notices, "pet.config.json", "assets/scenes/chapter1.json",
-                         "assets/sprites/spr_ralsei_hat/00.png", "assets/sounds/snd_bell.wav"):
+                         "assets/sprites/spr_ralsei_hat/00.png", "assets/sounds/snd_bell.wav",
+                         "assets/sprites/spr_plat_ralsei_hanging_long_1/04.png",
+                         "assets/sprites/spr_plat_ralsei_splat/00.png", "assets/sounds/snd_your_long.wav"):
             if not (publish / required).is_file() or not (publish / required).stat().st_size:
                 raise FileNotFoundError(f"Missing published file for {runtime}: {required}")
         prepare_profile(publish)

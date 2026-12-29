@@ -23,6 +23,7 @@ namespace RalseiPet
         {
             get
             {
+                if (Recovering) return 255;
                 return EffectiveGhostMode ? config.DisplayAlpha(config.interaction.followHoverOpacityPercent) : fadeAlpha;
             }
         }
@@ -42,7 +43,8 @@ namespace RalseiPet
             {
                 Point screen = pointerPosition();
                 foreach (PetWindow member in FollowMembers)
-                    if (member.ContainsShownInk(screen)) { hovered = true; break; }
+                    if (!member.Recovering && member.ContainsShownInk(screen) && (!config.desktopOnly || member.PetAboveHitWindow(screen)))
+                    { hovered = true; break; }
             }
             if (!active) hoverEnded = double.NegativeInfinity;
             else if (!hovered && hoveredLastFrame) hoverEnded = now;
@@ -59,7 +61,7 @@ namespace RalseiPet
             byte target = config.DisplayAlpha(dim || EffectiveGhostMode ? config.interaction.followHoverOpacityPercent : 100);
             if (target != fadeTarget)
             {
-                fadeFrom = shownAlpha;
+                fadeFrom = Recovering ? fadeAlpha : shownAlpha;
                 fadeTarget = target;
                 fadeStarted = now;
             }
@@ -93,7 +95,7 @@ namespace RalseiPet
             // Changing the resume preference mid-flight must not intercept the
             // game's next click. Keep passing input until this capture ends.
             passingGameClicks = PointerLocked && (passingGameClicks || saved.isFollowingMouse);
-            bool enable = EffectiveGhostMode || passingGameClicks || (FollowingMouse && FleetClickThrough);
+            bool enable = passingGameClicks || (!Recovering && (EffectiveGhostMode || (FollowingMouse && FleetClickThrough)));
             if (enable != clickThrough)
             {
                 int style = Native.GetWindowLong(Handle, -20);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -53,6 +54,8 @@ internal sealed class SettingsProfile
         }
 
         Fields = JsonNode.Parse(text, new JsonNodeOptions { PropertyNameCaseInsensitive = true }).AsObject();
+        if (Fields.Remove("windowPinEnabled", out var oldPin) && !Fields.ContainsKey("defaultWindowPinEnabled"))
+            Fields["defaultWindowPinEnabled"] = oldPin;
         if (bundled && (userPath == null || !OperatingSystem.IsWindows()))
         {
             Fields["obsEnabled"] = false;

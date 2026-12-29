@@ -60,7 +60,9 @@ internal sealed partial class SettingsWindow : Window
         var iconPath = Path.Combine(root, "assets", "spr_headralsei_00.png");
         Icon = new WindowIcon(iconPath);
         var portrait = new Bitmap(iconPath);
-        Closed += (_, _) => portrait.Dispose();
+        preview = new SceneAudio(root);
+        Closed += (_, _) => { portrait.Dispose(); preview.Dispose(); };
+        Activated += (_, _) => RefreshLogin();
 
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("174,*") };
         var right = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
@@ -237,6 +239,8 @@ internal sealed partial class SettingsWindow : Window
             var next = new SettingsProfile(root, path);
             if (next.Recovered) throw new InvalidDataException("配置文件有误，已保留当前设置。");
             apply(next.Catalog, () => { });
+            preview.Stop();
+            loginChoice = null;
             profile = next;
             edits.Clear();
             savePreferences = null;
@@ -271,7 +275,9 @@ internal sealed partial class SettingsWindow : Window
                 }
             }
             profile.Apply(draft, apply);
+            preview.Stop();
             savePreferences?.Invoke();
+            if (!ApplyLogin()) return false;
             Notice("已保存并应用。");
             return true;
         }
@@ -322,8 +328,16 @@ internal sealed partial class SettingsWindow : Window
         switch (current)
         {
             case "外观与声音":
+                AddDesktopSettings(list, cfg);
+                AddSection(list, "声音", [Row(cfg, "sceneSoundsEnabled"), VolumeRow(cfg), Row(cfg, "muteGhostSounds")]);
                 Group("桌宠与伙伴", cfg, "multiplayerEnabled", "defaultScale", "opacityPercent");
-                Group("场景音效", cfg, "sceneSoundsEnabled", "muteGhostSounds");
+                if (pet == null || pet.Party.Edges.Available)
+                {
+                    var defaults = new List<Control> { Row(cfg, "defaultWindowSnapEnabled") };
+                    if (pet == null || pet.Party.Edges.CanPin) defaults.Add(Row(cfg, "defaultWindowPinEnabled"));
+                    AddSection(list, "新伙伴的窗口设置", defaults);
+                    Group("悬挂围巾", cfg, "scarfSecondsPerStep", "scarfGradient");
+                }
                 Group("淡化与幽魂", mouse, "dimWhileSyncFollowing", "followHoverOpacityPercent",
                     "followHoverFadeSeconds", "followHoverHoldSeconds");
                 break;
@@ -335,8 +349,8 @@ internal sealed partial class SettingsWindow : Window
                     Group("旧版落地动作", mouse, "landingLiftPixels");
                 break;
             case "收藏播放":
-                Group("单宠模式", ambient, "playSolo");
-                Group("多人模式", ambient, "playForFleetHead", "playForFleetMembers", "playForDispersedFleet", "playOutsideFleet");
+                Group("单桌宠模式", ambient, "playSolo");
+                Group("多桌宠模式", ambient, "playForFleetHead", "playForFleetMembers", "playForDispersedFleet", "playOutsideFleet");
                 Group("播放间隔与重复限制", ambient, "intervalSecondsMin", "intervalSecondsMax", "avoidRecentCount");
                 break;
             case "快捷键":

@@ -1,0 +1,49 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:2ab73ca3c7c6a4a6a57ab221238d7bc055fac24eca95dd3a81e65ec67b4affe9",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_splat",
+  "width": 47,
+  "height": 16,
+  "origin": [
+    23,
+    -12
+  ],
+  "bbox": [
+    0,
+    1,
+    46,
+    15
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/4e/4e6b781b7267fbd2da96534919f78fc248d7e8d5b3d3f5540b397e58eae359d1.png",
+      "pixel_sha256": "4e6b781b7267fbd2da96534919f78fc248d7e8d5b3d3f5540b397e58eae359d1",
+      "width": 47,
+      "height": 16,
+      "target": [
+        0,
+        0,
+        47,
+        16
+      ],
+      "source": [
+        1246,
+        1262,
+        47,
+        16
+      ],
+      "texture_page": 46
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 4440
+  },
+  "game": "DR",
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

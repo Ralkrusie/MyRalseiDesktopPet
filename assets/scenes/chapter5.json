@@ -18,7 +18,8 @@
     {"action": "e5CourtLawyer", "chapter": 5, "label": "律师装", "form": "white"},
     {"action": "e5CourtBlue", "chapter": 5, "label": "蓝色律师装", "form": "black"},
     {"action": "e5CourtPsychic", "chapter": 5, "label": "灵媒装", "form": "white"},
-    {"action": "e5WhitePirouette", "form": "white", "chapter": 5, "label": "单足旋转"}
+    {"action": "e5WhitePirouette", "form": "white", "chapter": 5, "label": "单足旋转"},
+    {"action": "e5NuzzleIt", "label": "Nuzzle it", "chapter": 5, "form": "white", "appendToMenu": true}
   ],
   "actions": {
     "e5HugGreen": ["e5HugGreenHug"],
@@ -39,9 +40,11 @@
     "e5CourtLawyer": ["e5CourtLawyerDisplay"],
     "e5CourtBlue": ["e5CourtBlueDisplay"],
     "e5CourtPsychic": ["e5CourtPsychicDisplay"],
-    "e5WhitePirouette": ["e5WhitePirouetteTurn"]
+    "e5WhitePirouette": ["e5WhitePirouetteTurn"],
+    "e5NuzzleIt": ["e5NuzzleItPlush"]
   },
   "animations": {
+    "e5NuzzleItPlush": {"sprite": "spr_ralsei_nuzzle_crouch", "frames": [0, 1, 2, 3], "frameTicks": [5, 5, 5, 5], "speed": 1, "minLoops": 3, "maxLoops": 3, "holdFinalFrame": false, "offsetX": 2, "offsetY": 0, "props": [{"sprite": "spr_dw_susie_plush", "x": 1, "y": 34, "frame": 0, "behind": true}, {"sprite": "spr_kris_nuzzle_crouch", "x": -22, "y": 8, "frames": [0, 1, 2, 3], "behind": true}], "fadeInTicks": 3, "fadeOutTicks": 3, "sceneCanvas": true},
     "e5HugGreenHug": {"sprite": "spr_green_ralsei_hug", "frames": [0, 1, 2], "frameTicks": [4, 4, 15], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -22, "offsetY": -6, "fadeOutTicks": 6, "sceneCanvas": true},
     "e5NoseBoopTap": {"sprite": "spr_ralsei_flowery_boop", "frames": [0], "frameTicks": [35], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": -1, "offsetY": -1, "fadeInTicks": 5, "sceneCanvas": true},
     "e5LeaveCakeWait": {"sprite": "spr_ralsei_walk_left_cake", "frames": [0], "frameTicks": [15], "speed": 1, "minLoops": 1, "maxLoops": 1, "offsetX": 1, "offsetY": 0, "fadeInTicks": 5, "sceneCanvas": true},
@@ -276,6 +279,9 @@
     "spr_ralsei_lawyer_psychic": "431840216b460e7bb0e6bce69cfe761ff751bf0a51a6518a6b36ccdf17137cc4",
     "spr_susie_eat_cheese": "0c371875aaaca8f913417612765cd3dbee291a6d8fa0e7aaa83c486cda0e6475",
     "spr_susie_eat_cheese_front": "1ac62f16368e8c6ec0a677a9afc5f6391174ec7faf4ba5ae3ea46e87013b1570",
-    "spr_ralsei_pirouette": "982462052b2aca542e23ec68599e46a601ae1ef6152f9bec1ce0e5a428680d90"
+    "spr_ralsei_pirouette": "982462052b2aca542e23ec68599e46a601ae1ef6152f9bec1ce0e5a428680d90",
+    "spr_ralsei_nuzzle_crouch": "2dcb6ee884022751056c81d155fb804acf489337f388627ffc67986c6aeacf55",
+    "spr_kris_nuzzle_crouch": "1006c8e119006c8c00d0dff9d516a715daa03253910e9bcbdcdcbb43673879b4",
+    "spr_dw_susie_plush": "78b78e322fc19419b25f6b4c66793ba8c22a965b92f8b064500f07059ab5c1af"
   }
 }

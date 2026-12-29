@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 
 namespace RalseiPet;
 
@@ -12,7 +11,10 @@ internal sealed class SceneAudio : IDisposable
 {
     static SceneAudio owner;
     static long lastCueAt;
-    readonly string directory;
+    readonly string directory, root;
+    readonly bool native;
+    SceneSounds windows;
+    string temporary;
     readonly Func<string, bool> play;
     Process player;
     string action;
@@ -21,6 +23,8 @@ internal sealed class SceneAudio : IDisposable
 
     internal SceneAudio(string root, Func<string, bool> output = null)
     {
+        this.root = root;
+        native = output == null && OperatingSystem.IsWindows();
         directory = Path.Combine(root, "assets", "sounds");
         play = output ?? Play;
     }
@@ -35,7 +39,7 @@ internal sealed class SceneAudio : IDisposable
             lastStage = -1;
         }
         if (action == null) return;
-        if (!config.sceneSoundsEnabled || (ghost && config.muteGhostSounds))
+        if (!config.sceneSoundsEnabled || config.sceneVolumePercent == 0 || (ghost && config.muteGhostSounds))
         {
             Stop();
             lastStage = pose.Stage;
@@ -48,36 +52,74 @@ internal sealed class SceneAudio : IDisposable
         for (int i = lastStage + 1; i <= pose.Stage && i < clips.Length; ++i)
             cue = config.animations[clips[i]].sound ?? cue;
         lastStage = pose.Stage;
-        if (cue == null) return;
-        string path = Path.Combine(directory, cue + ".wav");
-        if (!File.Exists(path)) return;
-        long now = Environment.TickCount64;
-        if (owner != null && owner != this && now - lastCueAt < 40) return;
-        owner?.Stop();
-        if (play(path)) { owner = this; lastCueAt = now; }
+        if (cue != null) PlayCue(cue, config.sceneVolumePercent);
     }
 
-    void Stop()
+    internal bool PlayCue(string cue, int percent, bool priority = false)
+    {
+        if (percent <= 0 || percent > 100 || string.IsNullOrEmpty(cue) || Path.GetFileName(cue) != cue) return false;
+        string path = Path.Combine(directory, cue + ".wav");
+        if (!File.Exists(path)) return false;
+        long now = Environment.TickCount64;
+        if (!priority && owner != null && owner != this && now - lastCueAt < 40) return false;
+        owner?.Stop();
+        try
+        {
+            if (native)
+            {
+                windows = new SceneSounds(root, percent);
+                windows.Load(cue);
+                if (!windows.Play(cue)) return false;
+            }
+            else
+            {
+                // afplay, pw-play, paplay and aplay have different gain support.
+                // Only the active voice needs a temporary, attenuated PCM copy.
+                if (percent != 100)
+                {
+                    byte[] wave = File.ReadAllBytes(path);
+                    if (!SceneSounds.ScalePcm16(wave, percent)) return false;
+                    path = Path.Combine(Path.GetTempPath(), $"ralsei-{Guid.NewGuid():N}.wav");
+                    using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        temporary = path;
+                        file.Write(wave);
+                    }
+                }
+                if (!play(path)) return false;
+            }
+            owner = this;
+            lastCueAt = now;
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or
+            DllNotFoundException or EntryPointNotFoundException) { return false; }
+        finally { if (owner != this) ClearTemporary(); }
+    }
+
+    void ClearTemporary()
+    {
+        if (temporary == null) return;
+        try { File.Delete(temporary); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        temporary = null;
+    }
+
+    internal void Stop()
     {
         if (owner != this) return;
         owner = null;
-        play(null);
+        if (native) { windows.Stop(); windows = null; }
+        else play(null);
+        ClearTemporary();
     }
 
     public void Dispose() => Stop();
-
-    [DllImport("winmm.dll", EntryPoint = "PlaySoundW", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    static extern bool PlaySound(string path, IntPtr module, uint flags);
 
     bool Play(string path)
     {
         try
         {
-            if (OperatingSystem.IsWindows())
-            {
-                const uint asyncFileNoDefault = 0x20000 | 1 | 2;
-                return PlaySound(path, IntPtr.Zero, path == null ? 0 : asyncFileNoDefault);
-            }
             if (path == null)
             {
                 using var previous = player;

@@ -1,0 +1,48 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:8fba5dfc7c565911364f87d288a02b8c4c9812d37716b77de53b402f072e1067",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_hanging_back_loop",
+  "width": 36,
+  "height": 1,
+  "origin": [
+    25,
+    0
+  ],
+  "bbox": [
+    11,
+    0,
+    17,
+    0
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/f9/f9319c9f6e27a62acddbfbefe212c2a7af34cd833fbf576958b2475984c478f4.png",
+      "pixel_sha256": "f9319c9f6e27a62acddbfbefe212c2a7af34cd833fbf576958b2475984c478f4",
+      "width": 36,
+      "height": 1,
+      "target": [
+        0,
+        0,
+        36,
+        1
+      ],
+      "source": [
+        653,
+        2042,
+        36,
+        1
+      ],
+      "texture_page": 29
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 6616
+  },
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

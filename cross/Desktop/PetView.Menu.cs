@@ -138,12 +138,14 @@ internal sealed partial class PetView
             Save();
         }, key: Key.P));
         rows.Add(Item(Joined && pet.Following ? "这只离队并回到固定落点" : "回到固定落点", FlyHome, enabled: State.hasHome, key: Key.C));
+        AddWindowCommands(rows);
         return Shortcut(Group("活动与落点", rows.ToArray()), Key.M);
     }
 
     void ChangeForm(string form)
     {
         if (State.form == form) return;
+        if (Hanging || falling || splat) ResetWindowPose();
         pet.SwitchForm(Now);
         Save();
     }
@@ -217,7 +219,7 @@ internal sealed partial class PetView
         menu.Add(ActivityMenu());
         menu.Add(AppearanceMenu());
         menu.Add(new Separator());
-        if (config.multiplayerEnabled) menu.Add(Partners());
+        menu.Add(Partners());
         if (config.showObsMenu || Main.obsFailure != null) menu.Add(Main.ObsMenu());
         menu.Add(Item("全局设置…", Main.EditSettings, key: Key.S));
         menu.Add(Item("退出桌宠", Main.Close, key: Key.X));

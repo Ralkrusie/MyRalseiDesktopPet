@@ -21,8 +21,8 @@ namespace RalseiPet
                     if (SyncMouse) return saved.soloFollowEnabled ? "关闭鼠标同步" : "开启鼠标同步";
                     return saved.soloFollowEnabled ? "停止跟随鼠标" : "开始跟随鼠标";
                 }
-                if (PointerLocked) return FleetManuallyDispersed ? "解锁后集合" : "解锁后保持解散";
-                return FleetManuallyDispersed ? "舰队集合" : "舰队解散";
+                if (PointerLocked) return FleetManuallyDispersed ? "解锁后重新集合" : "解锁后保持散开";
+                return FleetManuallyDispersed ? "重新集合" : "暂时散开";
             }
         }
 
@@ -58,7 +58,7 @@ namespace RalseiPet
             string target = tail == null ? (FleetMembers.Count == 0 ? "舰队已结束" : "只剩队首") :
                 tail.CompanionName + (tail == this ? "（这只）" : "");
             remove.Text = "移出队尾 · " + target + "(&R)";
-            send.Text = "送回队尾 · " + target + "(&B)";
+            send.Text = "送回队尾（清除记录） · " + target + "(&B)";
             remove.Enabled = tail != null;
             send.Enabled = tail != null && tail.IsInvitedCompanion;
             send.ToolTipText = tail != null && !tail.IsInvitedCompanion ? "伙伴0是常驻伙伴。" : "送回队尾伙伴并清除它的个人记录。";
@@ -68,7 +68,7 @@ namespace RalseiPet
         {
             return new ToolStripMenuItem("舰队幽魂形态(&Y)", null, delegate { ToggleFleetGhost(); })
             {
-                Name = name, ToolTipText = "舰队跟随时使用这个开关。舰队解散后，伙伴恢复各自的个人幽魂设置。"
+                Name = name, ToolTipText = "舰队跟随时使用这个开关。舰队散开后，伙伴恢复各自的个人幽魂设置。"
             };
         }
 
@@ -85,7 +85,7 @@ namespace RalseiPet
             group.DropDownItems.Add("载入名单");
             group.DropDownOpening += delegate {
                 ClearMenu(group);
-                var invite = new FleetEditItem("邀请一位并加入(&N)", delegate {
+                var invite = new FleetEditItem("邀请伙伴并加入(&N)", delegate {
                     if (FleetMembers.Count == 0) return;
                     InviteFleetMember();
                     RefreshAddRows(group);
@@ -123,9 +123,7 @@ namespace RalseiPet
                 row.Enabled = !target.IsDisposed && !target.closing && index < 0;
                 row.ShortcutKeyDisplayString = index >= 0 ? "已加入 · 第 " + (index + 1) + " 位" : "";
             }
-            var invite = (ToolStripMenuItem)group.DropDownItems["inviteFleetMember"];
-            invite.Enabled = Companions.Count < MaxCompanions;
-            invite.ShortcutKeyDisplayString = invite.Enabled ? Companions.Count + " / " + MaxCompanions : "桌面已满 " + MaxCompanions + " 只";
+            RefreshInviteCount((ToolStripMenuItem)group.DropDownItems["inviteFleetMember"]);
             if (MenuVisible) RefreshFleetMenu();
         }
 
@@ -158,10 +156,10 @@ namespace RalseiPet
 
         ToolStripMenuItem EndFleetItem()
         {
-            return new ToolStripMenuItem("结束舰队(&E)…", null, delegate {
+            return new ToolStripMenuItem("清空编队(&E)…", null, delegate {
                 int count = FleetMembers.Count;
                 if (count > 0 && MessageBox.Show(this, "清空这 " + count + " 位伙伴的舰队名单？伙伴都会留在桌面。",
-                    "结束舰队", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.OK)
+                    "清空编队", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.OK)
                     EndFleet();
             }) { Name = "endFleet" };
         }
@@ -242,7 +240,7 @@ namespace RalseiPet
                     pet.BuildFleetRosterMenu(), pet.BuildAddMembersMenu(), pet.BuildTailCommand(false), pet.BuildTailCommand(true),
                     new ToolStripSeparator(), pet.BuildAllSizesMenu(),
                     new ToolStripMenuItem("随机分配落点", null, delegate { pet.RandomizeFleetHomes(); }) {
-                        Name = "randomFleetHomes", ToolTipText = "替换舰队成员的固定落点，下次解散时飞往新位置。" },
+                        Name = "randomFleetHomes", ToolTipText = "替换舰队成员的固定落点，下次散开时飞往新位置。" },
                     new ToolStripSeparator(), styles, through, ghost,
                     new ToolStripSeparator(), gather, pet.EndFleetItem()
                 });

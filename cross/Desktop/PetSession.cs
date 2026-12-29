@@ -103,8 +103,10 @@ internal sealed partial class PetSession
 
     void Interrupt(double now)
     {
+        recoverUntil = 0;
         if (CurrentAction != null) idle.Finished(CurrentAction, now);
         playback = null;
+        pendingScene = temporaryForm = null;
         flight = null;
         Switching = false;
         automatic = false;
@@ -240,6 +242,9 @@ internal sealed partial class PetSession
         if (State.movementMode == Walking.Edge) Feet = Walking.Dock(Feet, Walking.Bounds(Work, State.scale));
     }
 
+    internal bool OnLedge;
+    internal void MoveToGrip(Point feet) => center = Feet = feet;
+
     public void Place(Point feet, double now)
     {
         Feet = feet;
@@ -262,9 +267,11 @@ internal sealed partial class PetSession
     // End this performance without changing the selected activity, follow mode or favorites.
     public void Rest(double now)
     {
+        bool restore = DisplayForm != State.form;
         Interrupt(now);
         follow?.HoldAtRest(now);
         ScheduleWalk(now);
+        if (restore) ChangeForScene(State.form, now);
     }
 
     void React(string id, double now)
@@ -277,8 +284,8 @@ internal sealed partial class PetSession
     {
         var entry = config.MenuAnimationFor(id);
         if (entry == null) return;
-        State.form = entry.form;
-        PlayClips(config.actions[id], now, id);
+        if (entry.form == State.form) PlayClips(config.actions[id], now, id);
+        else RequestScene(id, now);
     }
 
     void PlayClips(string[] clips, double now, string id = null)
@@ -292,6 +299,7 @@ internal sealed partial class PetSession
     public Pose Tick(double now, Point? pointer, FleetTarget slot = default)
     {
         idle.AdvanceWind(now);
+        if (now < recoverUntil) { follow?.HoldAtRest(now); return Still(IdleClip, now); }
         if (positionOnly && playback == null) return Still(IdleClip, now);
         if (Dragging) return First(State.form + (facing < 0 ? "HeldLeft" : "Held"));
         if (flight != null)
@@ -321,11 +329,14 @@ internal sealed partial class PetSession
         }
         if (playback != null)
         {
+            if (now < playback.startedAt) return Still(IdleClip, now);
             if (!advanced.HasValue) follow?.HoldAtRest(now);
             var sample = playback.Sample(now);
             if (!sample.complete)
                 return new Pose(sample.clip, config.animations[sample.clip].ImageIndex(sample.sequenceIndex),
                     playback.SceneMix(config, sample, now), CurrentAction, sample.stage, playback.startedAt);
+            if (AdvanceScene(playback.startedAt + playback.totalSeconds))
+                return Tick(now, pointer, slot);
             Interrupt(now);
             ScheduleWalk(now);
             if (positionOnly) return Still(IdleClip, now);
@@ -360,7 +371,7 @@ internal sealed partial class PetSession
         else attention.Reset();
 
         if (TryFavorite(now)) return Tick(now, pointer);
-        if (State.movementMode != Walking.Still && now >= nextWalk)
+        if (!OnLedge && State.movementMode != Walking.Still && now >= nextWalk)
         {
             BeginWalk(now);
             if (flight != null) return Loop(FloatClip, now);
