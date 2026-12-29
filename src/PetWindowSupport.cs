@@ -11,7 +11,9 @@ namespace RalseiPet
         WindowSupport windowSupport;
         bool StandingOnWindow { get { return windowSupport != null && windowSupport.Standing; } }
         bool HangingFromWindow { get { return windowSupport != null && !windowSupport.Standing; } }
-        bool windowSuspended;
+        enum SlideGrab { None, Body, Scarf }
+        SlideGrab slideGrab;
+        bool windowSuspended, slidingOnWindow;
         bool windowLookingUp, skipWindowSingle;
         double nextExposureCheck, windowPressedUntil, confirmHiddenAt;
         double nextWindowOrderCheck;
@@ -95,6 +97,8 @@ namespace RalseiPet
 
         void DetachFromWindow()
         {
+            slideGrab = SlideGrab.None;
+            slidingOnWindow = false;
             if (windowSupport != null)
             {
                 if (HangingFromWindow) ResetScarfBinding();
@@ -115,13 +119,58 @@ namespace RalseiPet
         {
             // A mouse-up can cross the drag threshold without a preceding move.
             if (windowSupport != null) DetachFromWindow();
-            if (config.desktopOnly || !saved.windowSnapEnabled || FollowingMouse || SwitchingForm || clickThrough) return;
-            var target = WindowSupport.Find(Feet, release, saved.scale, HangingHeight, IgnorePetWindow);
             Point position;
-            if (target == null || target.GetAnchor(saved.scale, HangingHeight, false, IgnorePetWindow, out position)
-                != WindowSupport.AnchorState.Visible) return;
+            var target = FindSnapTarget(release, out position);
+            if (target == null) return;
             PlaceFeet(position);
             BindWindow(target);
+        }
+
+        SlideGrab BeginWindowSlide()
+        {
+            if (!HangingFromWindow || pressButton != MouseButtons.Left || ScarfShiftDown()) return SlideGrab.None;
+            // The knot stays at the anchor, while the first ear (row 20)
+            // follows the body. Lock the hit region for this entire drag.
+            int scale = saved.scale;
+            int x = dragStartCursor.X - dragStartWindow.X;
+            int y = dragStartCursor.Y - dragStartWindow.Y + ScarfExtension;
+            if (y < 0 || y >= 20 * scale + ScarfExtension) return SlideGrab.Body;
+            bool knot = y < 15 * scale;
+            return x >= (knot ? 9 : 13) * scale && x < (knot ? 26 : 20) * scale
+                ? SlideGrab.Scarf : SlideGrab.Body;
+        }
+
+        bool TrySlideOnWindow(Point cursor)
+        {
+            if (slideGrab == SlideGrab.None || !HangingFromWindow) return false;
+            bool locked = slideGrab == SlideGrab.Scarf;
+            int dx = cursor.X - dragStartCursor.X, dy = Math.Abs(cursor.Y - dragStartCursor.Y);
+            // Start horizontally, then tolerate a little vertical drift even
+            // when reversing direction. Measure from the grab, not the knot.
+            if (!locked && (ScarfShiftDown() || (!slidingOnWindow && Math.Abs(dx) < dy) ||
+                dy > Math.Max(12, 6 * saved.scale))) return false;
+            int x = Walking.Feet(dragStartWindow, saved.scale).X + dx;
+            Point anchor;
+            if (!windowSupport.TrySlide(x, saved.scale, HangingHeight, IgnorePetWindow, out anchor, locked))
+            {
+                // Keep the last visible grip if the requested spot is covered.
+                if (locked) slidingOnWindow = true;
+                return locked;
+            }
+            slidingOnWindow = true;
+            scarfAnchor = anchor;
+            windowPressedUntil = 0;
+            PresentHangingPet(false);
+            return true;
+        }
+
+        void FinishWindowSlide()
+        {
+            slideGrab = SlideGrab.None;
+            slidingOnWindow = false;
+            clicks.Clear();
+            Capture = false;
+            if (!closing) SaveState();
         }
 
         void BindWindow(WindowSupport target)
@@ -161,9 +210,8 @@ namespace RalseiPet
                 DetachFromWindow();
                 return false;
             }
-            // An ordinary hold takes priority over the host. A scarf pull,
-            // however, still needs the real grip and must fall if it vanishes.
-            if (clicks.Pressed && !PullingScarf) return true;
+            // Sliding and stretching both keep the host live, including loss of its grip.
+            if (clicks.Pressed && !PullingScarf && !slidingOnWindow) return true;
             double now = Now;
             if (windowSuspended && !notified && now < nextExposureCheck) return true;
             Point target;
@@ -194,7 +242,10 @@ namespace RalseiPet
                     EndWindowLong();
                     windowSuspended = true;
                     windowPressedUntil = 0;
+                    slideGrab = SlideGrab.None;
+                    slidingOnWindow = false;
                     clicks.Clear();
+                    Capture = false;
                     Hide();
                 }
                 return true;

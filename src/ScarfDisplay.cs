@@ -111,6 +111,7 @@ namespace RalseiPet
             pendingLogicalOrigin = LogicalLocation;
             eventOffset = scarfOffset;
             PresentSurface(surfaces[key], alpha);
+            ReleaseRainbowLayer();
             shownKey = key;
             shownAlpha = alpha;
         }

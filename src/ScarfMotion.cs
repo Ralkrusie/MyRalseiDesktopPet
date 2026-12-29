@@ -39,8 +39,15 @@ namespace RalseiPet
             return result;
         }
 
+        internal static int SpringTint(string color, double fraction)
+        {
+            return color == PetState.LengthGradient ? ScarfGradient(fraction) : Convert.ToInt32(color.Substring(1), 16);
+        }
+
         internal static int ScarfGradient(double fraction)
         {
+            // Keep the same length on the same side of a half-channel rounding boundary.
+            fraction = Math.Round(fraction, 12);
             if (fraction <= .125) return BlendScarf(OriginalPink, 0xFF647D, fraction / .125);
             if (fraction <= .25) return BlendScarf(0xFF647D, 0xFF9959, (fraction - .125) / .125);
             if (fraction <= .5) return BlendScarf(0xFF9959, 0xFFE278, (fraction - .25) / .25);

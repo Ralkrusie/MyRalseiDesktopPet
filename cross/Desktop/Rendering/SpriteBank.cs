@@ -79,6 +79,14 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
         return frame;
     }
 
+    internal SpriteFrame ForPet(Pose pose, string form, bool mirrored, int paint, ref SpriteFrame output)
+    {
+        var frame = Get(pose.Clip, pose.Image, pose.Mix, form, mirrored);
+        // A scene may reuse an ordinary pose or canvas, including an idle fade.
+        if (paint < 0 || pose.Mix != 16 || (pose.Action != null && config.EventFor(pose.Action) != null)) return frame;
+        return frame.PaintScarf(pose, paint, ref output);
+    }
+
     SpriteFrame Compose(Clip clip, int sequence, FrameKey key)
     {
         int width = clip.sceneCanvas ? SceneWidth : Width, height = clip.sceneCanvas ? SceneHeight : Height;
@@ -250,6 +258,7 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
     {
         foreach (SpriteFrame frame in frames.Values) frame.Dispose();
         frames.Clear();
+        knotSource?.Dispose();
         order.Clear();
         sources.Clear();
     }

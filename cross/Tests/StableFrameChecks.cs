@@ -88,6 +88,70 @@ internal static class StableFrameChecks
             finally { sprite.Show(null, default); host.Close(); }
         }
 
+        // The translucent knot can extend above the pet's canvas. Expanding
+        // the viewport for it must not stretch or move the underlying sprite.
+        {
+            var frame = bank.Get("waveLoop", 1);
+            var crop = new Rectangle(0, -15, frame.Width, frame.Height + 15);
+            SpriteFrame preview = null;
+            using var knot = bank.KnotPreview(0x5060EB, ref preview);
+            var sprite = new PetView.SpriteView();
+            var host = new Window { Content = sprite, SystemDecorations = SystemDecorations.None,
+                TransparencyLevelHint = [WindowTransparencyLevel.Transparent],
+                Background = Avalonia.Media.Brushes.Transparent, Width = crop.Width * 3, Height = crop.Height * 3 };
+            try
+            {
+                host.Show();
+                sprite.Show(frame, crop, new Avalonia.Size(host.Width, host.Height), knot, new Avalonia.Rect(0, 0, 51, 45));
+                Dispatcher.UIThread.RunJobs();
+                using var bitmap = host.CaptureRenderedFrame();
+                using var buffer = bitmap.Lock();
+                int blue = 0;
+                for (int y = 0; y < crop.Height; y++)
+                    for (int x = 0; x < crop.Width; x++)
+                    {
+                        var pixel = y < 15 ? knot.At(x, y) : frame.At(x, y - 15);
+                        int offset = buffer.RowBytes * (y * 3 + 1) + 4 * (x * 3 + 1);
+                        int alpha = Marshal.ReadByte(buffer.Address, offset + 3);
+                        Check(Math.Abs(alpha - pixel.Alpha) <= 1, "Preview or body rendered at wrong position");
+                        if (y < 15 && ((uint)pixel & 0xffffff) == 0x5060EB && Math.Abs(alpha - 153) <= 1) blue++;
+                    }
+                Check(blue > 5, "Missing translucent elastic knot");
+            }
+            finally { sprite.Show(null, default); host.Close(); }
+        }
+
+        // The same writable texture stays attached when only a hue changes.
+        // Verify actual screen pixels, not only the compositor's CPU buffer.
+        {
+            var sprite = new PetView.SpriteView();
+            var host = new Window { Content = sprite, SystemDecorations = SystemDecorations.None,
+                Width = 128, Height = 96 };
+            SpriteFrame output = null;
+            try
+            {
+                host.Show();
+                foreach (double now in new[] { 1d, 5d, 8d })
+                {
+                    var frame = bank.ForPet(new Pose("blackBlush", 0), "black", false, RainbowScarf.Color(now), ref output);
+                    sprite.Show(frame, new Rectangle(0, 0, 64, 48), new Avalonia.Size(128, 96));
+                    Dispatcher.UIThread.RunJobs();
+                    using var target = host.CaptureRenderedFrame();
+                    using var pixels = target.Lock();
+                    int Rgb(int y)
+                    {
+                        int offset = pixels.RowBytes * (2 * y + 1) + 21 * 4;
+                        int red = pixels.Format == Avalonia.Platform.PixelFormat.Rgba8888 ? 0 : 2;
+                        int At(int channel) => Marshal.ReadByte(pixels.Address, offset + channel);
+                        return At(red) << 16 | At(1) << 8 | At(2 - red);
+                    }
+                    Check(Rgb(29) == RainbowScarf.Color(now) && Rgb(21) == 0xF60E97,
+                        $"Rainbow t={now}, pixel format {pixels.Format}, scarf={Rgb(29):X6}, blush={Rgb(21):X6}, expected={RainbowScarf.Color(now):X6}");
+                }
+            }
+            finally { sprite.Show(null, default); output?.Dispose(); host.Close(); }
+        }
+
         using var effects = new PetEffects(root);
         Rectangle? flight = null;
         for (int i = 0; i <= 36; ++i)

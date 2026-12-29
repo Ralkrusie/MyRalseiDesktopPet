@@ -474,7 +474,7 @@ internal static partial class MovementCheck
         var rows = menu.Items.Cast<ToolStripItem>().Where(x => x.Available).ToArray();
         var visible = rows.Select(x => x is ToolStripSeparator ? "|" : x.Name);
         var expected = new[] { "identity", "dismissMenu", "|" }.Concat(commands).Concat(new[] {
-            "|", "events", "favorites", "", "appearance", "|", "companionManagement" })
+            "|", "events", "favorites", "", "hangingScarf", "appearance", "|", "companionManagement" })
             .Concat(Field<PetConfig>(member, "config").showObsMenu ? new[] { "obsDisplay" } : new string[0])
             .Concat(new[] { "settings", "exitApplication" });
         Check(rows[0] == header && rows[1].Name == "dismissMenu" && rows[1].Text == "什么也不做" && rows[1].Enabled && !header.Enabled &&

@@ -11,17 +11,20 @@ internal sealed partial class PetView
 {
     SettingsWindow editor;
     string shortcutWarning;
-    internal void EditSettings()
+    internal void EditSettings() => EditSettings(null);
+
+    void EditSettings(string page)
     {
-        if (slot != 0) { Main.EditSettings(); return; }
+        if (slot != 0) { Main.EditSettings(page); return; }
         if (stateFile == null || group.Closing) return;
         if (editor == null)
         {
             string file = Path.Combine(Path.GetDirectoryName(stateFile), "pet.config.json");
-            editor = new SettingsWindow(root, file, ApplyConfig, this);
+            editor = new SettingsWindow(root, file, ApplyConfig, this, page);
             editor.Closed += (_, _) => editor = null;
             editor.Show();
         }
+        else if (page != null) editor.OpenPage(page);
         if (editor.WindowState == WindowState.Minimized) editor.WindowState = WindowState.Normal;
         editor.Activate();
     }

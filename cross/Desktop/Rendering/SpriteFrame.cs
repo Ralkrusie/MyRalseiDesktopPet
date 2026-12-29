@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -14,15 +15,17 @@ namespace RalseiPet;
 internal sealed class SpriteFrame : IDisposable
 {
     readonly SKColor[] pixels;
-    Bitmap bitmap;
+    WriteableBitmap bitmap;
+    int[] scarfPixels;
+    int sourceId, tint;
     readonly Func<int, int, bool> hit;
     static int nextId;
     string png;
-    internal int Id { get; } = System.Threading.Interlocked.Increment(ref nextId);
+    internal int Id { get; private set; } = System.Threading.Interlocked.Increment(ref nextId);
     public int Width { get; }
     internal int Viewers;
     public int Height { get; }
-    public Rectangle Ink { get; }
+    public Rectangle Ink { get; private set; }
     public Bitmap Bitmap => bitmap ??= Upload();
 
     internal string ObsPng()
@@ -33,10 +36,11 @@ internal sealed class SpriteFrame : IDisposable
         return png = Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length);
     }
 
-    internal SpriteFrame(int width, int height, SKColor[] pixels)
+    internal SpriteFrame(int width, int height, SKColor[] pixels, Func<int, int, bool> hit = null)
     {
         Width = width;
         Height = height;
+        this.hit = hit;
         this.pixels = pixels;
         Ink = Bounds(pixels, width);
     }
@@ -64,8 +68,56 @@ internal sealed class SpriteFrame : IDisposable
 
     internal int[] Argb() => Array.ConvertAll(pixels, c => unchecked((int)(uint)c));
 
-    internal SpriteFrame TintScarf(int rgb) => new(Width, Height, Array.ConvertAll(pixels, c =>
-        ((uint)c & 0xffffff) == 0xff3eb7 ? new SKColor(((uint)c & 0xff000000) | (uint)rgb) : c));
+    // The fall and impact use scene-sized padding around the logical canvas.
+    internal SpriteFrame TintScarf(int paint)
+    {
+        SpriteFrame result = null;
+        PaintScarf(default, paint, ref result, Width == AssetBank.SceneWidth ? -AssetBank.SceneLeft : 0,
+            Height == AssetBank.SceneHeight ? -AssetBank.SceneTop : 0);
+        return result ?? new SpriteFrame(Width, Height, (SKColor[])pixels.Clone());
+    }
+
+    // The shared frame only remembers the matching source pixels. Each pet
+    // reuses one private output, even when cycling through all hues or poses.
+    internal SpriteFrame PaintScarf(Pose pose, int paint, ref SpriteFrame output, int offsetX = 0, int offsetY = 0, bool hanging = false)
+    {
+        if (scarfPixels == null)
+        {
+            var indices = new List<int>();
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].Alpha != 0 && RainbowScarf.IsScarf(pose.Clip, pose.Image, i % Width, i / Width,
+                    (int)((uint)pixels[i] & 0xffffff))) indices.Add(i);
+            scarfPixels = indices.ToArray();
+        }
+        if (scarfPixels.Length == 0) return this;
+        if (output?.sourceId == Id && output.tint == paint) return output;
+        if (output == null || output.Width != Width || output.Height != Height)
+        {
+            output?.Dispose();
+            output = new SpriteFrame(Width, Height, (SKColor[])pixels.Clone());
+        }
+        else
+        {
+            if (output.sourceId != Id)
+            {
+                pixels.CopyTo(output.pixels, 0);
+                output.Ink = Ink;
+            }
+            // A reused bitmap still needs a new OBS token and an Avalonia redraw.
+            output.Id = System.Threading.Interlocked.Increment(ref nextId);
+            output.png = null;
+        }
+        foreach (int i in scarfPixels)
+        {
+            int x = i % Width + offsetX, y = i / Width + offsetY;
+            int rgb = hanging ? RainbowScarf.HangingPigment(paint, x, y, 1, 0) : RainbowScarf.Pigment(paint, x, y);
+            output.pixels[i] = new SKColor(((uint)pixels[i] & 0xff000000) | (uint)rgb);
+        }
+        output.sourceId = Id;
+        output.tint = paint;
+        if (output.bitmap != null) output.Upload();
+        return output;
+    }
 
     public bool ContainsInk(int x, int y) =>
         (uint)x < Width && (uint)y < Height && (hit?.Invoke(x, y) ?? pixels[y * Width + x].Alpha != 0);
@@ -87,9 +139,9 @@ internal sealed class SpriteFrame : IDisposable
         return right == 0 ? Rectangle.Empty : Rectangle.FromLTRB(left, top, right, bottom);
     }
 
-    Bitmap Upload()
+    WriteableBitmap Upload()
     {
-        var target = new WriteableBitmap(new Avalonia.PixelSize(Width, Height), new Avalonia.Vector(96, 96),
+        var target = bitmap ?? new WriteableBitmap(new Avalonia.PixelSize(Width, Height), new Avalonia.Vector(96, 96),
             PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var buffer = target.Lock();
         byte[] row = new byte[Width * 4];

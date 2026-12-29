@@ -15,11 +15,13 @@ namespace RalseiPet
             // A hidden host can be destroyed. Swap the hanging pixels before
             // showing the pet at its last valid grip.
             bool reveal = windowSuspended;
-            if (HangingFromWindow) fallScarfRgb = scarfRgb;
+            // Carry the underlying timer/length color if an override is turned off mid-fall.
+            if (HangingFromWindow) fallScarfRgb = baseScarfRgb;
             else if (action != "window-splat") fallScarfRgb = OriginalPink;
             windowSuspended = false;
             DetachFromWindow();
             clicks.Clear();
+            Capture = false;
             StopAction("window-lost");
             windowFallStartY = Feet.Y;
             StartAnimation("window-fall", new[] { "windowFalling" });

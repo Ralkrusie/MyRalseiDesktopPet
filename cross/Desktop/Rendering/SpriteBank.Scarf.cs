@@ -8,6 +8,29 @@ namespace RalseiPet;
 
 internal sealed partial class SpriteBank
 {
+    SpriteFrame knotSource;
+
+    internal SpriteFrame KnotPreview(int paint, ref SpriteFrame output)
+    {
+        knotSource ??= CropKnot();
+        return knotSource.PaintScarf(new Pose("windowHangRight", 0), paint, ref output, offsetX: 9, hanging: true);
+    }
+
+    SpriteFrame CropKnot()
+    {
+        var pose = Get("windowHangRight", 0);
+        // Keep just the knot. The same image is reused at every cursor position.
+        var pixels = new SKColor[17 * 15];
+        for (int y = 0; y < 15; y++)
+            for (int x = 0; x < 17; x++)
+            {
+                var c = pose.At(9 + x, y);
+                var rgb = (uint)c & 0xffffff;
+                pixels[y * 17 + x] = new SKColor((uint)(c.Alpha * 3 / 5) << 24 | rgb);
+            }
+        return new SpriteFrame(17, 15, pixels);
+    }
+
     // Both connectors retain their original transparent margins. These are
     // distinct sprite segments, not scaled copies of the entire hanging pose.
     internal SpriteFrame LongPose(int left, int right)

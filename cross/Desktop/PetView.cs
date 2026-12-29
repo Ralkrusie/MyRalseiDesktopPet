@@ -20,6 +20,7 @@ internal sealed partial class PetView : Window
     PetConfig config;
     PetSession pet;
     SpriteBank sprites;
+    SpriteFrame rainbowBody;
     readonly PetEffects effects;
     double opacityFrom = 1, opacityTarget = 1, fadeAt;
     bool rightMenu;
@@ -129,12 +130,12 @@ internal sealed partial class PetView : Window
         };
         PointerPressed += Pressed;
         PointerMoved += Moved;
-        PointerReleased += Released;
+        // The source control requests a context menu before release bubbles to the window.
+        AddHandler(PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         PointerExited += (_, _) => localCursor = null;
-        PointerCaptureLost += (_, _) =>
+        PointerCaptureLost += (_, e) =>
         {
-            grabbedPointer = null;
-            if (clicks.Pressed) Drop();
+            if (e.Pointer == grabbedPointer && clicks.Pressed) Drop();
         };
         KeyDown += (_, e) =>
         {
@@ -168,6 +169,8 @@ internal sealed partial class PetView : Window
         {
             image.Show(null, default);
             effects.Dispose();
+            rainbowBody?.Dispose();
+            rainbowKnot?.Dispose();
             if (slot == 0) sprites.Dispose();
             else group.Remove(this);
         };
@@ -284,8 +287,9 @@ internal sealed partial class PetView : Window
         Point origin = pet.Origin;
         var layout = pose.Action == null ? (Offset: Point.Empty, Mirrored: false) :
             sprites.Layout(pose.Action, pet.DisplayForm, origin, pet.Work, Zoom);
-        var frame = sprites.Get(pose.Clip, pose.Image, pose.Mix, pet.DisplayForm, layout.Mirrored);
-        (frame, layout.Offset) = effects.Update(config, pose, Now, Ghost, frame, layout.Offset, origin,
+        double now = Now;
+        var frame = sprites.ForPet(pose, pet.DisplayForm, layout.Mirrored, RainbowScarf.Paint(State, now), ref rainbowBody);
+        (frame, layout.Offset) = effects.Update(config, pose, now, Ghost, frame, layout.Offset, origin,
             pose.Clip == "watchHat" ? pet.Work : default, Zoom);
         var crop = pointer.SupportsClickThrough ? default :
             sprites.StableCrop(pose, pet.DisplayForm, frame, layout.Mirrored);
@@ -295,19 +299,20 @@ internal sealed partial class PetView : Window
     int artScale = 1;
     void ShowArt(SpriteFrame frame, Point origin, int scale, WindowMoves moves = null, Rectangle crop = default)
     {
-        if (noticeFrame != null || arrivalUntil > Now)
+        if (noticeFrame != null || arrivalUntil > Now || (scarf.Running && !Hanging))
         {
-            AddNotice(ref frame, ref origin, ref scale);
-            if (frame == noticeFrame) crop = default;
+            AddNotice(ref frame, ref origin, ref scale, crop);
+            if (frame == noticeFrame) crop = noticeCrop;
         }
         artScale = scale;
         if (crop.IsEmpty)
             crop = !pointer.SupportsClickThrough && !frame.Ink.IsEmpty
                 ? frame.Ink : new Rectangle(0, 0, frame.Width, frame.Height);
+        var knot = PreviewKnot(origin, scale, ref crop, out var knotRect);
         double scaling = DesktopScaling;
         double width = crop.Width * scale / scaling, height = crop.Height * scale / scaling;
-        image.Show(frame, crop, new Size(width, height));
-        pointer.SetInputBounds(frame.Ink, crop, scale);
+        image.Show(frame, crop, new Size(width, height), knot, knotRect);
+        pointer.SetInputBounds(frame == noticeFrame ? noticeInput : frame.Ink, crop, scale);
         if (Width != width) Width = width;
         if (Height != height) Height = height;
         var target = new PixelPoint(origin.X + crop.X * scale,
@@ -338,14 +343,23 @@ internal sealed partial class PetView : Window
     internal sealed class SpriteView : Control
     {
         Size drawSize;
+        int frameId, knotId;
+        SpriteFrame knot;
+        Rect knotBounds;
         public SpriteFrame Frame { get; private set; }
         public Rectangle Crop { get; private set; }
 
         public SpriteView() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
 
-        public void Show(SpriteFrame frame, Rectangle crop, Size size = default)
+        public void Show(SpriteFrame frame, Rectangle crop, Size size = default, SpriteFrame preview = null, Rect previewBounds = default)
         {
-            if (Frame == frame && Crop == crop && drawSize == size) return;
+            int id = frame?.Id ?? 0;
+            int previewId = preview?.Id ?? 0;
+            if (frameId == id && Crop == crop && drawSize == size && knotId == previewId && knotBounds == previewBounds) return;
+            knotId = previewId;
+            frameId = id;
+            knot = preview;
+            knotBounds = previewBounds;
             if (Frame != null) Frame.Viewers--;
             Frame = frame;
             if (frame != null) frame.Viewers++;
@@ -359,7 +373,13 @@ internal sealed partial class PetView : Window
             if (Frame == null) return;
             // Native resize acknowledgements can lag by a frame. Drawing into
             // the previous Bounds would squeeze or stretch the new pixels.
-            context.DrawImage(Frame.Bitmap, new Rect(Crop.X, Crop.Y, Crop.Width, Crop.Height), new Rect(drawSize));
+            // Preview padding can extend beyond the sprite's source bitmap.
+            // Clip the source without shifting the body, hit mask or OBS frame.
+            var src = knot == null ? Crop : Rectangle.Intersect(Crop, new Rectangle(0, 0, Frame.Width, Frame.Height));
+            double sx = drawSize.Width / Crop.Width, sy = drawSize.Height / Crop.Height;
+            context.DrawImage(Frame.Bitmap, new Rect(src.X, src.Y, src.Width, src.Height),
+                new Rect((src.X - Crop.X) * sx, (src.Y - Crop.Y) * sy, src.Width * sx, src.Height * sy));
+            if (knot != null) context.DrawImage(knot.Bitmap, knotBounds);
         }
     }
 }

@@ -36,6 +36,7 @@ internal static class UpdateChecks
             Login(scratch.FullName);
             Sound(root);
             Gallery(root, config);
+            Rainbow(root, config);
             Clock();
             Geometry();
             Gestures(root, config);
@@ -160,6 +161,163 @@ internal static class UpdateChecks
         finally { if (gallery.IsVisible) gallery.Close(); }
     }
 
+    static void Rainbow(string root, PetConfig config)
+    {
+        Check(new PetState().scarfColor == PetState.AutoColor && PetState.ScarfColors.SequenceEqual(new[] {
+            "auto", "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502", "length", "rainbow", "omega" }) &&
+            PetState.ScarfColorNames[3] == "Purple" && PetState.ScarfColorNames[8] == "Gold", "Palette or default changed");
+        foreach (var (old, index) in new[] { ("#64b5ff", 1), ("#BC91FF", 3), ("#FF647D", 7), ("#FFAD58", 5), ("#4BE4C1", 2) })
+        {
+            var saved = Json.Decode<PetState>($$"""{"scarfMode":"spring","scarfElasticColor":"{{old}}"}""");
+            saved.Normalize(5);
+            Check(saved.scarfColor == PetState.ScarfColors[index], "Legacy spring swatch migration " + old);
+        }
+        var legacy = Json.Decode<PetState>("""{"rainbowScarf":true,"scarfElasticColor":"#BC91FF"}""");
+        legacy.Normalize(5);
+        Check(legacy.scarfColor == PetState.RainbowColor && !JsonSerializer.Serialize(legacy).Contains("rainbowScarf"),
+            "Legacy toggle should migrate only once");
+        using var bank = new SpriteBank(root, config);
+        SpriteFrame output = null, second = null;
+        var blush = new Pose("blackBlush", 0);
+        int Rgb(SpriteFrame frame, int x, int y) => (int)((uint)frame.At(x, y) & 0xffffff);
+        try
+        {
+            var source = bank.Get("blackBlush", 0);
+            var frame = bank.ForPet(blush, "black", false, RainbowScarf.Color(0), ref output);
+            Check(frame != source && Rgb(frame, 10, 21) == 0xf60e97 && Rgb(frame, 10, 29) == RainbowScarf.Color(0) &&
+                Rgb(source, 10, 29) == 0xf60e97 && frame.Ink == source.Ink, "Blush mask or shared source changed");
+            var other = bank.ForPet(blush, "black", false, RainbowScarf.Color(3), ref second);
+            Check(other != frame && Rgb(other, 10, 29) == RainbowScarf.Color(3) && Rgb(frame, 10, 29) == RainbowScarf.Color(0),
+                "Shared bank leaked a pet's tint");
+            int firstId = frame.Id;
+            string firstPng = frame.ObsPng();
+            var texture = frame.Bitmap;
+            var same = bank.ForPet(blush, "black", false, RainbowScarf.Color(.04), ref output);
+            Check(same.Id == firstId && same.ObsPng() == firstPng, "Redundant upload within one hue");
+            var next = bank.ForPet(blush, "black", false, RainbowScarf.Color(1), ref output);
+            Check(next == frame && next.Bitmap == texture && next.Id != firstId && next.ObsPng() != firstPng,
+                "Reuse the texture but invalidate the OBS image and desktop paint on a hue change");
+            var cycle = bank.ForPet(blush, "black", false, RainbowScarf.Color(12), ref output);
+            Check(cycle.ObsPng() == firstPng, "Twelve-second cycle did not return to its starting hue");
+            var scene = blush with { Action = config.events[0].action };
+            Check(bank.ForPet(scene, "black", false, RainbowScarf.Color(4), ref output) == source &&
+                bank.ForPet(blush, "black", false, -1, ref output) == source, "Scene or disabled tint changed original art");
+            var state = new PetState { scarfColor = PetState.OmegaColor };
+            int omega = RainbowScarf.Paint(state, 0);
+            var patterned = bank.ForPet(blush, "black", false, omega, ref output);
+            int patternId = patterned.Id;
+            var patternPng = patterned.ObsPng();
+            Check(omega > 0xffffff && Rgb(patterned, 10, 21) == 0xf60e97 &&
+                Rgb(patterned, 10, 29) == RainbowScarf.Pigment(omega, 10, 29) &&
+                patterned.Argb().Zip(source.Argb()).Where(p => p.First != p.Second).Select(p => p.First).Distinct().Count() > 1,
+                "Omega should give one scarf several colors without changing the cheeks");
+            var later = bank.ForPet(blush, "black", false, RainbowScarf.Paint(state, .5), ref output);
+            Check(later.Bitmap == texture && later.Id != patternId && later.ObsPng() != patternPng,
+                "Omega should advance on a static pose without allocating another texture");
+            foreach (var color in PetState.ScarfColors)
+            {
+                state.scarfColor = color;
+                int paint = RainbowScarf.Paint(state, 0);
+                Check(bank.ForPet(scene, "black", false, paint, ref output) == source, "Recolored a scene " + color);
+                if (!color.StartsWith('#')) continue;
+                var solid = bank.ForPet(blush, "black", false, paint, ref output);
+                Check(Rgb(solid, 10, 29) == Convert.ToInt32(color[1..], 16), "Wrong solid color " + color);
+            }
+            HangingPattern(bank);
+            foreach (var clip in new[] { "windowFalling", "windowSplat" })
+            {
+                var fall = bank.Get(clip, 0);
+                using var painted = fall.TintScarf(omega);
+                bool matched = false;
+                for (int y = 0; y < painted.Height; y++)
+                    for (int x = 0; x < painted.Width; x++)
+                    {
+                        if (Rgb(fall, x, y) != ScarfMotion.OriginalPink) continue;
+                        matched = true;
+                        Check(Rgb(painted, x, y) == RainbowScarf.Pigment(omega, x - AssetBank.SceneLeft, y - AssetBank.SceneTop),
+                            "Incorrect Omega offset in " + clip);
+                    }
+                Check(matched, "No scarf in " + clip);
+            }
+            var wave = bank.ForPet(new Pose("waveLoop", 0), "white", false, RainbowScarf.Color(5), ref output);
+            Check(wave == frame && Rgb(wave, 17, 23) == 0xee1126 && wave.Ink == bank.Get("waveLoop", 0).Ink,
+                "Pose switch kept old pixels or recolored the mouth");
+            var reveal = bank.ForPet(new Pose("reveal", 3), "white", false, RainbowScarf.Color(6), ref output);
+            Check(Rgb(reveal, 20, 28) == RainbowScarf.Color(6), "A single scarf pixel disappeared while taking off the hat");
+            var pose = new Pose("watchHat", 0, StartedAt: 7);
+            var body = bank.ForPet(pose, "white", false, RainbowScarf.Color(7), ref output);
+            using var effects = new PetEffects(root);
+            var flight = effects.Update(config, pose, 7, false, body, Point.Empty, new Point(200, 240), new Rectangle(0, 0, 1280, 720), 4);
+            Check(flight.Frame.Argb().Any(c => (c & 0xffffff) == RainbowScarf.Color(7)), "Hat composition lost the body tint");
+        }
+        finally { output?.Dispose(); second?.Dispose(); }
+    }
+
+    static void HangingPattern(SpriteBank bank)
+    {
+        var source = bank.Get("windowHangRight", 0);
+        using var stretched = bank.LongPose(12, 16);
+        static SpriteFrame Render(SpriteFrame pose, int paint, int scale = 1, int extra = 0, int left = 0) =>
+            ScarfRenderer.Render(pose, scale, extra, left, paint, -1, null, 0, 0, 500, 500, out _);
+        static int Rgb(SpriteFrame frame, int x, int y) => (int)((uint)frame.At(x, y) & 0xffffff);
+        foreach (int paint in new[] { RainbowScarf.Omega, RainbowScarf.Omega + 73, 0xFEE502 })
+        {
+            SpriteFrame preview = null;
+            using var knot = bank.KnotPreview(paint, ref preview);
+            using var folded = Render(source, paint);
+            using var horizontal = Render(stretched, paint, left: 12);
+            bool matched = false;
+            for (int y = 0; y < knot.Height; y++)
+                for (int x = 0; x < knot.Width; x++)
+                {
+                    if (Rgb(source, x + 9, y) != ScarfMotion.OriginalPink) continue;
+                    matched = true;
+                    int expected = Rgb(folded, x + 9, y);
+                    Check(Rgb(knot, x, y) == expected && Rgb(horizontal, x + 9 + 12, y) == expected,
+                        "Preview, hanging and horizontal poses should agree at the knot");
+                }
+            Check(matched, "No pink pixels in the knot");
+        }
+
+        // The hue advances both rightward and downward, so the bands rise to
+        // the right. Measure hue instead of brightness to ignore the glint.
+        static double Delta(double from, double to) => (to - from + 540) % 360 - 180;
+        foreach (int scale in new[] { 2, 5 })
+        foreach (int phase in new[] { 0, 37, 120, 207 })
+        {
+            double HueSpan(int rows)
+            {
+                using var mask = Render(source, ScarfMotion.OriginalPink, scale, rows * scale);
+                using var cloth = Render(source, RainbowScarf.Omega + phase, scale, rows * scale);
+                double Hue(int x, int y) => Color.FromArgb(Rgb(cloth, x * scale, y * scale)).GetHue();
+                Check(Delta(Hue(14, 17), Hue(18, 17)) > 5 && Delta(Hue(16, 17), Hue(16, 23)) > 1,
+                    $"Omega bands should slope up to the right at {rows} rows, phase {phase}");
+
+                // Track separated runs down the center, unwrapping the hue
+                // through red so a second sweep is counted even between pixels.
+                var bands = new Dictionary<int, int>();
+                int last = -1;
+                double previous = 0, span = 0;
+                for (int y = 0; y < cloth.Height; y += scale)
+                {
+                    if (Rgb(mask, 16 * scale, y) != ScarfMotion.OriginalPink) continue;
+                    int rgb = Rgb(cloth, 16 * scale, y);
+                    if (rgb == last) continue;
+                    bands[rgb] = bands.GetValueOrDefault(rgb) + 1;
+                    double hue = Color.FromArgb(rgb).GetHue();
+                    if (last >= 0) span += Delta(previous, hue);
+                    previous = hue;
+                    last = rgb;
+                }
+                Check(bands.Values.Max() <= 2, $"A third Omega band repeated at {rows} rows, phase {phase}");
+                return span;
+            }
+            double foldedSpan = HueSpan(0), longSpan = HueSpan(160);
+            Check(foldedSpan is > 0 and < 360 && longSpan is > 360 and < 720,
+                $"Omega should allow a second sweep only when stretched, saw {foldedSpan:F1} and {longSpan:F1} degrees");
+        }
+    }
+
     static void Clock()
     {
         var s = new ScarfTimeline();
@@ -176,6 +334,14 @@ internal static class UpdateChecks
         s.Release(12.34, true);
         Check(s.Remaining(12.34) == 100 && s.Status(13.339) == "00:01" && !s.Expired(13.339), "Fraction precision");
         Check(s.Display(state, "ratio", 207, 12.34) == "00:01" && s.Color == 0x50E3C0, "Ratio gradient");
+        foreach (string choice in PetState.ScarfColors)
+        {
+            state.scarfColor = choice;
+            int paint = RainbowScarf.Paint(state, 12.34);
+            Check(s.Display(state, "ratio", 207, 12.34) == "00:01" && s.Remaining(12.34) == 100 &&
+                s.Color == (paint < 0 ? 0x50E3C0 : paint), "Color changed the countdown or lost priority " + choice);
+        }
+        state.scarfColor = PetState.AutoColor;
         s.Begin("timer", new Point(50, 60), 12.34, true);
         s.Move(new Point(50, 160), 207, 600, 5, 30000);
         Check(s.RulerStep == 10 && s.Display(state, "length", 207, 12.34) == "00:02" &&
@@ -193,12 +359,35 @@ internal static class UpdateChecks
         s.Begin("spring", new Point(0, 0), 21, true);
         s.Move(new Point(0, 999), 940, 1000, 5, 1);
         s.Display(state, "length", 940, 21);
-        Check(s.Extension == 940 && s.Color == 0x64b5ff, "Elastic cap or default tint");
+        Check(s.Extension == 940 && s.Color == 0x5060eb, "Elastic cap or default tint");
         s.Release(21, true);
         s.Display(state, "length", 940, 21.294);
         Check(s.Extension is > 245 and < 300, "Elastic rebound");
         s.Display(state, "length", 940, 23);
         Check(s.Extension == 0, "Elastic settle");
+
+        state.scarfColor = PetState.RainbowColor;
+        s.Display(state, "length", 200, 23);
+        Check(s.Color == RainbowScarf.Color(23), "Rainbow did not override a fixed spring tint");
+        state.scarfColor = PetState.LengthGradient;
+        state.Normalize(5);
+        s.Display(state, "ratio", 0, 23);
+        Check(s.Color == ScarfMotion.OriginalPink, "Length color at rest or with no room");
+        s.Begin("spring", Point.Empty, 24, true);
+        s.Move(new Point(0, 100), 200, 500, 5, 1);
+        s.Display(state, "ratio", 200, 24);
+        Check(s.Color == 0xFFE278, "Spring gradient must use length even with the timer set to ratio");
+        s.Display(state, "ratio", 400, 24);
+        Check(s.Color == 0xFF9959, "Spring gradient did not adapt to available space");
+        s.Move(new Point(0, 499), 200, 500, 5, 1);
+        s.Display(state, "length", 200, 24);
+        Check(s.Color == 0x50E3C0, "Full spring tint");
+        s.Release(24, true);
+        s.Display(state, "length", 200, 24.294);
+        Check(s.Extension > 0 && s.Color == ScarfMotion.ScarfGradient(s.Extension / 200d),
+            "Rebound did not tint the current length");
+        s.Display(state, "length", 200, 26);
+        Check(s.Extension == 0 && s.Color == ScarfMotion.OriginalPink, "Spring settled without restoring pink");
     }
 
     sealed class Hosts : IEdgeSource
@@ -235,6 +424,18 @@ internal static class UpdateChecks
         frames.Frames.RemoveAt(1);
         Check(edges.Land(new Point(p.X, 300), 900, 3, 1, out int hit)?.Host.Id == 3 && hit == 480, "Nearest landing");
         edges.Pin(first, true, null);
+        Check(edges.TrySlide(first, -1400, 3, 1.1, out var moved) && moved.X == -1400 &&
+            first.Pinned && frames.Unpinned == 0, "Slide lost the pin");
+        var saved = first.Fraction;
+        Check(!edges.TrySlide(first, -800, 3, 1.2, out _) && first.Fraction == saved, "Slide crossed the host");
+        frames.Frames.Insert(0, new HostFrame(42, 49, new Rectangle(-1350, 150, 90, 50)));
+        Check(!edges.TrySlide(first, -1300, 3, 1.3, out _) && first.Fraction == saved, "Slide crossed an occluder");
+        Check(!edges.TrySlide(first, -1300, 3, 1.4, out _, true) && first.Fraction == saved,
+            "Locked slide crossed an occluder");
+        Check(edges.TrySlide(first, -2500, 3, 1.5, out moved, true) && moved.X == -1600 + 16 * 3 &&
+            edges.TrySlide(first, 1200, 3, 1.6, out moved, true) && moved.X == -900 - 22 * 3,
+            "Locked slide did not clamp to both host ends");
+        frames.Frames.RemoveAt(0);
         var second = edges.Find(p, p, 3, 2);
         edges.Pin(second, true, first);
         edges.Pin(first, false, second);
@@ -273,6 +474,99 @@ internal static class UpdateChecks
             view.State.scarfMode = "spring";
             view.Party.Tick();
             var p = PointOnBody();
+            IPointer pointer = null;
+            view.AddHandler(InputElement.PointerPressedEvent, (_, e) => pointer = e.Pointer, RoutingStrategies.Bubble, true);
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseUp(new Avalonia.Point(p.X + 1, p.Y), MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(view.ContextMenu.IsOpen && view.Hanging && !view.PendingClick, "Right click with slight jitter lost its menu");
+            var top = view.ContextMenu.Items.OfType<MenuItem>().ToList();
+            var activity = top.Single(i => Equals(i.Header, "活动与落点"));
+            var menu = top.Single(i => i.InputGesture?.Key == Key.W);
+            Check(top.IndexOf(menu) == top.IndexOf(activity) + 1 && Equals(menu.Header, "围巾设置  ·  弹性") &&
+                !activity.Items.OfType<MenuItem>().Any(i => i.InputGesture?.Key is Key.W or Key.T or Key.S),
+                "Scarf controls should follow activity at the top level only");
+            var commands = menu.Items.OfType<MenuItem>().ToArray();
+            Check(commands[0].InputGesture.Key == Key.W && commands[1].InputGesture.Key == Key.T &&
+                commands[^1].InputGesture.Key == Key.G && Equals(commands[^1].Header, "全局围巾设置…"),
+                "Window switches and global link should bracket the scarf choices");
+            var colors = menu.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "围巾颜色"));
+            Check(colors.Items.OfType<MenuItem>().Select(i => i.Header.ToString().Replace("✓  ", ""))
+                .SequenceEqual(PetState.ScarfColorNames) && colors.Items.OfType<MenuItem>().All(i => i.Icon is Border),
+                "Scarf menu must show a swatch for every color");
+            Check(colors.InputGesture?.Key == Key.C && !commands.Any(i => i.InputGesture?.Key == Key.R) &&
+                colors.Items.OfType<MenuItem>().Select(i => i.InputGesture.Key).SequenceEqual(
+                    new[] { Key.D, Key.D1, Key.D2, Key.D3, Key.D4, Key.D5, Key.D6, Key.D7, Key.D8, Key.L, Key.R, Key.O }),
+                "Color shortcuts must belong to a single submenu");
+            var gold = colors.Items.OfType<MenuItem>().Single(i => i.InputGesture.Key == Key.D8);
+            gold.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Check(Equals(gold.Header, "Gold") && view.State.scarfColor == "#FEE502" && view.State.scarfMode == "spring",
+                "Gold shortcut should select the eighth swatch without changing the scarf mode");
+            var length = colors.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "按长度渐变"));
+            Check(length.Icon is Border { Background: Avalonia.Media.LinearGradientBrush },
+                "Length tint should have a gradient swatch");
+            length.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Check(view.State.scarfColor == PetState.LengthGradient && view.State.scarfMode == "spring", "Length tint selection");
+            view.ContextMenu.Close();
+            Dispatcher.UIThread.RunJobs();
+
+            int upperY = view.Session.Origin.Y + 17 * view.State.scale;
+            int gripX = view.Session.Feet.X;
+            foreach (bool right in new[] { true, false })
+            {
+                var button = right ? MouseButton.Right : MouseButton.Left;
+                var key = right ? RawInputModifiers.None : RawInputModifiers.Shift;
+                view.MouseDown(AtScreen(gripX, upperY), button, key);
+                view.MouseMove(AtScreen(gripX, upperY + 35),
+                    key | (right ? RawInputModifiers.RightMouseButton : RawInputModifiers.LeftMouseButton));
+                Check(view.Hanging && view.Scarf.Pulling && view.Scarf.Extension == 35 &&
+                    view.Scarf.Color != ScarfMotion.OriginalPink, "Upper slide lock swallowed a spring pull");
+                view.MouseUp(AtScreen(gripX, upperY + 35), button, key);
+                view.Scarf.ResetGrip();
+                view.Party.Tick();
+            }
+            p = PointOnBody();
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseMove(new Avalonia.Point(p.X, p.Y + 35), RawInputModifiers.RightMouseButton);
+            Check(view.Hanging && !view.Session.Dragging && view.Scarf.Pulling && view.Scarf.Extension == 35 &&
+                view.PreviewAnchor == null, "Right drag did not stretch the spring");
+            view.MouseUp(new Avalonia.Point(p.X, p.Y + 35), MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(view.Hanging && !view.ContextMenu.IsOpen && !view.Scarf.Pulling && !view.PendingClick,
+                "Right spring release triggered the menu");
+            view.Scarf.ResetGrip();
+            view.Party.Tick();
+            p = PointOnBody();
+            view.MouseDown(p, MouseButton.Right, RawInputModifiers.Shift);
+            var before = view.Session.Feet;
+            view.MouseMove(new Avalonia.Point(p.X + 35, p.Y), RawInputModifiers.RightMouseButton | RawInputModifiers.Shift);
+            Check(!view.Hanging && view.Session.Dragging && !view.Scarf.Pulling && view.Session.Feet.X == before.X + 35 &&
+                view.PreviewAnchor == null, "Horizontal right drag failed to detach");
+            pointer.Capture(null);
+            view.MouseUp(p, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(!view.Session.Dragging && !view.ContextMenu.IsOpen && !view.PendingClick, "Lost capture opened a menu or stuck in drag");
+            Check(view.TryHang(new Point(x, y), 0), "Cannot reattach after capture loss");
+
+            p = PointOnBody();
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseDown(p, MouseButton.Left, RawInputModifiers.RightMouseButton);
+            view.MouseUp(p, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+            view.MouseMove(new Avalonia.Point(p.X + 45, p.Y), RawInputModifiers.LeftMouseButton);
+            view.MouseUp(p, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Check(view.Hanging && !view.Session.Dragging && !view.ContextMenu.IsOpen && !view.PendingClick,
+                "A second mouse button inherited an interrupted right press");
+
+            p = PointOnBody();
+            before = view.Session.Feet;
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseUp(new Avalonia.Point(p.X + 55, p.Y), MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(!view.Hanging && !view.ContextMenu.IsOpen && view.Session.Feet.X == before.X + 55 &&
+                !view.PendingClick && !view.Session.Dragging, "Quick right drag snapped back to the same ledge");
+            Check(view.TryHang(new Point(x, y), 0), "Right drag permanently disabled snapping");
+            p = PointOnBody();
             view.MouseDown(p, MouseButton.Left, RawInputModifiers.Shift);
             var q = new Avalonia.Point(p.X, p.Y + 90);
             view.MouseMove(q, RawInputModifiers.LeftMouseButton);
@@ -293,6 +587,86 @@ internal static class UpdateChecks
             view.ApplyConfig(next, () => { });
             Check(view.Hanging && view.Scarf.Remaining(0) == stepTime && view.Scarf.Extension == 50,
                 "Changing timer settings moved the existing deadline");
+            p = PointOnBody();
+            view.MouseDown(p, MouseButton.Right);
+            view.MouseUp(new Avalonia.Point(p.X, p.Y + 50), MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            Check(view.Hanging && view.TimerText == "10:00" && !view.Scarf.Pulling &&
+                !view.ContextMenu.IsOpen && !view.PendingClick, "Right drag did not add time or opened the menu");
+            p = PointOnBody();
+            view.MouseDown(p, MouseButton.Right, RawInputModifiers.Shift);
+            view.MouseUp(new Avalonia.Point(p.X, p.Y - 50), MouseButton.Right, RawInputModifiers.Shift);
+            Check(view.Hanging && view.TimerText == "05:00" && !view.ContextMenu.IsOpen && !view.PendingClick,
+                "Shift + right drag did not shorten the existing timer");
+            stepTime = view.Scarf.Remaining(0);
+            view.State.windowPinEnabled = true;
+            Check(view.TryHang(new Point(x, y), 0), "Cannot hang for sliding");
+            view.Party.Tick();
+            Check(view.Outlined, "Cannot pin for sliding");
+            int pins = hosts.Unpinned, slideX = view.Session.Feet.X - 40;
+            Avalonia.Point AtScreen(int sx, int sy) => new(sx - view.Position.X + .5, sy - view.Position.Y + .5);
+            p = PointOnBody();
+            int startX = view.Position.X + (int)p.X, startY = view.Position.Y + (int)p.Y;
+            view.MouseDown(p, MouseButton.Left);
+            view.MouseMove(AtScreen(startX - 40, startY + 4), RawInputModifiers.LeftMouseButton);
+            Check(view.Hanging && view.Outlined && view.Session.Feet.X == slideX &&
+                !view.Session.Dragging && view.PreviewAnchor == null, "Horizontal slide detached, unpinned or showed a preview");
+            view.MouseUp(AtScreen(startX - 40, startY), MouseButton.Left);
+            Check(view.Hanging && view.Outlined && view.Session.Feet.X == slideX && !view.PendingClick &&
+                view.Scarf.Remaining(0) == stepTime && hosts.Unpinned == pins, "Slide release changed the timer or pin");
+
+            // A press on the shaft stays on this host even below the body or past either edge.
+            int shaftY = view.Session.Origin.Y + 20 * view.State.scale - 1;
+            view.MouseDown(AtScreen(slideX, shaftY), MouseButton.Left);
+            view.MouseMove(AtScreen(slideX, shaftY + 160), RawInputModifiers.LeftMouseButton);
+            Check(view.Hanging && view.Session.Feet.X == slideX && !view.Session.Dragging && !view.Scarf.Pulling,
+                "A vertical shaft drag detached the pet or adjusted the timer");
+            view.MouseMove(AtScreen(slideX + 500, shaftY + 180), RawInputModifiers.LeftMouseButton | RawInputModifiers.Shift);
+            Check(view.Hanging && view.Session.Feet.X == x + 220 - 22 * view.State.scale && view.PreviewAnchor == null,
+                "Shaft drag left the right edge or switched gestures on Shift");
+            view.MouseUp(AtScreen(slideX - 500, shaftY - 160), MouseButton.Left);
+            Check(view.Hanging && view.Outlined && view.Session.Feet.X == x - 220 + 16 * view.State.scale &&
+                !view.PendingClick && view.Scarf.Remaining(0) == stepTime && hosts.Unpinned == pins,
+                "Shaft release ignored the left boundary, timer or pin");
+
+            // Use the topmost visible knot pixels to exercise the same lock on a fast drag.
+            var knot = view.DisplayedFrame;
+            int knotY = knot.Ink.Top + 5 * view.State.scale;
+            int knotX = Enumerable.Range(knot.Ink.Left, knot.Ink.Width).First(i => knot.ContainsInk(i, knotY));
+            p = new Avalonia.Point(knotX - knot.Ink.Left + .5, knotY - knot.Ink.Top + .5);
+            view.MouseDown(p, MouseButton.Left);
+            view.MouseUp(new Avalonia.Point(p.X + slideX - view.Session.Feet.X, p.Y + 260), MouseButton.Left);
+            Check(view.Hanging && view.Session.Feet.X == slideX && view.Outlined && !view.PendingClick &&
+                view.Scarf.Remaining(0) == stepTime && hosts.Unpinned == pins, "Knot mouse-up changed the binding");
+
+            // One pixel below the shaft boundary belongs to the body.
+            view.MouseDown(AtScreen(slideX, shaftY + 1), MouseButton.Left);
+            view.MouseMove(AtScreen(slideX, shaftY + 20), RawInputModifiers.LeftMouseButton);
+            Check(!view.Hanging && view.Session.Dragging && view.Scarf.Remaining(0) == stepTime,
+                "Upper slide lock leaked into the body");
+            view.MouseUp(AtScreen(slideX, y), MouseButton.Left);
+            Check(view.Hanging && view.Outlined && view.Session.Feet.X == slideX, "Reattachment after a short body drag");
+
+            // Move straight to a second host while the timer is running.
+            int y2 = y + 270;
+            hosts.Frames.Add(new HostFrame(2, 3, new Rectangle(x - 220, y2, 440, 140)));
+            p = PointOnBody();
+            int targetX = view.Position.X + (int)p.X;
+            view.MouseDown(p, MouseButton.Left);
+            view.MouseMove(AtScreen(targetX, y2), RawInputModifiers.LeftMouseButton);
+            Check(!view.Hanging && view.PreviewAnchor is Point landing && landing.X == slideX &&
+                landing.Y == y2 + (AssetBank.Ground - 7) * 5 && !hosts.Frames[1].Above,
+                "Missing or inaccurate preview before changing windows");
+            view.MouseMove(AtScreen(targetX + 1, y2), RawInputModifiers.LeftMouseButton | RawInputModifiers.Shift);
+            Check(view.PreviewAnchor == null, "Shift did not hide preview");
+            view.MouseMove(AtScreen(targetX, y2), RawInputModifiers.LeftMouseButton);
+            var preview = view.PreviewAnchor;
+            view.MouseUp(AtScreen(targetX, y2), MouseButton.Left);
+            Check(view.Hanging && view.Outlined && view.PreviewAnchor == null && preview ==
+                new Point(view.Session.Feet.X, view.Session.Feet.Y - view.Scarf.Extension) && view.Scarf.Remaining(0) == stepTime &&
+                !hosts.Frames[0].Above && hosts.Frames[1].Above, "Quick window change did not match preview, pin or timer");
+            view.State.windowPinEnabled = false;
+            Check(view.TryHang(new Point(x, y), 1), "Timer drag prevented reattachment");
             view.StopTimer();
             view.State.scarfMode = "plain";
             view.Party.Tick();
@@ -307,6 +681,39 @@ internal static class UpdateChecks
             Check(!view.WindowBound && !view.TryHang(new Point(x, y), 1.2), "Desktop-only mode accepted a window");
         }
         finally { view.Close(); }
+    }
+
+    static void ScarfSettingsLink(PetView main, PetView child)
+    {
+        SettingsWindow editor = null;
+        int opens = 0;
+        using var observe = Window.WindowOpenedEvent.AddClassHandler<SettingsWindow>((window, _) =>
+        {
+            editor = window;
+            opens++;
+        });
+        void Open(PetView pet)
+        {
+            pet.BuildMenu();
+            var menu = pet.ContextMenu.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Key.W);
+            var link = menu.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Key.G);
+            link.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+        }
+        try
+        {
+            Open(child);
+            Check(editor?.IsVisible == true && editor.GetVisualDescendants().OfType<TextBox>()
+                .Any(c => c.Name == "scarfSecondsPerStep"), "Companion did not open the global scarf page");
+            editor.OpenPage("外观与声音");
+            Dispatcher.UIThread.RunJobs();
+            var draft = editor.GetVisualDescendants().OfType<TextBox>().Single(c => c.Name == "opacityPercent");
+            draft.Text = "73";
+            Open(main);
+            Check(opens == 1 && draft.Text == "73" && editor.GetVisualDescendants().OfType<ComboBox>()
+                .Any(c => c.Name == "scarfGradient"), "Scarf shortcut must reuse the existing editor and preserve drafts");
+        }
+        finally { editor?.Close(); }
     }
 
     static void Desktop(string root, PetConfig config, string scratch)
@@ -327,23 +734,81 @@ internal static class UpdateChecks
             view.Party.UseEdges(new DesktopEdges(_ => work, _ => false, false, hosts));
             var release = new Point(x, y);
             view.State.automaticIdle = false;
+            view.Session.Place(new Point(x, work.Top + 350), 0);
+            view.Scarf.Start(9006100, 6000, 0);
+            view.Party.Tick();
+            view.BuildMenu();
+            var timer = view.ContextMenu.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Key.W);
+            Check(Equals(timer.Header, "围巾设置  ·  " + view.TimerText) &&
+                timer.Items.OfType<MenuItem>().Any(i => i.InputGesture?.Key == Key.X),
+                "Detached timer needs a live status and cancellation in the scarf menu");
+            var detached = view.DisplayedFrame;
+            var tag = ScarfRenderer.DetachedRibbon(view.TimerText, view.Session.Feet, view.State.scale, work);
+            Check(view.TimerText.StartsWith("25:") && tag.Bottom == view.Session.Origin.Y && work.Contains(tag),
+                "Long detached clock was clipped or misplaced");
+            using (var obs = JsonDocument.Parse(view.CaptureObs(null, new HashSet<int>(), true)))
+            {
+                var sprite = obs.RootElement.GetProperty("sprites")[0];
+                var screen = view.Screens.Primary.Bounds;
+                int tx = tag.X - screen.X - sprite.GetProperty("x").GetInt32();
+                int ty = tag.Y - screen.Y - sprite.GetProperty("y").GetInt32();
+                Check(sprite.GetProperty("w").GetInt32() == detached.Width &&
+                    detached.At(tx + 3, ty).Alpha == 255 && !detached.ContainsInk(tx + 3, ty),
+                    "Detached timer must be visible in OBS but outside the click target");
+            }
+            var corner = new Point(work.Right - 90, work.Top + 225);
+            var side = ScarfRenderer.DetachedRibbon(view.TimerText, corner, 5, work);
+            Check(work.Contains(side) && side.Right < corner.X - 80, "Near the top, the clock should avoid the face");
+            view.StopTimer();
+            view.Party.Tick();
+            Check(Equals(timer.Header, "围巾设置  ·  普通"), "Clearing the timer must restore the selected scarf name");
+            Check(view.TimerText == "" && view.DisplayedFrame != detached &&
+                view.DisplayedFrame.Height < detached.Height, "Cancelling did not remove the detached ribbon");
+            var palette = timer.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Key.C);
+            var rainbow = palette.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Key.R);
+            rainbow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Check(view.State.scarfMode == "plain" && view.State.scarfColor == PetState.RainbowColor &&
+                PetState.Load(file, config).scarfColor == PetState.RainbowColor, "Selecting rainbow changed mode or was not saved");
             view.Session.Place(new Point(x, y + 180), 0);
             Check(view.TryHang(release, 1), "Drop missed ledge");
             view.AdvanceWindow(1.1, release);
             Check(view.Outlined && view.Hanging, "Pin did not light up");
+            bool HasRainbow(double now) => view.DisplayedFrame.Argb().Any(c => (c & 0xffffff) == RainbowScarf.Color(now));
+            Check(HasRainbow(1.1), "Rainbow did not tint the pinned scarf");
             view.State.scarfMode = "timer";
             view.Scarf.Start(100, 10, 1.1);
             view.AdvanceWindow(1.2, release);
             Check(view.TimerText == "00:01" && view.Scarf.Extension == 90, "Timer and attachment");
+            Check(HasRainbow(1.2) && view.Scarf.Color == RainbowScarf.Color(1.2), "Timer blocked the selected rainbow");
             int w = view.DisplayedFrame.Width;
             Check(w == 66 * 5 && view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0x555555),
                 "Fractional time should be stitched with a gray separator");
             using (var json = JsonDocument.Parse(view.CaptureObs(null, new HashSet<int>(), true)))
                 Check(json.RootElement.GetProperty("sprites")[0].GetProperty("w").GetInt32() == w, "OBS applied scale twice");
+            bool HasOmega(double now)
+            {
+                var colors = view.DisplayedFrame.Argb().Select(c => c & 0xffffff).ToHashSet();
+                int paint = RainbowScarf.Paint(view.State, now);
+                int scale = view.State.scale;
+                return Enumerable.Range(16, 4).All(x => colors.Contains(
+                    RainbowScarf.HangingPigment(paint, x, 5 * scale, scale, view.Scarf.Extension)));
+            }
+            view.State.scarfColor = PetState.OmegaColor;
+            view.AdvanceWindow(1.3, release);
+            Check(HasOmega(1.3) && view.Scarf.Extension == 80 && view.TimerText == "00:01" &&
+                view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0x555555), "Omega hid the clock or lost its pattern");
+            view.State.scarfColor = "#A349A4";
+            view.AdvanceWindow(1.4, release);
+            Check(view.Scarf.Color == 0xA349A4 && view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0xe2e2ef),
+                "Dark fixed cloth should keep a light clock");
+            view.State.scarfColor = PetState.OmegaColor;
             view.AdvanceWindow(2.11, release);
             Check(view.Scarf.Finished && view.ShowingLong(2.11), "Missing timer finale");
+            view.AdvanceWindow(3.1, release);
+            Check(view.DisplayedFrame.Width > w && HasOmega(3.1), "Omega shifted during horizontal stretch");
+            view.State.scarfColor = PetState.RainbowColor;
             view.AdvanceWindow(3.2, release);
-            Check(view.DisplayedFrame.Width > w, "Finale did not stretch");
+            Check(view.DisplayedFrame.Width > w && HasRainbow(3.2), "Finale did not stretch or regain the rainbow");
             hosts.Frames[0] = hosts.Frames[0] with { Hidden = true };
             view.AdvanceWindow(4.4, release);
             Check(view.HiddenGrip && view.DisplayedFrame == null && view.Hanging, "Minimize should suspend");
@@ -355,8 +820,10 @@ internal static class UpdateChecks
             int start = view.Session.Feet.Y;
             view.AdvanceWindow(5.01, release);
             Check(view.Session.Feet.Y > start && !view.Hanging, "Slow fall");
+            Check(HasRainbow(5.01), "Rainbow froze while falling");
             view.AdvanceWindow(6, release);
             Check(view.OnEdge && view.Session.Feet.Y == y + 310, "Passed through lower window");
+            Check(HasRainbow(6), "Rainbow froze on impact");
             hosts.Frames[0] = hosts.Frames[0] with { Bounds = new Rectangle(x - 180, y + 330, 360, 150) };
             view.AdvanceWindow(6.5, release);
             Check(view.Session.Feet.Y == y + 330, "Standing did not track movement");
@@ -369,6 +836,8 @@ internal static class UpdateChecks
             view.State.homeX = 7;
             var child = view.Party.Invite(view, false);
             Check(child.State.scale == 5 && child.State.windowSnapEnabled, "New companion defaults");
+            Check(view.State.scarfColor == PetState.RainbowColor && child.State.scarfColor == PetState.AutoColor, "Rainbow setting should be per companion");
+            ScarfSettingsLink(view, child);
             var safe = new Point(x, work.Bottom - 5);
             view.Session.Place(safe, 12);
             child.Session.Place(new Point(x + 200, safe.Y), 12);

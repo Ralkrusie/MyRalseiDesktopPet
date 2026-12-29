@@ -1,6 +1,6 @@
 # Windows、macOS 与 Linux 桌宠
 
-[跨平台预发布版 v2.0.0-rc.2](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/tag/v2.0.0-rc.2) 提供五个程序包，每个包都附有对应的 `.sha256` 校验文件。程序包自带 .NET 运行时，解压后请保留整个目录。
+[跨平台预发布版 v2.0.0-rc.3](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/tag/v2.0.0-rc.3) 提供五个程序包，每个包都附有对应的 `.sha256` 校验文件。程序包自带 .NET 运行时，解压后请保留整个目录。
 
 ## 选择程序包
 

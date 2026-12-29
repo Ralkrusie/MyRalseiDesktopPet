@@ -42,7 +42,7 @@ namespace RalseiPet
         internal IntPtr Host { get { return window; } }
         internal uint HostThread { get { return thread; } }
         internal readonly bool Standing;
-        readonly double fraction;
+        double fraction;
         Point probe;
         bool? topmostBeforePin;
         IntPtr lastAbove;
@@ -269,10 +269,29 @@ namespace RalseiPet
             return AnchorState.Visible;
         }
 
-        bool Place(Rect frame, int scale, int hangDrop, out Point feet)
+        // Keep the existing pin and host identity while moving the grip. Only
+        // commit a new relative position when that part of the edge is visible.
+        internal bool TrySlide(int x, int scale, int hangDrop, Predicate<IntPtr> ignore, out Point feet, bool clamp = false)
         {
             feet = Point.Empty;
+            Rect frame;
+            if (Standing || !IsCurrent() || !CanAttach(window) || !VisibleFrame(window, out frame)) return false;
+            if (clamp) x = Math.Max(frame.left, Math.Min(frame.right - 1, x));
+            if (x < frame.left || x >= frame.right || !PlaceAt(frame, x, scale, hangDrop, out feet) ||
+                !IsExposed(ignore) || (!clamp && feet.X != x && !ExposedAt(new Point(x, probe.Y), ignore))) return false;
+            fraction = (double)(feet.X - frame.left) / (frame.right - frame.left);
+            return true;
+        }
+
+        bool Place(Rect frame, int scale, int hangDrop, out Point feet)
+        {
             int x = Math.Min(frame.right - 1, frame.left + (int)Math.Round((frame.right - frame.left) * fraction));
+            return PlaceAt(frame, x, scale, hangDrop, out feet);
+        }
+
+        bool PlaceAt(Rect frame, int x, int scale, int hangDrop, out Point feet)
+        {
+            feet = Point.Empty;
             var edge = new Point(x, frame.top);
             Rectangle work = Screen.FromPoint(edge).WorkingArea;
             if (Standing)

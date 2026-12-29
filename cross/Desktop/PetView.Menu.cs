@@ -138,7 +138,6 @@ internal sealed partial class PetView
             Save();
         }, key: Key.P));
         rows.Add(Item(Joined && pet.Following ? "这只离队并回到固定落点" : "回到固定落点", FlyHome, enabled: State.hasHome, key: Key.C));
-        AddWindowCommands(rows);
         return Shortcut(Group("活动与落点", rows.ToArray()), Key.M);
     }
 
@@ -217,6 +216,7 @@ internal sealed partial class PetView
         menu.Add(Chapters(false));
         menu.Add(Favorites());
         menu.Add(ActivityMenu());
+        menu.Add(ScarfMenu());
         menu.Add(AppearanceMenu());
         menu.Add(new Separator());
         menu.Add(Partners());

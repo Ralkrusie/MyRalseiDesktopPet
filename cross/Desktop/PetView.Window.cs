@@ -51,12 +51,21 @@ internal sealed partial class PetView
         ReleaseWindowFrame();
     }
 
+    bool CanHang => !OnDesktop && State.windowSnapEnabled && group.Edges.Available &&
+        !pet.Following && !pet.Switching && !Ghost && !PassingGame;
+
+    DesktopEdges.Binding FindGrip(Point feet, Point cursor, double now, out Point position)
+    {
+        position = default;
+        var hit = group.Edges.Find(feet, cursor, Zoom, now);
+        return hit != null && group.Edges.Track(hit, Zoom, now, false, out position) == AnchorState.Visible ? hit : null;
+    }
+
     internal bool TryHang(Point release, double now)
     {
-        if (OnDesktop || !State.windowSnapEnabled || !group.Edges.Available || pet.Following || pet.Switching || Ghost || PassingGame)
-            return false;
-        var hit = group.Edges.Find(pet.Feet, release, Zoom, now);
-        if (hit == null || group.Edges.Track(hit, Zoom, now, false, out var position) != AnchorState.Visible) return false;
+        if (!CanHang) return false;
+        var hit = FindGrip(pet.Feet, release, now, out var position);
+        if (hit == null) return false;
         ResetWindowPose();
         pet.Rest(now);
         edge = hit;
@@ -122,7 +131,8 @@ internal sealed partial class PetView
             confirmHidden = 0;
             if (state == AnchorState.Closed || (OnEdge && state != AnchorState.Visible))
             {
-                int color = Hanging ? scarf.Color : splat ? fallColor : ScarfMotion.OriginalPink;
+                // Capture a length/timer tint before ResetGrip clears the stretch.
+                int color = Hanging ? scarf.ModeColor : splat ? fallColor : ScarfMotion.OriginalPink;
                 CancelGesture();
                 ResetWindowPose();
                 pet.Rest(now);
@@ -191,7 +201,8 @@ internal sealed partial class PetView
             return false;
         }
         if (!falling && !splat) return false;
-        DrawFall(falling ? "windowFalling" : "windowSplat");
+        int paint = RainbowScarf.Paint(State, now);
+        DrawFall(falling ? "windowFalling" : "windowSplat", paint < 0 ? fallColor : paint);
         return true;
     }
 }

@@ -41,7 +41,10 @@ internal sealed partial class SettingsWindow : Window
     string current;
     bool awaitingReload;
 
-    public SettingsWindow(string root, string userConfigPath, Action<PetConfig, Action> apply, PetView pet = null)
+    internal const string ScarfPage = "围巾设置";
+
+    public SettingsWindow(string root, string userConfigPath, Action<PetConfig, Action> apply, PetView pet = null,
+        string initialPage = null)
     {
         this.root = root;
         this.pet = pet;
@@ -77,7 +80,7 @@ internal sealed partial class SettingsWindow : Window
         right.Children.Add(body);
         right.Children.Add(footer);
         Content = layout;
-        OpenPage("外观与声音");
+        OpenPage(initialPage != null && navigation.ContainsKey(initialPage) ? initialPage : "外观与声音");
         Notice(profile.Recovered ? "配置有误，已载入程序默认值。保存前保留原文件。" : "仅更改当前用户的设置", profile.Recovered);
     }
 
@@ -109,6 +112,7 @@ internal sealed partial class SettingsWindow : Window
             nav.Children.Add(group);
             foreach (var name in names)
             {
+                if (name == ScarfPage && pet != null && !pet.Party.Edges.Available) continue;
                 var button = new Button
                 {
                     Content = name, Name = "nav" + name, Height = 35, Padding = new Thickness(12, 0),
@@ -121,7 +125,7 @@ internal sealed partial class SettingsWindow : Window
                 nav.Children.Add(button);
             }
         }
-        Add("常用", "外观与声音", "鼠标与移动", "收藏播放", "快捷键");
+        Add("常用", "外观与声音", ScarfPage, "鼠标与移动", "收藏播放", "快捷键");
         Add("跟随鼠标", "通用与普通跟随", "弹簧跟随", "路径跟随");
         Add("高级", "动画播放", "风向系统", "OBS 浏览器源");
 
@@ -331,15 +335,14 @@ internal sealed partial class SettingsWindow : Window
                 AddDesktopSettings(list, cfg);
                 AddSection(list, "声音", [Row(cfg, "sceneSoundsEnabled"), VolumeRow(cfg), Row(cfg, "muteGhostSounds")]);
                 Group("桌宠与伙伴", cfg, "multiplayerEnabled", "defaultScale", "opacityPercent");
-                if (pet == null || pet.Party.Edges.Available)
-                {
-                    var defaults = new List<Control> { Row(cfg, "defaultWindowSnapEnabled") };
-                    if (pet == null || pet.Party.Edges.CanPin) defaults.Add(Row(cfg, "defaultWindowPinEnabled"));
-                    AddSection(list, "新伙伴的窗口设置", defaults);
-                    Group("悬挂围巾", cfg, "scarfSecondsPerStep", "scarfGradient");
-                }
                 Group("淡化与幽魂", mouse, "dimWhileSyncFollowing", "followHoverOpacityPercent",
                     "followHoverFadeSeconds", "followHoverHoldSeconds");
+                break;
+            case ScarfPage:
+                var defaults = new List<Control> { Row(cfg, "defaultWindowSnapEnabled") };
+                if (pet == null || pet.Party.Edges.CanPin) defaults.Add(Row(cfg, "defaultWindowPinEnabled"));
+                AddSection(list, "新伙伴的悬挂偏好", defaults);
+                Group("柔性围巾计时", cfg, "scarfSecondsPerStep", "scarfGradient");
                 break;
             case "鼠标与移动":
                 Group("注视与摸头", mouse, "hoverDelaySeconds", "petCooldownSeconds");

@@ -69,7 +69,8 @@ namespace RalseiPet
             PlaySceneCue(cue, action, Now - animation.startedAt);
         }
         Point dragStartCursor, dragStartWindow;
-        bool positionOnlyPress, ignoreRightRelease;
+        MouseButtons pressButton;
+        bool positionOnlyPress;
         bool SwitchingForm { get { return action == "put-on-hat" || action == "remove-hat"; } }
         bool loaded, closing, saveWarning;
         readonly bool inspectable;
@@ -132,6 +133,7 @@ namespace RalseiPet
                     UpdatePetWindowOrder();
                 }
                 TickAnimation();
+                UpdateScarfNotice();
             };
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplayChanged;
         }
@@ -275,6 +277,7 @@ namespace RalseiPet
         void TickAnimation()
         {
             if (!loaded || closing) return;
+            TickSnapPreview();
             TickScarfClock();
             if (TickRecovery()) return;
             FavoriteRole role = CurrentFavoriteRole;
@@ -400,10 +403,18 @@ namespace RalseiPet
             surface.Dispose();
         }
 
-        void PresentFrame(string clip, int frame, bool force, int mix = 16)
+        Surface.RainbowLayer rainbowLayer;
+        int shownRainbowColor = -1;
+
+        void PresentFrame(string clip, int frame, bool force, int? sceneMix = null)
         {
+            // Event playback supplies a mix even at full opacity. Canvas size
+            // alone cannot distinguish a scene from a fall or ordinary gesture.
+            int mix = sceneMix ?? 16;
             string key = EventSurfaceKey(clip, frame);
-            bool tintFall = fallScarfRgb != OriginalPink && (clip == "windowFalling" || clip == "windowSplat");
+            bool fall = clip == "windowFalling" || clip == "windowSplat";
+            int rgb = sceneMix.HasValue ? -1 : RainbowScarf.Paint(saved, Now);
+            bool tintFall = fall && rgb < 0 && fallScarfRgb != OriginalPink;
             if (tintFall) key += ":scarf" + fallScarfRgb;
             if (mix < 16) key += ":mix" + mix;
             Surface surface;
@@ -447,8 +458,15 @@ namespace RalseiPet
                 surfaces.Add(key, surface);
             }
             byte alpha = CurrentOpacity;
-            if (!force && key == shownKey && alpha == shownAlpha) return;
+            if (!force && key == shownKey && alpha == shownAlpha && rgb == shownRainbowColor) return;
+            if (rgb >= 0)
+            {
+                if (rainbowLayer == null) rainbowLayer = new Surface.RainbowLayer();
+                surface = rainbowLayer.Render(surface, clip, frame, eventMirrored, rgb);
+            }
             PresentSurface(surface, alpha);
+            shownRainbowColor = rgb;
+            if (rgb < 0) ReleaseRainbowLayer();
             shownAlpha = alpha;
             shownKey = key;
         }
@@ -560,23 +578,27 @@ namespace RalseiPet
             if ((EffectiveGhostMode && !Recovering) || (clickThrough && e.Button == MouseButtons.Left)) return;
             CancelSocialGreeting();
             base.OnMouseDown(e);
+            if (clicks.Pressed || (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right)) return;
             if (e.Button == MouseButtons.Right)
             {
-                ignoreRightRelease = SwitchingForm || positionOnlyPress;
-                if (ignoreRightRelease) return;
+                if (SwitchingForm || positionOnlyPress) return;
+                // An ordinary menu click must not interrupt walking or following.
+                clicks.Clear();
             }
-            if (e.Button == MouseButtons.Left) EndFollow(false);
-            if (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right) attention.Reset();
-            if (e.Button == MouseButtons.Right && !clicks.Pressed) clicks.Clear();
-            if (e.Button == MouseButtons.Left)
+            else
             {
+                EndFollow(false);
                 positionOnlyPress = SwitchingForm && temporaryForm == null;
                 PauseWalking();
-                dragStartCursor = PointToScreen(e.Location); dragStartWindow = LogicalLocation;
-                BeginScarfPress();
-                facingReferenceX = dragStartCursor.X;
-                clicks.Begin(dragStartCursor, Now); Capture = true;
             }
+            attention.Reset();
+            pressButton = e.Button;
+            slidingOnWindow = false;
+            dragStartCursor = PointToScreen(e.Location); dragStartWindow = LogicalLocation;
+            slideGrab = BeginWindowSlide();
+            BeginScarfPress();
+            facingReferenceX = dragStartCursor.X;
+            clicks.Begin(dragStartCursor, Now); Capture = true;
         }
         protected override void OnMouseMove(MouseEventArgs e)
         {
@@ -584,13 +606,19 @@ namespace RalseiPet
             if (!clicks.Pressed) return;
             UpdatePetDrag(PointToScreen(e.Location));
         }
-        void UpdatePetDrag(Point cursor)
+        void UpdatePetDrag(Point cursor, bool releasing = false)
         {
             bool alreadyDragged = clicks.Dragged;
             clicks.Move(cursor, SystemInformation.DragSize);
             if (clicks.Dragged)
             {
-                if (UpdateScarfPull(cursor)) return;
+                if (UpdateScarfPull(cursor) || TrySlideOnWindow(cursor)) return;
+                bool lifting = !alreadyDragged || slidingOnWindow;
+                if (!alreadyDragged && pressButton == MouseButtons.Right)
+                {
+                    EndFollow(false);
+                    PauseWalking();
+                }
                 DetachFromWindow();
                 LogicalLocation = new Point(dragStartWindow.X + cursor.X - dragStartCursor.X, dragStartWindow.Y + cursor.Y - dragStartCursor.Y);
                 if (positionOnlyPress) { if (SwitchingForm) Present(false); return; }
@@ -599,31 +627,32 @@ namespace RalseiPet
                     facing = Math.Sign(cursor.X - facingReferenceX);
                     facingReferenceX = cursor.X;
                 }
-                if (!alreadyDragged)
+                if (lifting)
                 {
                     StopAction("drag");
                     StartIdle();
                     Log("lift", new { form = saved.form });
                 }
                 ShowPose(HeldPose);
+                if (!releasing && pressButton == MouseButtons.Left) UpdateSnapPreview(cursor);
             }
         }
         protected override void OnMouseUp(MouseEventArgs e)
         {
             if (EffectiveGhostMode && !Recovering) return;
             base.OnMouseUp(e);
-            if (e.Button == MouseButtons.Right)
-            {
-                bool ignored = ignoreRightRelease || SwitchingForm || positionOnlyPress;
-                ignoreRightRelease = false;
-                if (ignored) return;
-                ShowPetMenu(PointToScreen(e.Location)); return;
-            }
-            if (e.Button != MouseButtons.Left || !clicks.Pressed) return;
+            if (!clicks.Pressed || e.Button != pressButton) return;
             Point release = PointToScreen(e.Location);
             // A quick release can be the first event beyond the drag threshold.
             // Cancel temporary playback before landing in that case as well.
-            if (!clicks.Dragged || PullingScarf) UpdatePetDrag(release);
+            bool right = pressButton == MouseButtons.Right;
+            ClearSnapPreview();
+            if (right || !clicks.Dragged || PullingScarf || slidingOnWindow) UpdatePetDrag(release, true);
+            if (slidingOnWindow)
+            {
+                FinishWindowSlide();
+                return;
+            }
             if (PullingScarf)
             {
                 FinishScarfPull(true);
@@ -637,13 +666,17 @@ namespace RalseiPet
                 Capture = false;
                 return;
             }
-            bool toggle = clicks.End(release, Now, SystemInformation.DoubleClickTime, SystemInformation.DoubleClickSize);
+            bool toggle = false;
+            if (right) clicks.Clear();
+            else toggle = clicks.End(release, Now, SystemInformation.DoubleClickTime, SystemInformation.DoubleClickSize);
             Capture = false;
             if (dragged)
             {
-                Land(release);
+                // Only an ordinary left drop may search for a window edge.
+                Land(right ? (Point?)null : release);
                 Log("drag-end", new { x = Left, y = Top, form = saved.form });
             }
+            else if (right) ShowPetMenu(release);
             else if (HangingFromWindow && clicks.Pending && !clickThrough)
             {
                 skipWindowSingle = PlayingWindowLong;
@@ -655,9 +688,11 @@ namespace RalseiPet
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
+            if (!Capture) ClearSnapPreview();
             if (!Capture && clicks.Pressed)
             {
                 if (PullingScarf) { CancelScarfPull(); return; }
+                if (slidingOnWindow) { FinishWindowSlide(); return; }
                 if (positionOnlyPress) { FinishPositionOnlyPress(); return; }
                 bool wasDragged = clicks.Dragged;
                 clicks.Clear();
@@ -716,8 +751,17 @@ namespace RalseiPet
                     WindowTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+        void ReleaseRainbowLayer()
+        {
+            if (rainbowLayer == null) return;
+            rainbowLayer.Dispose();
+            rainbowLayer = null;
+            shownRainbowColor = -1;
+        }
         void ClearSurfaces()
         {
+            displayedSurface = null;
+            ReleaseRainbowLayer();
             ReleaseScarfFrame();
             foreach (Surface surface in surfaces.Values) ReleaseFrame(surface);
             surfaces.Clear(); sceneSurfaces.Clear(); blendSurfaceKey = shownKey = null;
@@ -743,6 +787,7 @@ namespace RalseiPet
             if (disposing)
             {
                 closing = true;
+                ClearSnapPreview();
                 CloseScarfNotice();
                 DetachFromWindow();
                 CancelSocialGreeting();

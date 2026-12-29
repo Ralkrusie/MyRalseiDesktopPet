@@ -94,7 +94,7 @@ def prepare_mac_bundle(app: Path) -> None:
         "CFBundleName": "Ralsei",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": version,
-        "CFBundleVersion": "2",
+        "CFBundleVersion": "3",
         "NSHighResolutionCapable": True,
     }))
     if sys.platform != "darwin":

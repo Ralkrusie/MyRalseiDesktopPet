@@ -165,6 +165,30 @@ internal sealed class DesktopEdges : IDisposable
         return result;
     }
 
+    internal bool TrySlide(Binding edge, int x, int scale, double now, out Point feet, bool clamp = false)
+    {
+        if (edge.Win != null) return edge.Win.TrySlide(x, scale, Drop(scale), ignore, out feet, clamp);
+        feet = default;
+        if (edge.Standing) return false;
+        var windows = Snapshot(now);
+        if (windows == null) return false;
+        for (int i = 0; i < windows.Count; i++)
+        {
+            var host = windows[i];
+            if (host.Id != edge.Host.Id || host.Owner != edge.Host.Owner) continue;
+            var box = host.Bounds;
+            if (host.Hidden || !host.CanAttach || box.Width <= 0) return false;
+            if (clamp) x = Math.Clamp(x, box.Left, box.Right - 1);
+            else if (x < box.Left || x >= box.Right || !Exposed(windows, i, x)) return false;
+            edge.Host = host;
+            if (!PlaceAt(edge, x, scale, out feet) || !Exposed(windows, i, feet.X)) return false;
+            // Keep the original pin and remember the clamped position on resize.
+            edge.Fraction = (feet.X - box.Left) / (double)box.Width;
+            return true;
+        }
+        return false;
+    }
+
     internal AnchorState Track(Binding edge, int scale, double now, bool exposure, out Point feet)
     {
         if (edge.Win != null) return edge.Win.GetAnchor(scale, Drop(scale), exposure, ignore, out feet);
@@ -198,6 +222,14 @@ internal sealed class DesktopEdges : IDisposable
         feet = default;
         if (r.Width <= 0 || r.Height <= 0) return false;
         int x = Math.Min(r.Right - 1, r.Left + (int)Math.Round(r.Width * edge.Fraction));
+        return PlaceAt(edge, x, scale, out feet);
+    }
+
+    bool PlaceAt(Binding edge, int x, int scale, out Point feet)
+    {
+        var r = edge.Host.Bounds;
+        feet = default;
+        if (r.Height <= 0) return false;
         var contact = new Point(x, r.Top);
         var work = area(contact);
         if (!work.Contains(contact)) return false;

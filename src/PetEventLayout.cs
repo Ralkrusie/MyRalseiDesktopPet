@@ -7,6 +7,7 @@ namespace RalseiPet
     public sealed partial class PetWindow
     {
         bool eventMirrored;
+        Surface displayedSurface;
         Point? pendingLogicalOrigin;
         Point eventOffset;
         // All movement and saves continue to use the original 64x48 window origin.
@@ -84,6 +85,7 @@ namespace RalseiPet
                 destination = new Point(logical.X + eventOffset.X, logical.Y + eventOffset.Y);
             }
             surface.Present(Handle, destination, alpha);
+            displayedSurface = surface;
             // A layered-window move can leave Control.Bounds at the preceding
             // location. Refresh before later frames, saves or hit tests read Left.
             if (pendingLogicalOrigin.HasValue) UpdateBounds();

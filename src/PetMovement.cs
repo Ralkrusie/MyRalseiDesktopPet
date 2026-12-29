@@ -113,16 +113,6 @@ namespace RalseiPet
                 SaveState(); Log("pin", new { feet.X, feet.Y });
             });
             ToolStripItem recall = group.DropDownItems.Add("回到固定落点(&C)", null, delegate { Recall(); });
-            group.DropDownItems.Add(new ToolStripSeparator());
-            var snap = new ToolStripMenuItem("吸附应用窗口(&W)", null, delegate { ToggleWindowOption(pin: false); }) {
-                Name = "windowSnap", ToolTipText = "停止跟随后，拖到窗口上沿附近松手。按住 Shift 松手可跳过本次吸附。"
-            };
-            var pin = new ToolStripMenuItem("悬挂时置顶窗口(&T)", null, delegate { ToggleWindowOption(pin: true); }) {
-                Name = "windowPin", ToolTipText = "挂上窗沿时将窗口置顶，成功时桌宠亮起一圈浅绿边。最后一只开启此项的桌宠离开后恢复原状。"
-            };
-            group.DropDownItems.Add(BuildScarfMenu());
-            group.DropDownItems.Add(snap);
-            group.DropDownItems.Add(pin);
             group.DropDownOpening += delegate
             {
                 string prefix = FollowingMouse ? (SyncMouse ? "鼠标锁定时：" : config.multiplayerEnabled ? "离开跟随后：" : "") : "";
@@ -135,16 +125,6 @@ namespace RalseiPet
                     }
                 recall.Text = config.multiplayerEnabled && FollowingMouse ? "这只离队并回到固定落点(&C)" : "回到固定落点(&C)";
                 recall.Enabled = saved.hasHome;
-                snap.Checked = saved.windowSnapEnabled;
-                snap.Enabled = pin.Enabled = !config.desktopOnly;
-                snap.ShortcutKeyDisplayString = config.desktopOnly ? "仅在桌面显示" :
-                    windowSuspended ? "等待窗口显示" : StandingOnWindow ? "站在窗沿" : HangingFromWindow ? "悬挂中" :
-                    !saved.windowSnapEnabled ? "" : FollowingMouse ? "请先停止跟随" : "拖到窗口上沿";
-                pin.Checked = saved.windowPinEnabled;
-                pin.ShortcutKeyDisplayString = config.desktopOnly ? "仅在桌面显示" :
-                    !saved.windowPinEnabled ? "" : !saved.windowSnapEnabled ? "需开启吸附" :
-                    !HangingFromWindow ? "" : ScarfOutlined ? "已置顶" : "未能置顶";
-                UpdateScarfMenu();
             };
             return group;
         }

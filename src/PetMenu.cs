@@ -89,7 +89,7 @@ namespace RalseiPet
             result.Items.AddRange(new ToolStripItem[] {
                 identity, dismissMenu, new ToolStripSeparator(), followMouse, followSettings, first, join, directAdd, tail, sendTail, last, styles, manager, fleetGhost,
                 departureSeparator, leave, sendBack,
-                new ToolStripSeparator(), scenes, favorites, BuildMovementMenu(), appearance,
+                new ToolStripSeparator(), scenes, favorites, BuildMovementMenu(), BuildScarfMenu(), appearance,
                 new ToolStripSeparator(), companions, recovery, obsDisplay, settings,
                 new ToolStripMenuItem("退出桌宠程序(&X)", null, delegate { ExitApplication(); }) { Name = "exitApplication" }
             });
@@ -104,6 +104,7 @@ namespace RalseiPet
                 obsDisplay.Available = config.showObsMenu;
                 followMouse.Available = followSettings.Available = !config.multiplayerEnabled;
                 styles.ShortcutKeyDisplayString = followSettings.ShortcutKeyDisplayString = FollowSettingsSummary;
+                UpdateScarfStatus();
                 join.Available = config.multiplayerEnabled && !member;
                 join.Text = (FleetMembers.Count == 0 ? "跟随鼠标" : "加入队尾") + "(&K)";
                 departureSeparator.Available = sendBack.Available = config.multiplayerEnabled && IsInvitedCompanion;

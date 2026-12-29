@@ -15,7 +15,8 @@ internal sealed partial class PetView
     double pinStart = -1;
     bool animatePin;
     SpriteFrame noticeFrame;
-    (int Id, int Zoom, Point Offset) lastNotice;
+    (int Id, int Zoom, Point Offset, string Label) lastNotice;
+    Rectangle noticeCrop, noticeInput;
 
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
     static extern bool Animations(uint action, uint param, out int enabled, uint flags);
@@ -86,13 +87,13 @@ internal sealed partial class PetView
         if (old != windowFrame) old?.Dispose();
     }
 
-    void DrawFall(string clip)
+    void DrawFall(string clip, int color)
     {
         var old = windowFrame;
-        if (windowFrame == null || lastHang.Clip != clip || lastHang.Color != fallColor)
+        if (windowFrame == null || lastHang.Clip != clip || lastHang.Color != color)
         {
-            windowFrame = ScarfRenderer.Tint(sprites.Get(clip, 0), fallColor);
-            lastHang = new HangKey(clip, 0, 0, Zoom, 0, fallColor, 0, null, 0, 0, 0, 0);
+            windowFrame = ScarfRenderer.Tint(sprites.Get(clip, 0), color);
+            lastHang = new HangKey(clip, 0, 0, Zoom, 0, color, 0, null, 0, 0, 0, 0);
         }
         var work = pet.Work;
         var rect = windowFrame.Ink;
@@ -104,44 +105,55 @@ internal sealed partial class PetView
         if (old != windowFrame) old?.Dispose();
     }
 
-    // A detached timer still gets a short visual reminder. Keep it on the same
-    // transparent canvas so it follows OBS and does not introduce another window.
-    void AddNotice(ref SpriteFrame body, ref Point origin, ref int scale)
+    // The ribbon shares the pet's transparent canvas and OBS image. Preserve
+    // the original stable viewport and body-only hit bounds when adding it.
+    void AddNotice(ref SpriteFrame body, ref Point origin, ref int scale, Rectangle crop)
     {
-        if (Now >= arrivalUntil || Hanging || !scarf.Finished)
+        if (Hanging || (!scarf.Running && (!scarf.Finished || Now >= arrivalUntil)) ||
+            !pet.Work.IntersectsWith(new Rectangle(origin.X, origin.Y, body.Width * scale, body.Height * scale)))
         {
             noticeFrame?.Dispose();
             noticeFrame = null;
             return;
         }
-        var work = pet.Work;
         int z = scale;
         var source = body;
-        using var tag = ScarfRenderer.FinishedRibbon();
-        int tagX = Math.Clamp(pet.Feet.X - tag.Width / 2, work.Left, Math.Max(work.Left, work.Right - tag.Width)) - origin.X;
-        int tagY = Math.Max(work.Top, pet.Feet.Y - AssetBank.Ground * Zoom - tag.Height) - origin.Y;
-        var bounds = Rectangle.Union(new Rectangle(0, 0, body.Width * z, body.Height * z), new Rectangle(tagX, tagY, tag.Width, tag.Height));
-        var key = (body.Id, z, new Point(tagX, tagY));
+        string label = scarf.Running ? scarf.Status(Now) : "00:00";
+        var ribbon = ScarfRenderer.DetachedRibbon(label, pet.Feet, Zoom, pet.Work);
+        ribbon.Offset(-origin.X, -origin.Y);
+        int tagX = ribbon.X, tagY = ribbon.Y;
+        var canvas = new Rectangle(0, 0, body.Width * z, body.Height * z);
+        var bounds = Rectangle.Union(canvas, ribbon);
+        static Rectangle Scaled(Rectangle r, int factor) =>
+            new(r.X * factor, r.Y * factor, r.Width * factor, r.Height * factor);
+        noticeInput = Scaled(body.Ink, z);
+        var viewport = !crop.IsEmpty ? Scaled(crop, z) :
+            !pointer.SupportsClickThrough && !noticeInput.IsEmpty ? noticeInput : canvas;
+        noticeCrop = Rectangle.Union(viewport, ribbon);
+        noticeInput.Offset(-bounds.X, -bounds.Y);
+        noticeCrop.Offset(-bounds.X, -bounds.Y);
+
+        var key = (body.Id, z, ribbon.Location, label);
         if (noticeFrame == null || lastNotice != key)
         {
-            var pixels = new int[bounds.Width * bounds.Height];
+            using var tag = ScarfRenderer.TimerRibbon(label);
+            // Copy unpremultiplied pixels once, without a second screen-sized conversion buffer.
+            var pixels = new SKColor[bounds.Width * bounds.Height];
             for (int y = source.Ink.Top * z; y < source.Ink.Bottom * z; ++y)
                 for (int x = source.Ink.Left * z; x < source.Ink.Right * z; ++x)
                 {
                     var color = source.At(x / z, y / z);
                     if (color.Alpha == 0) continue;
-                    pixels[(y - bounds.Y) * bounds.Width + x - bounds.X] = unchecked((int)(uint)new SKColor(
-                        (byte)(color.Red * color.Alpha / 255), (byte)(color.Green * color.Alpha / 255),
-                        (byte)(color.Blue * color.Alpha / 255), color.Alpha));
+                    pixels[(y - bounds.Y) * bounds.Width + x - bounds.X] = color;
                 }
             for (int y = 0; y < tag.Height; ++y)
                 for (int x = 0; x < tag.Width; ++x)
                 {
                     var c = tag.At(x, y);
-                    if (c.Alpha != 0) pixels[(tagY + y - bounds.Y) * bounds.Width + tagX + x - bounds.X] = unchecked((int)(uint)c);
+                    if (c.Alpha != 0) pixels[(tagY + y - bounds.Y) * bounds.Width + tagX + x - bounds.X] = c;
                 }
             noticeFrame?.Dispose();
-            noticeFrame = new SpriteFrame(bounds.Width, bounds.Height, pixels, 0, 0, (x, y) =>
+            noticeFrame = new SpriteFrame(bounds.Width, bounds.Height, pixels, (x, y) =>
                 x + bounds.X >= 0 && y + bounds.Y >= 0 && source.ContainsInk((x + bounds.X) / z, (y + bounds.Y) / z));
             lastNotice = key;
         }

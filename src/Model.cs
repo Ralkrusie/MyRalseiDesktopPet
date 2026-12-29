@@ -418,14 +418,38 @@ namespace RalseiPet
 
     public sealed class PetState
     {
-        internal static readonly string[] ScarfColors = { "#64B5FF", "#BC91FF", "#FF647D", "#FFAD58", "#4BE4C1" };
+        internal const string AutoColor = "auto";
+        internal const string LengthGradient = "length";
+        internal const string RainbowColor = "rainbow";
+        internal const string OmegaColor = "omega";
+        internal const int SpringBlue = 0x5060eb;
+        internal static readonly string[] ScarfColorNames = {
+            "默认", "Blue", "Aqua", "Purple", "Green", "Orange", "Yellow", "Pink", "Gold", "按长度渐变", "炫彩", "Omega 炫彩"
+        };
+        internal static readonly string[] ScarfColors = {
+            AutoColor, "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502",
+            LengthGradient, RainbowColor, OmegaColor
+        };
+        static string NormalizeScarfColor(string value)
+        {
+            // Map earlier palettes by hue rather than by their old menu positions.
+            switch ((value ?? "").ToUpperInvariant())
+            {
+                case "#64B5FF": return "#5060EB";
+                case "#BC91FF": return "#A349A4";
+                case "#FF647D": return "#FF8A90";
+                case "#FFAD58": return "#F9784D";
+                case "#4BE4C1": return "#55FFFF";
+            }
+            return Array.Find(ScarfColors, color => String.Equals(value, color, StringComparison.OrdinalIgnoreCase))
+                ?? AutoColor;
+        }
         public PetState()
         {
             automaticIdle = windEnabled = autoGreetEnabled = true;
             movementMode = Walking.Still;
             favoriteAnimations = new List<string>();
             scarfMode = "plain";
-            scarfElasticColor = ScarfColors[0];
         }
         // Only brand-new profiles use these defaults. Deserialization keeps each pet's choices.
         internal PetState(PetConfig config) : this()
@@ -446,7 +470,16 @@ namespace RalseiPet
         public bool windowSnapEnabled { get; set; }
         public bool windowPinEnabled { get; set; }
         public string scarfMode { get; set; }
-        public string scarfElasticColor { get; set; }
+        string selectedColor, legacyElasticColor;
+        bool legacyRainbow;
+        public string scarfColor
+        {
+            get { return selectedColor ?? AutoColor; }
+            set { selectedColor = NormalizeScarfColor(value); }
+        }
+        // Read old profiles without writing two competing preferences back out.
+        public string scarfElasticColor { set { legacyElasticColor = value; } }
+        public bool rainbowScarf { set { legacyRainbow = value; } }
         public bool autoGreetEnabled { get; set; }
         public string movementMode { get; set; }
         public bool isFollowingMouse { get; set; }
@@ -510,8 +543,13 @@ namespace RalseiPet
             if (scale < 1 || scale > 8) scale = defaultScale;
             if (form != "white" && form != "black") form = "white";
             if (scarfMode != "spring" && scarfMode != "timer") scarfMode = "plain";
-            scarfElasticColor = Array.Find(ScarfColors, color => String.Equals(scarfElasticColor, color, StringComparison.OrdinalIgnoreCase))
-                ?? ScarfColors[0];
+            if (selectedColor == null)
+            {
+                string old = NormalizeScarfColor(legacyElasticColor);
+                // Blue was stored on every profile even if spring mode had never been used.
+                selectedColor = legacyRainbow ? RainbowColor :
+                    old == "#5060EB" && scarfMode != "spring" ? AutoColor : old;
+            }
             if (!Walking.IsMode(movementMode)) movementMode = Walking.Still;
             if (Math.Abs((long)centerX) > 100000 || Math.Abs((long)centerY) > 100000) hasCenter = false;
             if (Math.Abs((long)homeX) > 100000 || Math.Abs((long)homeY) > 100000) hasHome = false;

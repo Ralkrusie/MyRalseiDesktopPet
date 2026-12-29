@@ -49,11 +49,11 @@ namespace RalseiPet
             finally { image.UnlockBits(data); }
         }
 
-        // Used on the existing fall and splat frames, never on the shared originals.
-        internal static Bitmap Tint(Bitmap image, int rgb)
+        // A cropped knot preview uses the same coordinates as the folded scarf.
+        internal static Bitmap Tint(Bitmap image, int rgb, int? knotLeft = null)
         {
             var copy = image.Clone(new Rectangle(0, 0, image.Width, image.Height), PixelFormat.Format32bppArgb);
-            if ((rgb & 0xffffff) == Pink) return copy;
+            if (rgb == Pink) return copy;
             try
             {
                 var data = copy.LockBits(new Rectangle(0, 0, copy.Width, copy.Height),
@@ -66,7 +66,13 @@ namespace RalseiPet
                         IntPtr address = IntPtr.Add(data.Scan0, y * data.Stride);
                         Marshal.Copy(address, line, 0, line.Length);
                         for (int x = 0; x < line.Length; x++)
-                            if ((line[x] & 0xffffff) == Pink) line[x] = (line[x] & Opaque) | (rgb & 0xffffff);
+                            if ((line[x] & 0xffffff) == Pink)
+                            {
+                                int ink = knotLeft.HasValue
+                                    ? RainbowScarf.HangingPigment(rgb, x + knotLeft.Value, y, 1, 0)
+                                    : RainbowScarf.Pigment(rgb, x, y);
+                                line[x] = (line[x] & Opaque) | ink;
+                            }
                         Marshal.Copy(line, 0, address, line.Length);
                     }
                 }
@@ -99,10 +105,11 @@ namespace RalseiPet
                 {
                     int pixel = source[y * w + x];
                     if ((pixel & Opaque) == 0) continue;
-                    if ((pixel & 0xffffff) == Pink) pixel = (pixel & Opaque) | rgb;
-                    pixel = Premultiply(pixel);
                     bool knot = y < 20 || (y < join && x >= left + 12 && x <= left + 19);
                     int top = (pad + y) * scale + (knot ? 0 : extra);
+                    if ((pixel & 0xffffff) == Pink)
+                        pixel = (pixel & Opaque) | RainbowScarf.HangingPigment(rgb, x - left, top - pad * scale, scale, extra);
+                    pixel = Premultiply(pixel);
                     int index = top * stride + pad + x;
                     for (int r = 0; r < scale; r++, index += stride) art[index] = pixel;
                 }
@@ -111,7 +118,9 @@ namespace RalseiPet
             {
                 int i = ((pad + join) * scale + y) * stride + pad + left + 13;
                 art[i] = art[i + 6] = Opaque;
-                for (int x = 1; x <= 5; x++) art[i + x] = Opaque | rgb;
+                int row = (join + y / scale) * scale;
+                for (int x = 1; x <= 5; x++)
+                    art[i + x] = Opaque | RainbowScarf.HangingPigment(rgb, 13 + x, row, scale, extra);
             }
         }
 
@@ -185,7 +194,7 @@ namespace RalseiPet
 
             int[] art = Scratch(ref artBuffer, w * h);
             int[] screen = Scratch(ref screenBuffer, bounds.Width * bounds.Height);
-            Compose(pose, scale, extraPixels, left, scarfRgb & 0xffffff, pad, art, w);
+            Compose(pose, scale, extraPixels, left, scarfRgb, pad, art, w);
             bool[] mask = new bool[w * h];
             int first = w, last = 0;
             for (int i = 0; i < mask.Length; i++)
@@ -213,8 +222,8 @@ namespace RalseiPet
                 }
             }
             var canvas = new Canvas(screen, bounds);
-            if (woven) canvas.Stitch(label, scale, extraPixels);
-            else if (label != null) canvas.Ribbon(label, ribbon, flip, scarfRgb);
+            if (woven) canvas.Stitch(label, scale, extraPixels, scarfRgb);
+            else if (label != null) canvas.Ribbon(label, ribbon, flip, RainbowScarf.HangingPigment(scarfRgb, 16, 10 * scale, scale, extraPixels));
             for (int step = 5; step <= steps; step += 5)
             {
                 string text = step % labelEvery == 0 ? Clock(step * stepHundredths) : null;
@@ -294,15 +303,24 @@ namespace RalseiPet
                 }
             }
 
-            internal void Stitch(string label, int scale, int extra)
+            // Omega uses a bright palette throughout, including where the digits are woven.
+            static bool DarkCloth(int rgb)
             {
+                return rgb < RainbowScarf.Omega &&
+                    299 * (rgb >> 16) + 587 * (rgb >> 8 & 255) + 114 * (rgb & 255) < 127000;
+            }
+
+            internal void Stitch(string label, int scale, int extra, int rgb)
+            {
+                bool dark = DarkCloth(rgb);
+                int ink = dark ? 0xffffff : 0x241a30, colon = dark ? 0xe2e2ef : 0x555555;
                 int unit = (5 * scale - 2) / 7;
                 int x = (33 * scale - 7 * unit) / 2;
                 int y = 19 * scale + (extra - 15 * unit) / 2;
-                Digits(label.Substring(0, 2), x, y, unit, 0x241a30, true);
-                Digits(label.Substring(3, 2), x, y + unit * 10, unit, 0x241a30, true);
-                Fill(x + unit, y + 7 * unit, 2 * unit, unit, 0x555555);
-                Fill(x + 4 * unit, y + 7 * unit, 2 * unit, unit, 0x555555);
+                Digits(label.Substring(0, 2), x, y, unit, ink, true);
+                Digits(label.Substring(3, 2), x, y + unit * 10, unit, ink, true);
+                Fill(x + unit, y + 7 * unit, 2 * unit, unit, colon);
+                Fill(x + 4 * unit, y + 7 * unit, 2 * unit, unit, colon);
             }
 
             static int Mix(int a, int b, int percent)
@@ -327,7 +345,7 @@ namespace RalseiPet
                     Fill(flip ? r.Right - 6 : r.Left, y, 6, 2, shade);
                 }
                 // Only the cloth is mirrored, never the digits.
-                Digits(label, r.X + (flip ? 28 : 14), r.Y + 10, 2, 0x1e162a, false);
+                Digits(label, r.X + (flip ? 28 : 14), r.Y + 10, 2, DarkCloth(rgb) ? 0xffffff : 0x1e162a, false);
             }
 
             internal void Tick(string label, int x, int y, int width, int unit, bool onLeft, int bottom)
@@ -342,11 +360,26 @@ namespace RalseiPet
             }
         }
 
-        internal static Surface FinishedRibbon()
+        internal static Rectangle DetachedRibbon(string label, Point feet, int scale, Rectangle work)
         {
-            var bounds = new Rectangle(0, 0, RibbonWidth("00:00"), RibbonHeight);
+            int width = RibbonWidth(label);
+            int x = feet.X - width / 2, y = feet.Y - AssetBank.Ground * scale - RibbonHeight;
+            // Stay planted above the head through changes of pose. At the top
+            // of a screen, move beside the ears instead of covering the face.
+            if (y < work.Top)
+            {
+                int side = (AssetBank.Center + 2) * scale;
+                x = work.Right - feet.X >= feet.X - work.Left ? feet.X + side : feet.X - side - width;
+            }
+            return new Rectangle(Math.Max(work.Left, Math.Min(work.Right - width, x)),
+                Math.Max(work.Top, Math.Min(work.Bottom - RibbonHeight, y)), width, RibbonHeight);
+        }
+
+        internal static Surface TimerRibbon(string label)
+        {
+            var bounds = new Rectangle(0, 0, RibbonWidth(label), RibbonHeight);
             int[] pixels = Scratch(ref screenBuffer, bounds.Width * bounds.Height);
-            new Canvas(pixels, bounds).Ribbon("00:00", bounds, false, Pink);
+            new Canvas(pixels, bounds).Ribbon(label, bounds, false, Pink);
             return new Surface(bounds.Width, bounds.Height, pixels, 0, 0, delegate { return false; });
         }
     }

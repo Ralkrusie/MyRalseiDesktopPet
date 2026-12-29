@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -52,10 +51,11 @@ namespace RalseiPet
         const int OriginalPink = 0xFF3EB7;
         double springStarted, springRows;
         int pullHundredths, pullStartPixels;
-        int scarfRgb = OriginalPink, springRgb;
-        string springColor;
+        int scarfRgb = OriginalPink, baseScarfRgb = OriginalPink;
         double lastLongCue = Double.NegativeInfinity;
         ClickThroughSprite scarfNotice;
+        string noticeLabel;
+        int noticeSeconds;
 
         void ScarfSettingsChanged()
         {
@@ -105,24 +105,8 @@ namespace RalseiPet
                 {
                     if (!PlayingWindowLong) StartWindowLong();
                 }
-                else
-                {
-                    PlayLongCue();
-                    if (Visible && !windowSuspended)
-                        scarfNotice = new ClickThroughSprite(ScarfRenderer.FinishedRibbon(), config.desktopOnly);
-                }
+                else PlayLongCue();
                 Log("scarf-finished", new { seconds = scarfDurationHundredths / 100.0 });
-            }
-            if (scarfNotice != null)
-            {
-                if (now >= scarfArrivalUntil || !Visible || HangingFromWindow) CloseScarfNotice();
-                else
-                {
-                    Rectangle work = WorkArea;
-                    int x = Math.Max(work.Left, Math.Min(work.Right - scarfNotice.Width, Feet.X - scarfNotice.Width / 2));
-                    int y = Math.Max(work.Top, Feet.Y - saved.scale * AssetBank.Ground - scarfNotice.Height);
-                    scarfNotice.Draw(this, new Point(x, y), CurrentOpacity);
-                }
             }
             if (now >= nextScarfMenuUpdate && (MenuVisible || (trayMenu != null && trayMenu.Visible)))
             {
@@ -131,11 +115,36 @@ namespace RalseiPet
             }
         }
 
+        // Follow the final position for this tick. Moving the pet only moves
+        // the click-through window. Replace its pixels once per displayed second.
+        void UpdateScarfNotice()
+        {
+            if ((!ScarfTimerRunning && Now >= scarfArrivalUntil) || HangingFromWindow ||
+                closing || !Visible || windowSuspended || WindowState == FormWindowState.Minimized)
+            {
+                CloseScarfNotice();
+                return;
+            }
+            int remaining = HundredthsLeft;
+            int seconds = remaining <= 0 ? 0 : 1 + (remaining - 1) / 100;
+            if (scarfNotice == null || noticeSeconds != seconds)
+            {
+                noticeSeconds = seconds;
+                noticeLabel = ScarfRenderer.Clock(remaining);
+                var surface = ScarfRenderer.TimerRibbon(noticeLabel);
+                if (scarfNotice == null) scarfNotice = new ClickThroughSprite(surface, config.desktopOnly);
+                else scarfNotice.ReplaceSurface(surface);
+            }
+            Rectangle tag = ScarfRenderer.DetachedRibbon(noticeLabel, Feet, saved.scale, WorkArea);
+            scarfNotice.Draw(this, tag.Location, CurrentOpacity);
+        }
+
         void CloseScarfNotice()
         {
             if (scarfNotice == null) return;
             scarfNotice.Dispose();
             scarfNotice = null;
+            noticeLabel = null;
         }
 
         void PlayLongCue()
@@ -148,7 +157,8 @@ namespace RalseiPet
 
         void BeginScarfPress()
         {
-            scarfCandidate = HangingFromWindow && !PlayingWindowLong && (ElasticScarf || TimerScarf) && ScarfShiftDown();
+            scarfCandidate = HangingFromWindow && !PlayingWindowLong && (ElasticScarf || TimerScarf) &&
+                (pressButton == MouseButtons.Right || ScarfShiftDown());
             if (!scarfCandidate) return;
             // Catch a rebounding scarf at its current screen position.
             pullStartPixels = ScarfExtension;
@@ -222,6 +232,12 @@ namespace RalseiPet
         int ScarfRoom { get { return Math.Max(0, ScarfPressLimit - scarfAnchor.Y); } }
         int ScarfStepPixels { get { return 2 * saved.scale; } }
 
+        int SpringTint(int pixels, int room)
+        {
+            return saved.scarfColor == PetState.LengthGradient
+                ? ScarfMotion.ScarfGradient(room > 0 ? pixels / (double)room : 0) : PetState.SpringBlue;
+        }
+
         // Returns null when no digits are needed. Keep fractional length until
         // the last step so long timers still move by one screen pixel at a time.
         string PositionScarf()
@@ -231,15 +247,11 @@ namespace RalseiPet
             scarfRgb = OriginalPink;
             if (ElasticScarf)
             {
-                if (springColor != saved.scarfElasticColor)
-                {
-                    springColor = saved.scarfElasticColor;
-                    springRgb = Int32.Parse(springColor.Substring(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-                }
-                scarfRgb = springRgb;
                 double rows = PullingScarf ? springRows : ScarfMotion.Rebound(springRows, Now - springStarted);
                 if (!PullingScarf && Now - springStarted >= ScarfMotion.SettleTime) springRows = 0;
-                if (rows > 0) pixels = Math.Min(ScarfRoom, rows * saved.scale);
+                int room = rows > 0 ? ScarfRoom : 0;
+                if (rows > 0) pixels = Math.Min(room, rows * saved.scale);
+                scarfRgb = SpringTint((int)Math.Round(pixels), room);
             }
             else if (TimerScarf && (ScarfTimerRunning || PullingScarf))
             {
@@ -256,6 +268,9 @@ namespace RalseiPet
                 double lengthFraction = fullLength > 0 ? pixels / fullLength : 0;
                 scarfRgb = ScarfMotion.ScarfGradient(config.scarfGradient == "ratio" ? ratio : lengthFraction);
             }
+            baseScarfRgb = scarfRgb;
+            int paint = RainbowScarf.Paint(saved, Now);
+            if (paint >= 0) scarfRgb = paint;
             ScarfExtension = (int)Math.Round(pixels);
             Point target = new Point(scarfAnchor.X, scarfAnchor.Y + ScarfExtension);
             if (Feet != target)

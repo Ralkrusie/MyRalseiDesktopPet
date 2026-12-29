@@ -65,15 +65,21 @@ internal static class SettingsChecks
                 opacity.Text = "110";
                 Check(!window.SaveDraft() && attempts == 0, "Opacity range");
                 opacity.Text = "83";
+                Field<Slider>("sceneVolumePercent").Value = 42;
+                Field<ToggleSwitch>("multiplayerEnabled").IsChecked = true;
+                Check(!window.GetVisualDescendants().OfType<Control>().Any(c => c.Name is
+                    "scarfSecondsPerStep" or "scarfGradient" or "defaultWindowSnapEnabled" or "defaultWindowPinEnabled"),
+                    "Scarf controls duplicated on the appearance page");
+                Page("围巾设置");
+                Field<ToggleSwitch>("defaultWindowSnapEnabled").IsChecked = false;
+                Field<ToggleSwitch>("defaultWindowPinEnabled").IsChecked = true;
                 var step = Field<TextBox>("scarfSecondsPerStep");
                 step.Text = "0.001";
                 Check(!window.SaveDraft() && attempts == 0, "Sub-centisecond time accepted");
                 Field<ComboBox>("scarfPresets").SelectedItem = .25m;
                 Check(decimal.Parse(step.Text) == .25m, "Scarf preset did not update the editable field");
                 step.Text = "0.1";
-                Field<Slider>("sceneVolumePercent").Value = 42;
                 Field<ComboBox>("scarfGradient").SelectedIndex = 1;
-                Field<ToggleSwitch>("multiplayerEnabled").IsChecked = true;
                 foreach (string page in new[] { "鼠标与移动", "收藏播放", "快捷键", "通用与普通跟随", "弹簧跟随", "路径跟随" })
                     Page(page);
                 Field<TextBox>("followPathVerticalOffset").Text = "-13";
@@ -91,6 +97,7 @@ internal static class SettingsChecks
                 Check(window.SaveDraft() && applied?.opacityPercent == 83 && applied.multiplayerEnabled &&
                     applied.interaction.followPathVerticalOffset == -13 && !applied.obsEnabled &&
                     applied.windCalmProbability == .25 && applied.sceneVolumePercent == 42 &&
+                    !applied.defaultWindowSnapEnabled && applied.defaultWindowPinEnabled &&
                     applied.scarfGradient == "ratio" && applied.scarfSecondsPerStep == .1m, "Settings across pages");
                 string id = Enumerable.Range(1, 5).SelectMany(applied.MenuAnimations).ElementAt(5).action;
                 Check(!applied.actionFinalFrameHolds[id], "Hold override");
@@ -107,7 +114,7 @@ internal static class SettingsChecks
             }
             finally { window.Close(); }
             Preferences(root, target);
-            Console.WriteLine("Settings passed · 10 pages, editor, shared preferences, validation, backups, overrides and conflicts");
+            Console.WriteLine("Settings passed · 11 pages, editor, shared preferences, validation, backups, overrides and conflicts");
         }
         finally { dir.Delete(recursive: true); }
     }
@@ -131,8 +138,14 @@ internal static class SettingsChecks
             settings.OpenPage("外观与声音");
             Dispatcher.UIThread.RunJobs();
             Check(!settings.GetVisualDescendants().OfType<Control>().Any(c => c.Name is
-                "defaultWindowSnapEnabled" or "defaultWindowPinEnabled" or "desktopOnly" or "scarfSecondsPerStep"),
+                "nav围巾设置" or "defaultWindowSnapEnabled" or "defaultWindowPinEnabled" or "desktopOnly" or "scarfSecondsPerStep"),
                 "Unsupported window controls should be hidden");
+            pet.BuildMenu();
+            var scarf = pet.ContextMenu.Items.OfType<MenuItem>().Single(i => i.InputGesture?.Key == Avalonia.Input.Key.W);
+            var palette = scarf.Items.OfType<MenuItem>().Single();
+            Check(palette.InputGesture?.Key == Avalonia.Input.Key.C && Equals(palette.Header, "围巾颜色") &&
+                palette.Items.OfType<MenuItem>().Count() == PetState.ScarfColors.Length,
+                "The full palette should appear even without window-edge support");
             settings.OpenPage("通用与普通跟随");
             Dispatcher.UIThread.RunJobs();
             var style = Field<ComboBox>("fleetFollowStyle");

@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Globalization;
 
 namespace RalseiPet;
 
@@ -99,16 +98,26 @@ internal sealed class ScarfTimeline
         Pulling = false;
     }
 
+    // Preserve the physical mode color separately so a fall can inherit it
+    // even when a temporary paint override is removed during descent.
+    internal int ModeColor { get; private set; } = ScarfMotion.OriginalPink;
+
+    internal static int FoldedColor(PetState state) =>
+        state.scarfMode == "spring" && state.scarfColor != PetState.LengthGradient
+            ? PetState.SpringBlue : ScarfMotion.OriginalPink;
+
     internal string Display(PetState state, string gradient, int room, double now)
     {
         int scale = state.scale;
         Extension = 0;
-        Color = ScarfMotion.OriginalPink;
+        ModeColor = FoldedColor(state);
+        string label = null;
         if (state.scarfMode == "spring")
         {
-            Color = int.Parse(state.scarfElasticColor.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             double rows = Pulling ? springRows : ScarfMotion.Rebound(springRows, now - springAt);
             Extension = (int)Math.Round(Math.Min(room, rows * scale));
+            if (state.scarfColor == PetState.LengthGradient && Extension > 0)
+                ModeColor = ScarfMotion.ScarfGradient(Extension / (double)room);
         }
         else if (state.scarfMode == "timer" && (Pulling || Running))
         {
@@ -116,10 +125,12 @@ internal sealed class ScarfTimeline
             double span = Math.Min(room, (Pulling ? draftRows : timerRows) * scale);
             double pixels = span * ratio;
             double full = Math.Max(room - room % (2 * scale), span);
-            Color = ScarfMotion.ScarfGradient(gradient == "ratio" ? ratio : full > 0 ? pixels / full : 0);
+            ModeColor = ScarfMotion.ScarfGradient(gradient == "ratio" ? ratio : full > 0 ? pixels / full : 0);
             Extension = (int)Math.Round(pixels);
-            return Pulling ? ScarfRenderer.Clock(draft) : Status(now);
+            label = Pulling ? ScarfRenderer.Clock(draft) : Status(now);
         }
-        return null;
+        int paint = RainbowScarf.Paint(state, now);
+        Color = paint < 0 ? ModeColor : paint;
+        return label;
     }
 }

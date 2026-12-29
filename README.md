@@ -4,16 +4,18 @@ Ralsei 可以跟着鼠标跑、挂在窗沿上，或者停下来给你倒杯茶�
 
 **[新版 Windows、macOS 与 Linux 使用说明](docs/cross-platform.md)** · [从源码构建](docs/development.md)
 
-**[下载跨平台预发布版 v2.0.0-rc.2](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/tag/v2.0.0-rc.2)**，请按系统和处理器选择程序包，完整解压到独立目录。Mac 包未经签名和公证。Linux 推荐使用 X11，Wayland 会话需要 XWayland。
+**[下载跨平台预发布版 v2.0.0-rc.3](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/tag/v2.0.0-rc.3)**，请按系统和处理器选择程序包，完整解压到独立目录。Mac 包未经签名和公证。Linux 推荐使用 X11，Wayland 会话需要 XWayland。
 
-日常使用可下载 **[Windows 稳定版 v1.4.0](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/download/v1.4.0/Ralsei-DesktopPet-Windows.zip)**。稳定版采用 WinForms，菜单和存档位置与下文有区别。
+日常使用可下载 **[Windows 稳定版 v1.4.1](https://github.com/Ralkrusie/MyRalseiDesktopPet/releases/download/v1.4.1/Ralsei-DesktopPet-Windows.zip)**。稳定版采用 WinForms，菜单和存档位置与下文有区别。
 
 右键点角色打开菜单。点第一项「什么也不做」或按 `Esc` 可以直接收起菜单。若已启用穿透或幽魂，可从托盘或菜单栏选择「退出幽魂」。将指针停在任一屏幕左上角 1 秒可以停止跟随并退出幽魂。
 
 ## 从这里开始
 
 - 右键打开「场景动画 → 动画图鉴」，按名字或快捷键搜索，双击点播。白羊在播放黑羊的动画后会摘帽回来。
-- 拖到应用窗口上沿松手。按住 `Shift` 松手可以临时跳过吸附。挂好后，在「活动与落点 → 悬挂围巾」选择弹性或柔性，再按住 `Shift` 下拉，试试回弹或倒计时。
+- 在「围巾设置 → 围巾颜色」给每只桌宠选色。可选八种固定色、炫彩或 Omega 炫彩。普通炫彩让整条围巾一起变色，Omega 的斜向色带会随悬挂围巾一起伸缩。换色会保留围巾类型和倒计时，场景动画保持原色。
+- 在右键菜单「围巾设置」里开启「吸附应用窗口」。用左键拖到应用窗口上沿，看到半透明围巾结后松手。挂好后用左键拖上方围巾，只沿窗沿平移。拖身体可以摘下或换窗。右键拖动或按住 `Shift` 松开左键可跳过吸附。
+- 在「围巾设置」选择弹性或柔性，用右键或 `Shift` + 左键下拉，试试回弹或倒计时。弹性围巾还可以选「按长度渐变」。计时中摘下桌宠，剩余时间会显示在头顶的飘带上。每格时长、计时配色和新伙伴的悬挂偏好都在「围巾设置 → 全局围巾设置…」中调整。
 - 在「全局设置 → 外观与声音」调音量、试听、设置每格时长，或选择仅在桌面显示。找不到桌宠时，在托盘或「伙伴管理」中选择「找回所有桌宠」。
 
 各系统提供的窗口和自启功能见[平台差异](docs/cross-platform.md#平台差异)。

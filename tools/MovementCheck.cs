@@ -107,7 +107,7 @@ internal static partial class MovementCheck
         row.PerformClick();
         if (!menu.IsDisposed) menu.Close();
     }
-    static void UseGlobalSettings(Action<Form> change)
+    static void UseGlobalSettings(Action<Form> change, params string[] route)
     {
         Exception error = null;
         using (var timer = new System.Windows.Forms.Timer { Interval = 40 })
@@ -121,7 +121,7 @@ internal static partial class MovementCheck
                 finally { if (!dialog.IsDisposed && dialog.Visible) dialog.Close(); }
             };
             timer.Start();
-            NamedCommand("settings");
+            NamedCommand(route.Length == 0 ? new[] { "settings" } : route);
         }
         if (error != null) throw error;
     }
@@ -168,6 +168,19 @@ internal static partial class MovementCheck
     static void Move(string child) { Command("活动与落点", child); }
     static void DragBy(int dx, int dy)
     {
+#if WINDOW_CHECK || SCARF_CHECK || RECOVERY_CHECK || DESKTOP_CHECK
+        if (Preference<bool>(pet, "HangingFromWindow"))
+        {
+            // Grab the body at any scale, even when a stretched scarf shifts its origin.
+            Point grab = new Point(Feet.X, Feet.Y - 13 * scale);
+            Point start = pet.PointToClient(grab);
+            Mouse(0x201, 1, start.X, start.Y);
+            Mouse(0x200, 1, start.X + dx, start.Y + dy);
+            Point release = pet.PointToClient(new Point(grab.X + dx, grab.Y + dy));
+            Mouse(0x202, 0, release.X, release.Y);
+            return;
+        }
+#endif
         Mouse(0x201, 1, 18, 28);
         Mouse(0x200, 1, 18 + dx, 28 + dy);
         Mouse(0x202, 0, 18, 28);
@@ -229,11 +242,24 @@ internal static partial class MovementCheck
             Check(sizes.All(item => item.Text.Contains("（默认）") == ((int)item.Tag == config.defaultScale) &&
                 item.Checked == ((int)item.Tag == scale)), "Reload updates the default size label and keeps the active scale checked");
             var movement = Find(menu.Items, "活动与落点");
-            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 7 &&
-                movement.DropDownItems["windowSnap"] is ToolStripMenuItem &&
-                movement.DropDownItems["windowPin"] is ToolStripMenuItem &&
+            Check(movement.DropDownItems.OfType<ToolStripMenuItem>().Count() == 5 &&
+                movement.DropDownItems["hangingScarf"] == null &&
+                movement.DropDownItems["windowSnap"] == null &&
+                movement.DropDownItems["windowPin"] == null &&
                 !movement.DropDownItems.Cast<ToolStripItem>().Any(i => i.Text.Contains("几步") || i.Text.Contains("悬浮")),
-                "Movement menu offers three activity modes, two landing commands, snapping and host pinning");
+                "Movement keeps just the three activity modes and two landing commands");
+            var scarf = MenuRow("hangingScarf");
+            Check(scarf.Text.StartsWith("围巾设置") && scarf.Available && scarf.Enabled &&
+                menu.Items.IndexOf(scarf) == menu.Items.IndexOf(movement) + 1 && scarf.ShortcutKeyDisplayString == "普通",
+                "The solo menu shows the current scarf mode next to movement before opening the submenu");
+            scarf.ShowDropDown();
+            var visible = scarf.DropDownItems.Cast<ToolStripItem>().Where(row => row.Available)
+                .Select(row => row is ToolStripSeparator ? "|" : row.Name);
+            Check(visible.SequenceEqual(new[] { "windowSnap", "windowPin", "|", "scarfPlain", "scarfSpring",
+                "scarfTimer", "scarfColor", "|", "globalScarfSettings" }) &&
+                scarf.DropDownItems["scarfColor"].Text.StartsWith("围巾颜色") &&
+                scarf.DropDownItems["rainbowScarf"] == null && scarf.DropDownItems["scarfElasticColor"] == null,
+                "The plain scarf menu offers one shared color palette without separate spring or rainbow controls");
             menu.Close();
             Move("附近散步");
             var activeLeg = Read<object>("leg");

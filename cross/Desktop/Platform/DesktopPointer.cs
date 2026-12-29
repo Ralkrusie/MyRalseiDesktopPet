@@ -15,6 +15,18 @@ internal sealed class DesktopPointer : IDisposable
     private Rectangle? lastInput;
     private WindowsInput windows;
 
+    // A modifier can change while a held pointer stays still. Reuse the
+    // existing X11 query so preview refreshes do not add server round-trips.
+    bool xShift;
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    internal bool ShiftDown(bool fallback)
+    {
+        if (!SupportsTracking || positionSource != null) return fallback;
+        if (OperatingSystem.IsWindows()) return (GetAsyncKeyState(0x10) & 0x8000) != 0;
+        if (OperatingSystem.IsMacOS()) return (Mac.CGEventSourceFlagsState(0) & (1UL << 17)) != 0;
+        return xShift;
+    }
+
     public bool IsWaylandSession => WaylandSession;
     internal static bool WaylandSession { get; } = OperatingSystem.IsLinux() &&
         (string.Equals(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland", StringComparison.OrdinalIgnoreCase) ||
@@ -148,7 +160,9 @@ internal sealed class DesktopPointer : IDisposable
                 }
                 finally { Mac.CFRelease(snapshot); }
             }
-            return X11.XQueryPointer(display, root, out _, out _, out x, out y, out _, out _, out _) != 0;
+            bool ok = X11.XQueryPointer(display, root, out _, out _, out x, out y, out _, out _, out uint mask) != 0;
+            xShift = (mask & 1) != 0;
+            return ok;
         }
         catch (Exception error) when (NativeUnavailable(error))
         {
@@ -215,6 +229,7 @@ internal sealed class DesktopPointer : IDisposable
         [StructLayout(LayoutKind.Sequential)]
         internal struct CGPoint { public double X, Y; }
 
+        [DllImport(Quartz)] internal static extern ulong CGEventSourceFlagsState(int source);
         [DllImport(Quartz)] internal static extern IntPtr CGEventCreate(IntPtr source);
         [DllImport(Quartz)] internal static extern CGPoint CGEventGetLocation(IntPtr snapshot);
         [DllImport(Foundation)] internal static extern void CFRelease(IntPtr value);
