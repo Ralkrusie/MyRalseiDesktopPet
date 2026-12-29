@@ -71,9 +71,11 @@ namespace RalseiPet
         internal void StopVolumePreview() { assets.Sounds.StopPreview(); }
 
         ConfigEditor settingsDialog;
-        void EditConfig()
+        void EditConfig() { EditConfigPage("外观与声音"); }
+
+        void EditConfigPage(string initialPage)
         {
-            if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.EditConfig(); return; }
+            if (IsInvitedCompanion) { companionRoster.PrimaryCompanion.EditConfigPage(initialPage); return; }
             try
             {
                 string path = Path.Combine(root, "pet.config.json");
@@ -81,7 +83,7 @@ namespace RalseiPet
                 using (var dialog = new ConfigEditor(path, original, delegate(string draft) {
                     SaveAndApplyConfig(path, original, draft);
                     original = draft;
-                }, config, companionRoster.PrimaryCompanion.saved.windEnabled, SetWindEnabled, companionRoster.PrimaryCompanion.saved.automaticIdle))
+                }, config, saved.windEnabled, SetWindEnabled, saved.automaticIdle, new LoginStartup(), initialPage))
                 {
                     dialog.BindPetSettings(this);
                     // ShowDialog disables dragging. Keep the way out accessible even
@@ -247,6 +249,10 @@ namespace RalseiPet
 
         internal ConfigEditor(string path, string original, Action<string> saveChanges, PetConfig appliedConfig,
             bool windEnabled, Action<bool> saveWind, bool defaultFavoritePlayback, LoginStartup startup)
+            : this(path, original, saveChanges, appliedConfig, windEnabled, saveWind, defaultFavoritePlayback, startup, "外观与声音") { }
+
+        internal ConfigEditor(string path, string original, Action<string> saveChanges, PetConfig appliedConfig,
+            bool windEnabled, Action<bool> saveWind, bool defaultFavoritePlayback, LoginStartup startup, string initialPage)
         {
             login = startup;
             loginDraft["loginStartup"] = LoginSelection;
@@ -281,7 +287,7 @@ namespace RalseiPet
             MinimumSize = new Size(Math.Min(D(660),screen.Width), Math.Min(D(435),screen.Height));
             Size = new Size(Math.Min(D(910),screen.Width), Math.Min(D(620),screen.Height));
             BuildLayout();
-            OpenPage("外观与声音");
+            OpenPage(initialPage);
         }
 
         int D(int value) { return (int)Math.Round(value * dpi); }
@@ -298,7 +304,7 @@ namespace RalseiPet
             side.Controls.Add(new Label { Text = "桌宠设置", Font = groupFont, ForeColor = Color.White,
                 AutoSize = true, Location = new Point(D(65), D(30)) });
             int top = 80;
-            NavGroup("常用设置", ref top, "外观与声音", "鼠标与移动", "收藏播放", "快捷键");
+            NavGroup("常用设置", ref top, "外观与声音", "围巾设置", "鼠标与移动", "收藏播放", "快捷键");
             var advanced = new List<string> { "跟随参数", "移动参数", "风向系统", "动画播放", "OBS" };
             if (ExtensionGroups().Any()) advanced.Add("扩展参数");
             NavGroup("高级设置", ref top, advanced.ToArray());
@@ -545,14 +551,17 @@ namespace RalseiPet
                     AddRow(desktop, data, "desktopOnly");
                     AddRow(desktop, loginDraft, "loginStartup");
                     FitCardToRows(desktop);
-                    Group("伙伴", data, "multiplayerEnabled defaultWindowSnapEnabled defaultWindowPinEnabled");
-                    Group("悬挂围巾", data, "scarfGradient scarfSecondsPerStep");
+                    Group("伙伴", data, "multiplayerEnabled");
                     var appearance = GroupCard("桌宠外观");
                     AddRow(appearance, data, "defaultScale");
                     AddRow(appearance, data, "opacityPercent");
                     FitCardToRows(appearance);
                     Group("淡化与幽魂", i, "dimWhileSyncFollowing followHoverOpacityPercent followHoverFadeSeconds");
                     Group("声音", data, "sceneSoundsEnabled sceneVolumePercent muteGhostSounds");
+                    break;
+                case "围巾设置":
+                    Group("新伙伴的悬挂偏好", data, "defaultWindowSnapEnabled defaultWindowPinEnabled");
+                    Group("柔性围巾计时", data, "scarfSecondsPerStep scarfGradient");
                     break;
                 case "鼠标与移动":
                     Group("跟随鼠标", i, "followGap followFinishIdleAnimation");

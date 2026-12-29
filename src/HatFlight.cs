@@ -62,7 +62,8 @@ namespace RalseiPet
 
     internal class ClickThroughSprite : Form
     {
-        readonly Surface surface;
+        Surface surface;
+        bool needsRedraw;
         readonly bool desktopOnly;
         internal ClickThroughSprite(Surface surface, bool desktopOnly)
         {
@@ -85,6 +86,13 @@ namespace RalseiPet
             get { CreateParams cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x20 | 0x08000000 | 0x80; return cp; }
         }
         byte shownAlpha;
+        internal void ReplaceSurface(Surface next)
+        {
+            surface.Dispose();
+            surface = next;
+            if (ClientSize != next.PixelSize) ClientSize = next.PixelSize;
+            needsRedraw = true;
+        }
         internal void AddObsSprite(ObsSnapshot snapshot)
         {
             if (Visible) snapshot.Add(Handle, surface, Location, shownAlpha);
@@ -95,9 +103,10 @@ namespace RalseiPet
         }
         public void Draw(Form owner, Point position, byte alpha)
         {
-            if (Visible && Location == position && alpha == shownAlpha) return;
+            if (!needsRedraw && Visible && Location == position && alpha == shownAlpha) return;
             Location = position;
             surface.Present(Handle, position, alpha);
+            needsRedraw = false;
             shownAlpha = alpha;
             if (!Visible)
             {

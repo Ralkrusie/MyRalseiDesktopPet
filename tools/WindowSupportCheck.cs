@@ -35,19 +35,12 @@ internal static partial class MovementCheck
         return Rectangle.FromLTRB(frame.left, frame.top, frame.right, frame.bottom);
     }
 
-    static ToolStripMenuItem WindowSnapOption() { return WindowOption("windowSnap"); }
-    static ToolStripMenuItem WindowPinOption() { return WindowOption("windowPin"); }
-    static ToolStripMenuItem WindowOption(string name)
+    static ToolStripMenuItem WindowSnapOption() { return ScarfRow("windowSnap"); }
+    static ToolStripMenuItem WindowPinOption() { return ScarfRow("windowPin"); }
+    static ToolStripMenuItem ScarfRow(string name)
     {
-        MenuRow("soloFollow");
-        var movement = Find(menu.Items, "活动与落点");
-        movement.ShowDropDown();
-        var items = movement.DropDownItems;
-        var item = items[name] as ToolStripMenuItem;
-        if (item == null || !item.Available || !item.Enabled)
-            throw new Exception("Missing or disabled switch " + name);
-        if (items[items.Count - 2].Name != "windowSnap" || items[items.Count - 1].Name != "windowPin")
-            throw new Exception("The two window switches must be together at the end of the activity menu");
+        var item = MenuRow("hangingScarf", name);
+        if (!item.Available || !item.Enabled) throw new Exception("Unavailable scarf command " + name);
         return item;
     }
 
@@ -56,6 +49,9 @@ internal static partial class MovementCheck
         var previous = PetConfig.Load(root);
         UseGlobalSettings(delegate(Form dialog) {
             ((Button)dialog.Controls.Find("nav外观与声音", true).Single()).PerformClick();
+            Check(new[] { "defaultWindowSnapEnabled", "defaultWindowPinEnabled", "scarfGradient", "scarfSecondsPerStep" }
+                .All(key => dialog.Controls.Find(key, true).Length == 0), "Appearance no longer duplicates scarf settings");
+            ((Button)dialog.Controls.Find("nav围巾设置", true).Single()).PerformClick();
             var snapping = (CheckBox)dialog.Controls.Find("defaultWindowSnapEnabled", true).Single();
             var pinning = (CheckBox)dialog.Controls.Find("defaultWindowPinEnabled", true).Single();
             Check(snapping.Visible && snapping.Enabled && pinning.Visible && pinning.Enabled &&
@@ -147,6 +143,7 @@ internal static partial class MovementCheck
         ClickRow(WindowPinOption());
         Until(() => State.windowPinEnabled && HostPinned(host) && BodyInFront(pet),
             "Pinning while attached raises the host and leaves the pet clickable");
+        SlideOnPinnedHost(host);
         CheckSettingsAboveHost(host);
         ClickRow(WindowPinOption());
         Check(!State.windowPinEnabled && !HostPinned(host) && OnWindow, "Unpinning does not detach the pet");
@@ -592,6 +589,76 @@ internal static partial class MovementCheck
 
     [DllImport("user32.dll")] static extern bool GetKeyboardState([Out] byte[] state);
     [DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] state);
+    static void SlideOnPinnedHost(Form host)
+    {
+        Point start = Feet;
+        object original = Read<object>("windowSupport");
+        Mouse(0x201, 1, 18, 28);
+        Mouse(0x200, 1, 18 + 55, 28 + 4);
+        Pump(70);
+        Check(OnWindow && Read<object>("windowSupport") == original && HostPinned(host) &&
+            Read<bool>("slidingOnWindow") && Feet == new Point(start.X + 55, start.Y) &&
+            Read<Form>("snapPreview") == null, "Horizontal movement slides a pinned grip without detaching or previewing");
+        Mouse(0x202, 0, 18, 28 + 4);
+        Check(Read<object>("windowSupport") == original && !pet.Capture && !Read<ClickTracker>("clicks").Pending &&
+            HostPinned(host) && !Read<bool>("slidingOnWindow"), "Slide ends without a click, rebind or unpin");
+        host.Left += 19;
+        Until(() => Feet.X == start.X + 55 + 19, "Window tracking uses the new relative anchor");
+        host.Left -= 19;
+        Until(() => Feet.X == start.X + 55, "Returning the host preserves the new grip");
+        DragBy(-55, 0);
+        Check(Feet == start && Read<object>("windowSupport") == original && HostPinned(host),
+            "A second slide returns to the original position");
+        Point knot = new Point(start.X, start.Y - 38 * scale);
+        Point press = pet.PointToClient(knot);
+        Mouse(0x201, 1, press.X, press.Y);
+        Mouse(0x200, 1, press.X, press.Y + 80);
+        Check(Feet == start && Read<bool>("slidingOnWindow") && Read<object>("windowSupport") == original,
+            "A vertical left drag from the knot stays attached even after crossing the body");
+        Rectangle edge = VisibleFrame(host);
+        Point outside = pet.PointToClient(new Point(edge.Right + 90, knot.Y + 90));
+        Mouse(0x200, 1, outside.X, outside.Y);
+        Check(Feet.X == edge.Right - 22 * scale && Feet.Y == start.Y && HostPinned(host) &&
+            Read<Form>("snapPreview") == null, "Dragging the knot beyond the host clamps to the same edge");
+        Point back = pet.PointToClient(new Point(knot.X, knot.Y - 70));
+        Mouse(0x202, 0, back.X, back.Y);
+        Check(Feet == start && Read<object>("windowSupport") == original && !pet.Capture &&
+            !Read<ClickTracker>("clicks").Pending, "Reversing a knot slide and releasing away from the edge does not lift or click");
+    }
+
+    static void RightDrop(Form host)
+    {
+        var clicks = Read<ClickTracker>("clicks");
+        bool pin = State.windowPinEnabled;
+        Point edge = ScarfAnchor(host);
+        Point target = new Point(edge.X, edge.Y + 2);
+        Mouse(0x204, 2, 18, 28);
+        Mouse(0x205, 0, 18 + target.X - Feet.X, 28 + target.Y - Feet.Y);
+        Check(Feet == target && !OnWindow && !menu.Visible && !clicks.Pressed && !clicks.Pending &&
+            State.windowSnapEnabled && State.windowPinEnabled == pin,
+            "Quick right drop directly on a ledge skips snapping, menu and pending click");
+
+        Mouse(0x204, 2, 18, 28);
+        Mouse(0x200, 2, 18, 64);
+        Check(clicks.Dragged && Feet.Y == target.Y + 36 && Read<Form>("snapPreview") == null,
+            "Right drag lifts and moves the pet without a snap preview");
+        Mouse(0x205, 0, 18, 28 - 36);
+        Check(Feet == target && !menu.Visible && !OnWindow && !clicks.Pending,
+            "Returning to the start on release is still a right drag");
+
+        Mouse(0x204, 2, 18, 28);
+        Mouse(0x200, 2, 18, 64);
+        pet.Capture = false;
+        Mouse(0x205, 0, 18, 28);
+        Check(Feet.Y == target.Y + 36 && !clicks.Pressed && !menu.Visible && !OnWindow,
+            "Losing capture cannot turn a right drag into a menu click");
+        Mouse(0x204, 2, 18, 28);
+        Mouse(0x205, 0, 19, 28);
+        Check(menu.Visible && !clicks.Pending && Feet.Y == target.Y + 36,
+            "A slight tremor still opens the menu after a right drag");
+        menu.Close();
+    }
+
     static void ShiftDrop(Form host)
     {
         byte[] keys = new byte[256];
@@ -601,15 +668,25 @@ internal static partial class MovementCheck
         bool pin = State.windowPinEnabled;
         Mouse(0x201, 1, 18, 28);
         Mouse(0x200, 1, 18 + target.X - Feet.X, 28 + target.Y - Feet.Y);
+        Until(() => Read<Form>("snapPreview") != null, "A left drag previews a valid window edge");
+        var preview = Read<Form>("snapPreview");
+        Check(preview.Visible && preview.Left + 7 * scale == edge.X && preview.Top + 7 * scale == edge.Y &&
+            !OnWindow && !HostPinned(host), "Preview aligns its knot with the future grip without pinning");
         try
         {
             byte[] shift = (byte[])keys.Clone();
             shift[(int)Keys.ShiftKey] = 128;
             if (!SetKeyboardState(shift)) throw new Exception("Cannot set modifier keys");
+            FleetAction(pet, "TickSnapPreview");
+            Check(preview.IsDisposed && Read<Form>("snapPreview") == null, "Shift hides the marker without pointer movement");
+            SetKeyboardState(keys);
+            FleetAction(pet, "TickSnapPreview");
+            Check(Read<Form>("snapPreview") != null, "Letting go of Shift restores the current preview");
+            SetKeyboardState(shift);
             Mouse(0x202, 0, 18, 28);
         }
         finally { SetKeyboardState(keys); }
-        Check(!OnWindow && Feet == target && State.windowSnapEnabled && State.windowPinEnabled == pin,
+        Check(!OnWindow && Feet == target && Read<Form>("snapPreview") == null && State.windowSnapEnabled && State.windowPinEnabled == pin,
             "Shift at release skips a single attachment and preserves both preferences");
         DragBy(0, 36);
         DropOnWindow(host);
@@ -710,7 +787,8 @@ internal static partial class MovementCheck
             Check(!OnWindow && Feet == drop, "With snapping off a nearby host cannot carry the pet");
 
             ClickRow(WindowSnapOption());
-            Check(State.windowSnapEnabled, "The activity menu saves the per-pet preference");
+            Check(State.windowSnapEnabled, "Scarf settings save the per-pet snapping preference");
+            RightDrop(host);
             ShiftDrop(host);
             CheckSoloPinning(host, home);
             object binding = Read<object>("windowSupport");

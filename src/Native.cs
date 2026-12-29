@@ -43,7 +43,7 @@ namespace RalseiPet
         [DllImport("user32.dll")] internal static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr message, IntPtr info);
     }
 
-    internal sealed class Surface : IDisposable
+    internal sealed partial class Surface : IDisposable
     {
         IntPtr dc, bitmap, previous, bits;
         readonly int width, height;
@@ -101,7 +101,7 @@ namespace RalseiPet
             return customInk != null ? customInk(x, y) : ink[(y / scale) * (width / scale) + x / scale];
         }
         static int nextFrameId;
-        internal readonly int FrameId = System.Threading.Interlocked.Increment(ref nextFrameId);
+        internal int FrameId = System.Threading.Interlocked.Increment(ref nextFrameId);
         string obsPng;
         internal string ObsPng()
         {

@@ -45,27 +45,14 @@ internal static partial class MovementCheck
         finally { scarfShift = false; } // Release Shift first.
     }
 
-    static ToolStripMenuItem ScarfRow(string name)
-    {
-        MenuRow("soloFollow");
-        var movement = Find(menu.Items, "活动与落点");
-        movement.ShowDropDown();
-        var group = (ToolStripMenuItem)movement.DropDownItems["hangingScarf"];
-        group.ShowDropDown();
-        var row = group.DropDownItems[name] as ToolStripMenuItem;
-        if (row == null || !row.Available || !row.Enabled) throw new Exception("Unavailable scarf command " + name);
-        return row;
-    }
-
     static void ScarfSettings(decimal seconds, string gradient)
     {
         UseGlobalSettings(delegate(Form dialog) {
-            ((Button)dialog.Controls.Find("nav外观与声音", true).Single()).PerformClick();
             var unit = (ComboBox)dialog.Controls.Find("scarfSecondsPerStep", true).Single();
             var basis = (ComboBox)dialog.Controls.Find("scarfGradient", true).Single();
             Check(unit.Visible && unit.Enabled && basis.Visible && basis.Enabled &&
                 unit.Items.Contains("0.01") && unit.Items.Contains("0.1") && unit.Items.Contains("0.5") && unit.Items.Contains("60") &&
-                basis.Items.Count == 2, "The global scarf controls expose an editable time step and both color rules");
+                basis.Items.Count == 2, "The scarf shortcut opens directly on the shared time step and both color rules");
             if (seconds == .25m)
             {
                 foreach (string invalid in new[] { "0", "0.001", "300.01", "-1", "abc" })
@@ -89,7 +76,7 @@ internal static partial class MovementCheck
                     System.Drawing.Imaging.ImageFormat.Png);
             }
             dialog.GetType().GetMethod("SaveDraft", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dialog, null);
-        });
+        }, "hangingScarf", "globalScarfSettings");
         var disk = PetConfig.Load(root);
         Check(disk.scarfSecondsPerStep == seconds && disk.scarfGradient == gradient &&
             Read<PetConfig>("config").scarfSecondsPerStep == seconds && Read<PetConfig>("config").scarfGradient == gradient,
@@ -99,7 +86,7 @@ internal static partial class MovementCheck
     // Inspect the actual layered surface instead of reconstructing the sprite.
     static Bitmap ScarfImage()
     {
-        var surface = Read<IDictionary>("surfaces")[Pose];
+        var surface = Read<object>("displayedSurface");
         var encode = surface.GetType().GetMethod("ObsPng", BindingFlags.Instance | BindingFlags.NonPublic);
         using (var stream = new MemoryStream(Convert.FromBase64String((string)encode.Invoke(surface, null))))
         using (var image = new Bitmap(stream)) return new Bitmap(image);
@@ -114,6 +101,152 @@ internal static partial class MovementCheck
             Check(actual == rgb, reason + " (expected " + rgb.ToString("X6") + ", got " + actual.ToString("X6") + ")");
             frame.Save(Path.ChangeExtension(scarfReport, "." + rgb.ToString("X6") + ".png"), System.Drawing.Imaging.ImageFormat.Png);
         }
+    }
+
+    static void CheckLegacyScarfColors()
+    {
+        string path = Path.Combine(root, "data", "legacy-scarf.json");
+        var replacements = new Dictionary<string, string> {
+            { "#64B5FF", "#5060EB" }, { "#BC91FF", "#A349A4" }, { "#FF647D", "#FF8A90" },
+            { "#FFAD58", "#F9784D" }, { "#4BE4C1", "#55FFFF" }, { "length", "length" }
+        };
+        foreach (var pair in replacements)
+        {
+            Json.WriteAtomic(path, new { scarfMode = "spring", scarfElasticColor = pair.Key });
+            var loaded = PetState.Load(path, scale);
+            Check(loaded.scarfMode == "spring" && loaded.scarfColor == pair.Value,
+                "Legacy spring color " + pair.Key + " loads as " + pair.Value);
+        }
+        foreach (string blue in new[] { "#64B5FF", "#5060EB" })
+        {
+            Json.WriteAtomic(path, new { scarfMode = "plain", scarfElasticColor = blue });
+            Check(PetState.Load(path, scale).scarfColor == "auto", "An unused legacy blue keeps the plain scarf automatic");
+        }
+        Json.WriteAtomic(path, new { scarfMode = "timer", scarfElasticColor = "#BC91FF" });
+        Check(PetState.Load(path, scale).scarfColor == "#A349A4", "An explicit legacy color survives outside spring mode");
+        Json.WriteAtomic(path, new { scarfMode = "plain", scarfElasticColor = "length" });
+        Check(PetState.Load(path, scale).scarfColor == "length", "A stored length gradient survives outside spring mode");
+        Json.WriteAtomic(path, new { scarfMode = "spring", scarfElasticColor = "length", rainbowScarf = true });
+        Check(PetState.Load(path, scale).scarfColor == "rainbow", "Legacy rainbow takes priority over a remembered gradient");
+    }
+
+    static void ChooseScarfColor(string color)
+    {
+        string mode = Profile(pet).scarfMode;
+        double deadline = Deadline;
+        var palette = ScarfRow("scarfColor");
+        palette.ShowDropDown();
+        var choice = palette.DropDownItems.OfType<ToolStripMenuItem>().Single(row => (string)row.Tag == color);
+        ClickRow(choice);
+        Check(Profile(pet).scarfColor == color && Profile(pet).scarfMode == mode && Deadline == deadline,
+            "Choosing " + color + " preserves " + mode + " mode and its deadline");
+    }
+
+    static void CheckScarfPalette(string selected)
+    {
+        var palette = ScarfRow("scarfColor");
+        palette.ShowDropDown();
+        var choices = palette.DropDownItems.OfType<ToolStripMenuItem>().ToArray();
+        string[] names = { "Blue", "Aqua", "Purple", "Green", "Orange", "Yellow", "Pink", "Gold" };
+        string[] colors = { "auto", "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44",
+            "#FF8A90", "#FEE502", "length", "rainbow", "omega" };
+        Check(choices.Select(row => (string)row.Tag).SequenceEqual(colors) &&
+            choices.All(row => row.Available && row.Enabled && !row.HasDropDownItems && row.Checked == ((string)row.Tag == selected)) &&
+            names.Select((name, i) => choices[i + 1].Text.StartsWith(name)).All(ok => ok) &&
+            choices[8].Text.Contains("&8") && choices[9].Text.StartsWith("按长度渐变") && choices[9].Image != null &&
+            choices[10].Text.Contains("炫彩") && choices[11].Text.Contains("Omega"),
+            "One palette offers automatic, eight swatches, length and both rainbow effects with only " + selected + " checked");
+        menu.Close();
+    }
+
+    static void CheckRainbowMotion(string mode)
+    {
+        Pump(100);
+        int initial = Read<int>("scarfRgb");
+        Until(() => Read<int>("scarfRgb") != initial && Read<int>("scarfRgb") <= 0xffffff,
+            mode + " continuously changes scarf color", 1000);
+        CheckScarfInk(Read<int>("scarfRgb"), mode + " renders the current rainbow color");
+    }
+
+    static int[] IdleScarfPixels(AssetBank art)
+    {
+        int index = Read<PetConfig>("config").animations["whiteIdle"].frames[0];
+        FleetAction(pet, "PresentIdleFrame", "whiteIdle", index, true);
+        var original = art.Get("whiteIdle", index);
+        var pixels = new List<int>();
+        using (var painted = ScarfImage())
+        for (int y = 0; y < original.Height; ++y)
+        for (int x = 0; x < original.Width; ++x)
+            if (original.GetPixel(x, y).ToArgb() == unchecked((int)0xffff3eb7))
+                pixels.Add(painted.GetPixel(x * scale, y * scale).ToArgb() & 0xffffff);
+        return pixels.ToArray();
+    }
+
+    static void CheckRainbowBody()
+    {
+        var art = Read<AssetBank>("assets");
+        CheckScarfPalette("auto");
+        ChooseScarfColor("#55FFFF");
+        Check(IdleScarfPixels(art).Distinct().SequenceEqual(new[] { 0x55ffff }), "A free pet wears its fixed Aqua color");
+        ChooseScarfColor("omega");
+        var omega = IdleScarfPixels(art);
+        Check(omega.Distinct().Count() > 1, "Omega shows several colors on one idle scarf");
+        using (var image = ScarfImage())
+            image.Save(Path.ChangeExtension(scarfReport, ".omega-idle.png"), System.Drawing.Imaging.ImageFormat.Png);
+        int phase = Read<int>("shownRainbowColor");
+        Until(() => Read<int>("shownRainbowColor") != phase, "Omega advances on a free pet", 1000);
+        Check(!IdleScarfPixels(art).SequenceEqual(omega), "Omega flows through the same idle scarf pixels");
+        ChooseScarfColor("rainbow");
+        Until(() => Read<int>("shownRainbowColor") >= 0 && Read<int>("shownRainbowColor") <= 0xffffff,
+            "Selecting single-color rainbow updates a free pet");
+        var cache = Read<IDictionary>("surfaces");
+        var known = new HashSet<int>();
+        var capture = typeof(PetWindow).GetMethod("CaptureObs", BindingFlags.Instance | BindingFlags.NonPublic);
+        int first = Read<int>("shownRainbowColor");
+        object output = Read<object>("displayedSurface");
+        capture.Invoke(pet, new object[] { null, known });
+        int ids = known.Count;
+        Until(() => Read<int>("shownRainbowColor") != first, "A standing pet changes hue without a pose change");
+        capture.Invoke(pet, new object[] { null, known });
+        Check(ids == 1 && known.Count == 2 && output == Read<object>("displayedSurface"),
+            "OBS receives a fresh frame id for the same reused rainbow output");
+        foreach (string clip in new[] { "blackBlush", "whiteIdle", "whiteFloatRight", "blackWalkUp", "reveal" })
+        {
+            int index = clip == "reveal" ? 3 : Read<PetConfig>("config").animations[clip].frames[0];
+            FleetAction(pet, "PresentIdleFrame", clip, index, true);
+            var original = art.Get(clip, index);
+            int tint = Read<int>("shownRainbowColor"), dyed = 0, cheeks = 0;
+            bool exact = true;
+            using (var painted = ScarfImage())
+            for (int y = 0; y < original.Height; ++y)
+            for (int x = 0; x < original.Width; ++x)
+            {
+                Color expected = original.GetPixel(x, y);
+                int rgb = expected.ToArgb() & 0xffffff;
+                if (expected.A == 255 && (rgb == 0xff3eb7 || rgb == 0xf60e97))
+                {
+                    if (clip == "blackBlush" && y == 21) ++cheeks;
+                    else { expected = Color.FromArgb(unchecked((int)0xff000000) | tint); ++dyed; }
+                }
+                int pixel = painted.GetPixel(x * scale, y * scale).ToArgb();
+                exact &= expected.A == 0 ? (pixel >> 24) == 0 : expected.ToArgb() == pixel;
+            }
+            Check(exact && dyed > 0 && (clip != "blackBlush" || (dyed == 64 && cheeks == 4)) &&
+                (clip != "reveal" || dyed == 1), clip + " recolors only scarf pixels in the displayed surface");
+        }
+        int frames = cache.Count;
+        for (int i = 0; i < 24; i++) FleetAction(pet, "PresentIdleFrame", "blackBlush", 0, true);
+        Check(output == Read<object>("displayedSurface") && cache.Count == frames,
+            "Repeated poses do not add color variants to the shared cache");
+        var scene = Read<PetConfig>("config").events.First(e => e.form == "white");
+        FleetAction(pet, "PlayAction", scene.action);
+        Check(Read<string>("action") == scene.action && Read<int>("shownRainbowColor") == -1 &&
+            Read<object>("displayedSurface") == cache[Pose], "Scene playback bypasses the tint layer");
+        FleetAction(pet, "StopManualAnimation");
+        Check(Read<int>("shownRainbowColor") >= 0, "The pet returns to rainbow after a scene");
+        ChooseScarfColor("auto");
+        Until(() => Read<object>("rainbowLayer") == null && Read<object>("displayedSurface") == cache[Pose],
+            "Choosing automatic releases the private frame and restores the shared pose");
     }
 
     static Point? ScarfDecoration(bool rim)
@@ -163,9 +296,56 @@ internal static partial class MovementCheck
         }
     }
 
+    static void RightPull(int dy)
+    {
+        Point p = new Point(ScarfFeet.X, ScarfFeet.Y - 13 * scale);
+        Point local = pet.PointToClient(p);
+        Mouse(0x204, 2, local.X, local.Y);
+        Mouse(0x200, 2, local.X, local.Y + dy);
+        Check(Pulling && OnWindow && Read<Form>("snapPreview") == null, "Right drag controls the hanging scarf without Shift");
+        local = pet.PointToClient(new Point(p.X, p.Y + dy));
+        Mouse(0x205, 0, local.X, local.Y);
+        Check(!Pulling && OnWindow && !menu.Visible && !Read<ClickTracker>("clicks").Pending,
+            "A right pull never opens the menu or queues a click");
+    }
+
+    static void RightDragOffScarf(Form host)
+    {
+        Point start = ScarfFeet;
+        bool pinned = HostPinned(host);
+        double deadline = Deadline;
+        int extension = Extension;
+        int dx = 8 * scale;
+        Point pointer = new Point(start.X, start.Y - 13 * scale);
+        Point local = pet.PointToClient(pointer);
+        Mouse(0x204, 2, local.X, local.Y);
+        Mouse(0x200, 2, local.X + dx, local.Y);
+        Check(!Pulling && !OnWindow && !HostPinned(host) && ScarfFeet.X == start.X + dx,
+            "Horizontal right drag detaches the pet without sliding or pulling the scarf");
+        local = pet.PointToClient(new Point(pointer.X + dx, pointer.Y));
+        Mouse(0x205, 0, local.X, local.Y);
+        Check(!OnWindow && !menu.Visible && Extension == 0 && Deadline == deadline && !Read<ClickTracker>("clicks").Pending,
+            "Right drop leaves the timer and click state alone");
+        Point anchor = ScarfAnchor(host);
+        DragFeetTo(new Point(anchor.X, anchor.Y + 2));
+        Until(() => OnWindow && Extension == extension && Deadline == deadline && HostPinned(host) == pinned,
+            "Next left drop restores the grip, pin preference and original deadline");
+    }
+
     static void CheckScarfPinAndSpring(Form host)
     {
         Check(!Outlined && !HostPinned(host), "Ordinary hanging starts with no highlight");
+        ChooseScarfColor("#F9784D");
+        CheckScarfInk(0xf9784d, "An ordinary hanging pet can wear Orange");
+        ChooseScarfColor("#FEE502");
+        CheckScarfInk(0xfee502, "Gold uses the Flowery petal color");
+        Check(State.scarfColor == "#FEE502", "Gold survives a profile reload");
+        ChooseScarfColor("rainbow");
+        Check(State.scarfColor == "rainbow", "The shared color choice survives a profile reload");
+        CheckScarfPalette("rainbow");
+        CheckRainbowMotion("A plain hanging pet");
+        ChooseScarfColor("auto");
+        CheckScarfInk(0xff3eb7, "Automatic restores ordinary hanging pink");
         Point cursor = BeginPull(0, 60 * scale);
         Check(!OnWindow && !Pulling, "Shift can still take a plain scarf off its host");
         ScarfMouse(0x202, cursor);
@@ -179,14 +359,19 @@ internal static partial class MovementCheck
         Pump(80);
         CheckDecoration(true);
         ClickRow(ScarfRow("scarfSpring"));
-        Check(State.scarfMode == "spring" && State.scarfElasticColor == "#64B5FF", "Spring mode starts sky blue");
+        Check(State.scarfMode == "spring" && State.scarfColor == "auto", "Switching to spring retains automatic color");
+        CheckScarfPalette("auto");
+        RightPull(10 * scale);
+        Check(Extension > 0 && !Counting && Outlined, "Right release bounces a spring without losing the pin");
+        Pump(1200);
+        RightDragOffScarf(host);
         Point origin = ScarfFeet;
         cursor = BeginPull(1, 40 * scale);
         Pump(70);
         Check(Pulling && OnWindow && Outlined && pet.Capture && Extension == 40 * scale &&
             ScarfFeet.Y == origin.Y + Extension && new InkFrame(pet).HasInk(ScarfAnchor(host)),
             "Vertical drag stretches the scarf below the fixed knot after Shift is released");
-        CheckScarfInk(0x64b5ff, "Spring stretch keeps the selected blue");
+        CheckScarfInk(0x5060eb, "Automatic spring stretch uses Blue");
         ScarfMouse(0x202, cursor);
         Check(!Pulling && !Read<ClickTracker>("clicks").Pending && OnWindow, "Stretch release cannot trigger a click or detach");
         int previous = Extension, rebounds = 0;
@@ -230,13 +415,97 @@ internal static partial class MovementCheck
         pet.Capture = false;
         host.Top = hostTop;
         Until(() => ScarfFeet == origin && OnWindow, "The grip returns with the host");
-        var palette = ScarfRow("scarfElasticColor");
-        palette.ShowDropDown();
-        ClickRow(palette.DropDownItems.OfType<ToolStripMenuItem>().Single(opt => (string)opt.Tag == "#BC91FF"));
-        Pump(60);
-        CheckScarfInk(0xbc91ff, "Changing the spring color refreshes the hanging sprite");
+        ChooseScarfColor("rainbow");
+        CheckRainbowMotion("A rainbow spring");
+        CheckOmegaStretch(host);
+        CheckSpringGradient(host);
+        ChooseScarfColor("#A349A4");
+        CheckScarfInk(0xa349a4, "Selecting Purple replaces the spring length gradient");
         ClickRow(WindowPinOption());
         Until(() => !HostPinned(host) && !Outlined && OnWindow, "Removing a pin clears only the highlight");
+    }
+
+    static double OmegaSweep(int rows)
+    {
+        int span = 10 * scale + Extension;
+        Check(Pulling == (rows > 10) && span == rows * scale, "Omega displays " + rows + " rows");
+        Point anchor = Read<Point>("scarfAnchor");
+        Point start = pet.PointToClient(new Point(anchor.X, anchor.Y + (14 - AssetBank.Ground) * scale));
+        using (var image = ScarfImage())
+        {
+            image.Save(Path.ChangeExtension(scarfReport, ".omega-" + rows + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+            // On a diagonal, crossing the shaft to the right advances the same
+            // gradient as moving down it. Compare hue to ignore the passing glint.
+            int y = start.Y + 3 * scale;
+            double left = image.GetPixel(start.X - 2 * scale, y).GetHue();
+            double right = image.GetPixel(start.X + 2 * scale, y).GetHue();
+            double tilt = (right - left + 360) % 360;
+            Check(tilt > 10 && tilt < 110, "Omega bands slope up to the right (" + rows + " rows)");
+            // Unwrap the hue angle at red to count turns along the cloth.
+            double sweep = 0, previous = image.GetPixel(start.X, start.Y + scale).GetHue();
+            bool forward = true;
+            for (int i = 2; i < rows; i++)
+            {
+                double hue = image.GetPixel(start.X, start.Y + i * scale).GetHue();
+                double delta = (hue - previous + 540) % 360 - 180;
+                if (delta < -1 || delta > 20) forward = false;
+                sweep += delta;
+                previous = hue;
+            }
+            Check(forward && sweep > 0 && sweep < 720, "Omega shows a hue at most twice (" + rows + " rows)");
+            return sweep;
+        }
+    }
+
+    static void CheckOmegaStretch(Form host)
+    {
+        int top = host.Top;
+        host.Top = work.Bottom - 130 * scale;
+        Until(() => ScarfFeet.Y == host.Top + 38 * scale, "Leave space to compare two lengths of Omega");
+        ChooseScarfColor("omega");
+        var clock = Read<Stopwatch>("clock");
+        clock.Stop();
+        try
+        {
+            double folded = OmegaSweep(10);
+            Point cursor = BeginPull(0, 10 * scale);
+            double shortBand = OmegaSweep(20);
+            cursor.Y = work.Bottom - 1; // Pull through the soft end to the full 90-row extension.
+            ScarfMouse(0x200, cursor);
+            double longBand = OmegaSweep(100);
+            Check(folded < shortBand && shortBand < 175 && longBand > shortBand + 55,
+                "Omega broadens gradually as the spring stretches without packing a rainbow into the folded scarf");
+        }
+        finally
+        {
+            clock.Start();
+            pet.Capture = false;
+            host.Top = top;
+        }
+        Until(() => ScarfFeet.Y == top + 38 * scale && Extension == 0, "Omega can return to its folded length");
+    }
+
+    static void CheckSpringGradient(Form host)
+    {
+        ChooseScarfColor("length");
+        Check(State.scarfColor == "length", "Selecting the length gradient replaces rainbow");
+        Pump(230);
+        CheckScarfInk(0xff3eb7, "A folded gradient spring stays pink");
+        int top = host.Top;
+        host.Top = work.Bottom - 120 * scale;
+        Until(() => ScarfFeet.Y == work.Bottom - 82 * scale, "Allow exactly 80 art pixels of spring travel");
+        Point cursor = BeginPull(0, 40 * scale);
+        CheckScarfInk(0xffe278, "Half the available spring length is yellow");
+        cursor.Y = work.Bottom - 1;
+        ScarfMouse(0x200, cursor);
+        CheckScarfInk(0x50e3c0, "A fully extended gradient spring reaches mint");
+        ScarfMouse(0x202, cursor);
+        Until(() => Extension > 0 && Extension < 40 * scale &&
+            Read<int>("scarfRgb") != 0x50e3c0 && Read<int>("scarfRgb") != 0xff3eb7,
+            "Spring tint follows the current length during recoil");
+        Until(() => Extension == 0 && Read<int>("scarfRgb") == 0xff3eb7, "Recoil returns the spring to pink");
+        host.Top = top;
+        Until(() => ScarfFeet.Y == top + 38 * scale && Extension == 0, "Repositioning keeps the spring folded");
     }
 
     static void CheckFullTimer(Form host)
@@ -275,17 +544,24 @@ internal static partial class MovementCheck
     {
         using (var frame = ScarfImage())
         {
-            int gray = 0, dark = 0, ribbon = 0;
+            int gray = 0, dark = 0, lightGray = 0, light = 0, ribbon = 0;
             for (int y = 0; y < frame.Height; ++y)
             for (int x = 0; x < frame.Width; ++x)
             {
                 int rgb = frame.GetPixel(x, y).ToArgb() & 0xffffff;
                 if (rgb == 0x555555) ++gray;
+                if (rgb == 0xe2e2ef) ++lightGray;
+                if (rgb == 0xffffff) ++light;
                 if (rgb == 0x241a30) ++dark;
                 if (rgb == 0x1e162a) ++ribbon;
             }
             int unit = (5 * scale - 2) / 7;
-            Check(gray == 4 * unit * unit && dark > 0 && ribbon == 0, reason);
+            int area = 4 * unit * unit;
+            bool lightInk = lightGray == area && light > 0 && gray == 0;
+            bool darkInk = gray == area && dark > 0 && lightGray == 0;
+            string color = Profile(pet).scarfColor;
+            Check((color == "#A349A4" ? lightInk : color == "rainbow" ? lightInk || darkInk : darkInk) &&
+                ribbon == 0, reason);
         }
     }
 
@@ -384,10 +660,57 @@ internal static partial class MovementCheck
         ScarfSettings(60, "length");
     }
 
+    static int[] TimerShaftPixels()
+    {
+        // Sample the straight section above the digits, without either black edge.
+        Point anchor = Read<Point>("scarfAnchor");
+        var pixels = new List<int>();
+        using (var frame = ScarfImage())
+        for (int row = 15; row < 23; row++)
+        for (int col = -2; col <= 2; col++)
+        {
+            Point p = pet.PointToClient(new Point(anchor.X + col * scale, anchor.Y + (row - AssetBank.Ground) * scale));
+            pixels.Add(frame.GetPixel(p.X, p.Y).ToArgb() & 0xffffff);
+        }
+        return pixels.ToArray();
+    }
+
     static void CheckScarfCountdown(Form host)
     {
         ClickRow(ScarfRow("scarfTimer"));
-        Check(State.scarfMode == "timer" && !Counting, "Selecting a timer scarf does not start a timer");
+        Check(State.scarfMode == "timer" && State.scarfColor == "#A349A4" && !Counting,
+            "Selecting a timer scarf preserves Purple without starting a timer");
+        CheckScarfPalette("#A349A4");
+        CheckScarfInk(0xa349a4, "The previously selected spring color carries over to an idle timer scarf");
+        ChooseScarfColor("rainbow");
+        CheckRainbowMotion("An idle timer scarf");
+        Point preview = BeginPull(0, 20 * scale);
+        CheckRainbowMotion("A timer preview with rainbow selected");
+        CheckWovenTime("The rainbow preview retains readable digits");
+        ScarfMouse(0x202, preview);
+        CheckRainbowMotion("A running rainbow countdown");
+        double originalDeadline = Deadline;
+        ChooseScarfColor("#FFFF44");
+        CheckScarfInk(0xffff44, "A fixed color overrides the timer gradient");
+        CheckWovenTime("The fixed color leaves the running countdown visible");
+        ChooseScarfColor("omega");
+        int phase = Read<int>("scarfRgb");
+        var omegaPixels = TimerShaftPixels();
+        Check(phase > 0xffffff && omegaPixels.Distinct().Count() > 1, "Omega paints several colors on a single timer shaft");
+        Until(() => Read<int>("scarfRgb") != phase, "Omega advances while counting down", 1000);
+        Check(!omegaPixels.SequenceEqual(TimerShaftPixels()), "The colored bands move along the hanging scarf");
+        CheckWovenTime("Omega keeps the digits and colon intact");
+        using (var image = ScarfImage())
+            image.Save(Path.ChangeExtension(scarfReport, ".omega-timer.png"), System.Drawing.Imaging.ImageFormat.Png);
+        ChooseScarfColor("#A349A4");
+        CheckWovenTime("Purple uses light lettering on the dark cloth");
+        Until(() => Counting && Deadline == originalDeadline &&
+            Read<string>("shownScarfLabel") == Preference<string>(pet, "ScarfTimerStatus"),
+            "Changing the timer color keeps its original deadline and live readout", 1000);
+        ChooseScarfColor("rainbow");
+        ClickRow(ScarfRow("cancelScarfTimer"));
+        CheckRainbowMotion("The timer scarf after cancellation");
+        ChooseScarfColor("auto");
         var clock = Read<Stopwatch>("clock");
         clock.Stop(); // Hold the seconds steady while the settings dialog is open.
         try
@@ -402,7 +725,44 @@ internal static partial class MovementCheck
             Pump(60);
             Check(Counting && Math.Abs(TimeLeft - 600) < .01 && !Read<ClickTracker>("clicks").Pending,
                 "Ten default steps start exactly ten minutes");
+            Check(MenuRow("hangingScarf").ShortcutKeyDisplayString == "10:00" &&
+                ScarfRow("cancelScarfTimer").ShortcutKeyDisplayString == "10:00",
+                "The closed scarf submenu and cancel command show the same live countdown");
+            menu.Close();
             double deadline = Deadline;
+            RightPull(2 * scale);
+            Check(Math.Abs(TimeLeft - 660) < .01, "Right pull adds one minute");
+            RightPull(-2 * scale);
+            Check(Deadline == deadline, "Right push subtracts one minute");
+            object grip = Read<object>("windowSupport");
+            Point original = ScarfFeet;
+            Point shaft = new Point(original.X, original.Y - 26 * scale);
+            ScarfMouse(0x201, shaft);
+            scarfShift = true;
+            try { ScarfMouse(0x200, new Point(shaft.X + 10 * scale, shaft.Y + 50 * scale)); }
+            finally { scarfShift = false; }
+            Check(Read<object>("windowSupport") == grip && Deadline == deadline && !Pulling &&
+                ScarfFeet == new Point(original.X + 10 * scale, original.Y),
+                "A shaft grab stays horizontal across the body even when Shift is pressed later");
+            ScarfMouse(0x202, new Point(shaft.X, shaft.Y + 30 * scale));
+            Check(ScarfFeet == original && Deadline == deadline && !Read<ClickTracker>("clicks").Pending,
+                "The timer and grip survive a shaft release away from the window");
+            DragBy(20 * scale, 0);
+            Check(Read<object>("windowSupport") == grip && Deadline == deadline && Extension == 20 * scale &&
+                ScarfFeet.X == original.X + 20 * scale, "Sliding a long timer preserves the original grip and time");
+            RightDragOffScarf(host);
+            using (var second = FallTarget())
+            {
+                second.Top = work.Top + work.Height * 3 / 5;
+                Point other = ScarfAnchor(second);
+                DragFeetTo(new Point(other.X, other.Y + 2));
+                Until(() => OnWindow && Read<Point>("scarfAnchor").Y == other.Y + 38 * scale &&
+                    Deadline == deadline, "A direct left drag transfers the timer to another window");
+                Point back = ScarfAnchor(host);
+                DragFeetTo(new Point(back.X, back.Y + 2));
+                Until(() => OnWindow && Read<Point>("scarfAnchor").Y == back.Y + 38 * scale &&
+                    Deadline == deadline && Extension == 20 * scale, "Dragging back restores the same active countdown");
+            }
             CheckScarfInk(previewColor, "Releasing a partially extended scarf preserves the preview color");
             CheckWovenTime("The embroidered time has four gray cells and dark digits without borders");
             ScarfSettings(30, "ratio");
@@ -450,11 +810,20 @@ internal static partial class MovementCheck
                 "Shortening a compressed timer moves the body one step and subtracts just one unit");
             FleetAction(pet, "StartScarfTimer", 300);
             deadline = Deadline;
-            DragBy(-work.Width / 3, 0);
+            DragBy(-work.Width / 3, 14 * scale);
             Check(!OnWindow && Extension == 0 && Deadline == deadline, "Detaching clears the stretch but keeps the reminder");
+            Until(() => Read<string>("noticeLabel") == "05:00", "The detached clock shows the same five minutes");
+            var tag = Read<Form>("scarfNotice");
+            Check(tag.Visible && (GetWindowLong(tag.Handle, -20) & 0x20) != 0 && work.Contains(tag.Bounds) &&
+                tag.Bottom <= ScarfFeet.Y - 45 * scale, "The standing timer floats above the pet and passes clicks through");
+            int previousX = tag.Left;
+            DragBy(36, 0);
+            Until(() => tag.Left == previousX + 36 && !tag.IsDisposed && Deadline == deadline,
+                "Moving a detached pet moves its existing ribbon without retiming");
             Point edge = ScarfAnchor(host);
             DragFeetTo(new Point(edge.X, edge.Y + 2));
-            Until(() => OnWindow && Extension == 80 && Deadline == deadline, "Reattaching restores the reminder at its original length");
+            Until(() => OnWindow && Extension == 80 && Deadline == deadline && tag.IsDisposed,
+                "Reattaching retires the floating ribbon and restores the reminder at its original length");
         }
         finally { clock.Start(); }
         double target = Deadline;
@@ -477,10 +846,14 @@ internal static partial class MovementCheck
         Until(() => Read<object>("windowLongAt") == null && Extension == 0, "The completion animation returns to the unextended scarf");
         Pump(180);
         Check(Read<object>("windowLongAt") == null && !Counting, "A completed timer fires only once");
-        FleetAction(pet, "StartScarfTimer", 1);
-        DragBy(-work.Width / 3, 0);
-        Until(() => !OnWindow && Finished && Read<object>("scarfNotice") != null,
-            "An off-window expiry shows a standalone notification");
+        FleetAction(pet, "StartScarfTimer", 2);
+        DragBy(-work.Width / 3, 14 * scale);
+        Until(() => !OnWindow && Read<string>("noticeLabel") == "00:02", "Detached countdown is visible before expiry");
+        var countdown = Read<Form>("scarfNotice");
+        Until(() => Read<string>("noticeLabel") == "00:01" && countdown == Read<Form>("scarfNotice"),
+            "The same floating window updates once per second");
+        Until(() => Finished && Read<string>("noticeLabel") == "00:00" && countdown == Read<Form>("scarfNotice"),
+            "Off-window expiry changes the countdown into a short completion notice");
         DropOnWindow(host);
         Until(() => Read<object>("scarfNotice") == null && !Counting && Finished && Read<object>("windowLongAt") == null,
             "Reattaching dismisses the notification without replaying the animation");
@@ -504,7 +877,22 @@ internal static partial class MovementCheck
         Until(() => HangingAt(edge) && HostPinned(host) && Outlined, "The guest pins the shared window");
         Pump(80);
         CheckDecoration(true);
+        Check(Profile(primary).scarfColor == "rainbow" && Profile(guest).scarfColor == "auto",
+            "The guest starts without inheriting the primary pet's rainbow setting");
+        CheckScarfPalette("auto");
+        CheckScarfInk(0xff3eb7, "The guest keeps its plain pink scarf on a shared host");
+        ChooseScarfColor("#A4F85F");
+        CheckScarfInk(0xa4f85f, "A guest can independently change its scarf color on a shared host");
+        SelectPet(primary);
+        CheckRainbowMotion("The primary pet sharing the guest's window");
+        SelectPet(guest);
+        ChooseScarfColor("auto");
         ClickRow(ScarfRow("scarfTimer"));
+        UseGlobalSettings(delegate(Form dialog) {
+            Check(dialog.Controls.Find("defaultWindowSnapEnabled", true).Single().Visible &&
+                dialog.Controls.Find("scarfSecondsPerStep", true).Single().Visible,
+                "A guest can open the shared hanging and timer settings directly");
+        }, "hangingScarf", "globalScarfSettings");
         SelectPet(primary);
         Check(OnWindow && !Outlined && !ScarfDecoration(true).HasValue,
             "The primary hanging on the guest's pinned window has no bright pixels outside its body");
@@ -591,12 +979,15 @@ internal static partial class MovementCheck
             OpenTestCompanions();
             typeof(PetWindow).GetField("scarfShiftDown", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(pet, new Func<bool>(() => scarfShift));
-            Check(State.scarfMode == "plain" && State.scarfElasticColor == "#64B5FF" &&
+            Check(State.scarfMode == "plain" && State.scarfColor == "auto" &&
                 Read<PetConfig>("config").scarfSecondsPerStep == 60 && Read<PetConfig>("config").scarfGradient == "length",
                 "Old settings and profiles receive compatible scarf defaults");
+            CheckLegacyScarfColors();
+            CheckRainbowBody();
             DropOnWindow(host);
             CheckScarfPinAndSpring(host);
             CheckScarfCountdown(host);
+            ChooseScarfColor("rainbow");
             BeginPull(0, 18 * scale);
             int releaseY = ScarfFeet.Y;
             Check(Pulling && Extension > 0, "The scarf is stretched at host destruction");
@@ -606,7 +997,7 @@ internal static partial class MovementCheck
             FleetAction(pet, "StartScarfTimer", 300);
             CloseTestCompanions();
             OpenTestCompanions();
-            Check(Profile(pet).scarfMode == "timer" && Profile(pet).scarfElasticColor == "#BC91FF" && !Counting &&
+            Check(Profile(pet).scarfMode == "timer" && Profile(pet).scarfColor == "rainbow" && !Counting &&
                 !Finished && !OnWindow, "Restart restores each preference without stale reminders or live handles");
             using (Form shared = FallTarget())
             {

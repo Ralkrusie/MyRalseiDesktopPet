@@ -113,10 +113,11 @@ internal static partial class MovementCheck
         pointer = work.Location;
         OpenSoloTrayMenu();
         Check(Above(ordinary, pet), "Opening the tray menu does not lift the pet above the application");
-        var activity = Find(menu.Items, "活动与落点");
-        activity.ShowDropDown();
-        Check(!activity.DropDownItems["windowSnap"].Enabled && !activity.DropDownItems["windowPin"].Enabled,
-            "Both window options are temporarily disabled in desktop mode");
+        var scarf = MenuRow("hangingScarf");
+        scarf.ShowDropDown();
+        Check(!scarf.DropDownItems["windowSnap"].Enabled && !scarf.DropDownItems["windowPin"].Enabled &&
+            scarf.DropDownItems["scarfSpring"].Enabled && scarf.DropDownItems["globalScarfSettings"].Enabled,
+            "Desktop mode disables both window switches while keeping scarf preferences editable");
         menu.Close();
         DragFeetTo(ScarfAnchor(ordinary));
         Check(!OnWindow && !HostPinned(ordinary) && Above(ordinary, pet), "Dragging onto an application does not attach or raise it");

@@ -75,10 +75,9 @@ namespace RalseiPet
         {
             if (!loaded || closing) return;
             byte alpha = CurrentOpacity;
-            Surface surface;
-            if (alpha != shownAlpha && shownKey != null && surfaces.TryGetValue(shownKey, out surface))
+            if (alpha != shownAlpha && shownKey != null && displayedSurface != null)
             {
-                PresentSurface(surface, alpha);
+                PresentSurface(displayedSurface, alpha);
                 shownAlpha = alpha;
             }
             if (flyingHat != null && flyingHat.Visible) flyingHat.Draw(this, flyingHat.Location, alpha);

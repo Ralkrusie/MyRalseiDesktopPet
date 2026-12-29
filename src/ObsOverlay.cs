@@ -97,9 +97,8 @@ namespace RalseiPet
             foreach (PetWindow pet in Companions)
             {
                 if (!pet.Visible || pet.closing || pet.WindowState == FormWindowState.Minimized) continue;
-                Surface surface;
-                if (pet.shownKey != null && pet.surfaces.TryGetValue(pet.shownKey, out surface))
-                    snapshot.Add(pet.Handle, surface, pet.Location, pet.shownAlpha);
+                if (pet.shownKey != null && pet.displayedSurface != null)
+                    snapshot.Add(pet.Handle, pet.displayedSurface, pet.Location, pet.shownAlpha);
                 if (pet.flyingHat != null) pet.flyingHat.AddObsSprite(snapshot);
                 if (pet.scarfNotice != null) pet.scarfNotice.AddObsSprite(snapshot);
             }
