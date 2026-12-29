@@ -72,8 +72,8 @@ internal static partial class MovementCheck
                     Check(results.Items.Count == 1 && ((PetEvent)results.Items[0].Tag).action == "wave",
                         "Lowercase menu codes find the original gestures");
                     query.Text = "黑羊 摇篮曲";
-                    Check(results.Items.Count == 1 && !play.Enabled && favorite.Enabled &&
-                        ((PetEvent)results.Items[0].Tag).action == "lullaby", "A different form is searchable and can only be starred");
+                    Check(results.Items.Count == 1 && play.Enabled && favorite.Enabled &&
+                        ((PetEvent)results.Items[0].Tag).action == "lullaby", "A different form can be played and starred");
                     favorite.PerformClick();
                     Check(State.favoriteAnimations.SequenceEqual(new[] { "lullaby" }) &&
                         results.Items[0].Text.StartsWith("★"), "Starring from search updates the shared list and marker");
@@ -96,7 +96,7 @@ internal static partial class MovementCheck
         var first = Find(OpenAnimationGroup("events").DropDownItems, "第一章");
         first.ShowDropDown();
         var black = AnimationRow(first, "lullaby");
-        Check(!black.Enabled && black.ShortcutKeyDisplayString == "★", "The catalog reflects search favorites even on a different form");
+        Check(black.Enabled && black.ShortcutKeyDisplayString == "★", "The catalog reflects search favorites even on a different form");
         ClickAnimation(black, MouseButtons.Right);
         Check(State.favoriteAnimations.Count == 0, "A search favorite can be removed from its group");
         menu.Close();
@@ -136,7 +136,7 @@ internal static partial class MovementCheck
             favorites.DropDownItems.Cast<ToolStripItem>().Select(item => (string)item.Tag).SequenceEqual(initial),
             "A fresh desktop saves all six starter animations as ordinary favorites");
         Check(initial.Take(3).All(id => AnimationRow(favorites, id).Enabled) &&
-            initial.Skip(3).All(id => !AnimationRow(favorites, id).Enabled && known.CanPlay(id, "black")),
+            initial.Skip(3).All(id => AnimationRow(favorites, id).Enabled && known.CanPlay(id, "black")),
             "The starter favorites include three playable actions per form");
         Check(initial.SelectMany(id => known.actions[id]).All(clip => known.animations[clip].sound == null),
             "Starter favorites are silent even with scene sounds enabled");
@@ -197,7 +197,7 @@ internal static partial class MovementCheck
         var first = Find(scenes.DropDownItems, "第一章");
         first.ShowDropDown();
         var black = AnimationRow(first, "lullaby");
-        Check(!black.Enabled, "Wrong-form playback is disabled");
+        Check(black.Enabled && black.ToolTipText.Contains("黑羊"), "A different form offers temporary playback");
         ClickAnimation(black, MouseButtons.Right);
         Check(State.favoriteAnimations.Contains("lullaby"), "Wrong-form animation can still be favorited");
         var third = Find(scenes.DropDownItems, "第三章");
@@ -215,7 +215,7 @@ internal static partial class MovementCheck
         favorites = OpenAnimationGroup("favorites");
         Check(favorites.DropDownItems.Cast<ToolStripItem>().Select(i => (string)i.Tag)
             .SequenceEqual(new[] { "soloPose", "lullaby", "glasses" }) &&
-            !AnimationRow(favorites, "lullaby").Enabled, "Reopening restores ordered unique favorites and skips missing actions");
+            AnimationRow(favorites, "lullaby").Enabled, "Reopening restores ordered unique favorites and skips missing actions");
         ClickAnimation(AnimationRow(favorites, "glasses"), MouseButtons.Left);
         Check(!menu.Visible && Read<string>("action") == "glasses", "Left click plays the original gesture from favorites");
         favorites = OpenAnimationGroup("favorites");
@@ -237,7 +237,7 @@ internal static partial class MovementCheck
         Command("切换形态", "黑羊");
         Until(() => Read<string>("action") == "blackIdle", "Black form finishes its transition");
         favorites = OpenAnimationGroup("favorites");
-        Check(!AnimationRow(favorites, "glasses").Enabled && AnimationRow(favorites, "lullaby").Enabled,
+        Check(AnimationRow(favorites, "glasses").Enabled && AnimationRow(favorites, "lullaby").Enabled,
             "Favorites update playback availability after a form change");
         ClickAnimation(AnimationRow(favorites, "lullaby"), MouseButtons.Left);
         Check(Read<string>("action") == "lullaby", "A favorited chapter scene plays in its matching form");

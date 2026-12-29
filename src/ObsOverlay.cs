@@ -101,6 +101,7 @@ namespace RalseiPet
                 if (pet.shownKey != null && pet.surfaces.TryGetValue(pet.shownKey, out surface))
                     snapshot.Add(pet.Handle, surface, pet.Location, pet.shownAlpha);
                 if (pet.flyingHat != null) pet.flyingHat.AddObsSprite(snapshot);
+                if (pet.scarfNotice != null) pet.scarfNotice.AddObsSprite(snapshot);
             }
             snapshot.OrderByDesktop();
             return snapshot;

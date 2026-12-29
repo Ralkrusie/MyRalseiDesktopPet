@@ -238,7 +238,7 @@ namespace RalseiPet
                     // follower's opaque pixels subsequently cross its command rows.
                     PetWindow menuOwner = windows.Find(window => window.MenuVisible);
                     if (menuOwner == null && PrimaryCompanion.trayMenu != null && PrimaryCompanion.trayMenu.Visible) menuOwner = PrimaryCompanion;
-                    if (menuOwner != null)
+                    if (menuOwner != null && !member.config.desktopOnly)
                     {
                         const uint keepBoundsAndFocus = 0x0001 | 0x0002 | 0x0010 | 0x0200;
                         Native.SetWindowPos(member.Handle, menuOwner.Handle, 0, 0, 0, 0, keepBoundsAndFocus);

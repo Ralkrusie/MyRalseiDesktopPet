@@ -20,8 +20,12 @@ namespace RalseiPet
 menuHotkey 菜单快捷键|选择组合键。在鼠标所在的位置打开桌宠菜单。
 fleetHotkey 切换跟随状态|单桌宠模式下开关跟随，多桌宠模式下让舰队暂时散开或重新集合。同步鼠标时，这个键也可决定解锁后是否恢复跟随。
 multiplayerEnabled 多桌宠模式|在同一桌面上最多显示 64 只桌宠。右键打开「伙伴管理」即可邀请伙伴。关闭后保留伙伴和编队，下次开启时恢复。
+desktopOnly 显示层级|选择「仅在桌面显示」后，应用窗口会盖住所有桌宠，并暂停窗口吸附。可从托盘切回置顶。
+loginStartup 开机自启|登录 Windows 后自动启动这份桌宠。只影响当前用户。
 defaultWindowSnapEnabled 新伙伴默认吸附应用窗口|新伙伴停止跟随后，拖到应用窗口上沿即可挂住。已有桌宠可在各自的「活动与落点」中调整。
 defaultWindowPinEnabled 新伙伴悬挂时默认置顶窗口|新伙伴挂上窗口后，让窗口保持在普通应用上方。已有桌宠的设置保持不变。
+scarfGradient 柔性围巾变色依据|按拉伸长度时，颜色随窗沿下方的可用空间调整，拉到底才变成薄荷青。按剩余比例时，每次计时都从薄荷青开始。
+scarfSecondsPerStep 每格时长|可填 0.01–300 秒，最多两位小数。下次计时生效。
 obsEnabled 启用 OBS 浏览器源|在 OBS 的浏览器来源中使用 http://127.0.0.1:17645/，同步桌宠的位置、动画和透明度。
 showObsMenu 在一级菜单显示 OBS 设置|在桌宠右键菜单和托盘菜单显示「OBS 采集显示器」，方便直播时切屏。
 obsDisplayName 采集显示器|选择默认网址要同步的屏幕。带有 ?display= 编号的网址始终使用指定屏幕。
@@ -30,6 +34,7 @@ fleetFollowStyle 跟随方式|选择普通、弹簧或路径跟随，与右键�
 fleetClickThrough 跟随时左键穿透|跟随时，左键可以点击桌宠下方的窗口。
 menuHotkeyAllModes 所有模式都可使用|开启后，普通形态和幽魂形态都可使用快捷键。关闭时仅在幽魂形态生效。
 sceneSoundsEnabled 播放动画音效|播放动作自带的声音。
+sceneVolumePercent 桌宠音量|控制所有伙伴的音效。0% 静音，100% 原音量。
 muteGhostSounds 幽魂形态静音|进入幽魂形态时停止音效，退出后恢复声音偏好。
 defaultScale 默认大小|首次启动时使用的大小。已有桌宠可在右键菜单调整大小。
 opacityPercent 整体不透明度|100% 时完全可见。调低后，角色和飞帽都会变淡。

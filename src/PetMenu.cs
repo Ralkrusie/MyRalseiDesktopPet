@@ -13,6 +13,18 @@ namespace RalseiPet
         }
 
         bool MenuVisible { get { return menu != null && menu.Visible; } }
+        void FindAnimation()
+        {
+            menu.Close();
+            using (var finder = new AnimationFinder(config, saved.form, SharedFavorites, ToggleSharedFavorite,
+                assets, SharedRecent, config.multiplayerEnabled ? CompanionName : "Ralsei"))
+            {
+                finder.Text = "动画图鉴 · " + (config.multiplayerEnabled ? CompanionName + " · " : "") + FormName(this);
+                if (finder.ShowDialog(this) != DialogResult.OK || closing || IsDisposed) return;
+                EndFollow(true);
+                PlayManualAnimation(finder.ActionId);
+            }
+        }
         ContextMenuStrip GetPetMenu() { return menu ?? (menu = BuildMenu()); }
 
         ContextMenuStrip BuildMenu()
@@ -71,12 +83,14 @@ namespace RalseiPet
             followSettings.DropDownItems.Add(through);
             followSettings.DropDownOpening += delegate { through.Checked = FleetClickThrough; };
             var companions = BuildCompanionManagementMenu();
+            var recovery = RecoveryCommand();
+            recovery.Available = false;
             var obsDisplay = BuildObsDisplayMenu();
             result.Items.AddRange(new ToolStripItem[] {
                 identity, dismissMenu, new ToolStripSeparator(), followMouse, followSettings, first, join, directAdd, tail, sendTail, last, styles, manager, fleetGhost,
                 departureSeparator, leave, sendBack,
                 new ToolStripSeparator(), scenes, favorites, BuildMovementMenu(), appearance,
-                new ToolStripSeparator(), companions, obsDisplay, settings,
+                new ToolStripSeparator(), companions, recovery, obsDisplay, settings,
                 new ToolStripMenuItem("退出桌宠程序(&X)", null, delegate { ExitApplication(); }) { Name = "exitApplication" }
             });
             foreach (ToolStripItem item in result.Items)
@@ -212,7 +226,7 @@ namespace RalseiPet
             var solo = new ToolStripMenuItem("切回单桌宠模式(&S)", null, delegate { SetCompanionMode(false); }) {
                 Name = "switchToSolo", ToolTipText = "只显示常驻伙伴，保留其他伙伴的设置和编队。"
             };
-            group.DropDownItems.AddRange(new ToolStripItem[] { invite, restore, members, solo });
+            group.DropDownItems.AddRange(new ToolStripItem[] { invite, restore, members, solo, RecoveryCommand() });
             AddSocialMenuItems(group);
             group.DropDownOpening += delegate {
                 bool multi = config.multiplayerEnabled;
@@ -279,10 +293,10 @@ namespace RalseiPet
                 }
             }
             scenes.DropDownItems.Add(new ToolStripSeparator());
-            scenes.DropDownItems.Add(new ToolStripMenuItem("查找动画(&S)…", null, delegate { FindAnimation(); })
-                { Name = "findAnimation", ToolTipText = "按名称、形态或章节查找，也可以提议新动画。" });
+            scenes.DropDownItems.Add(new ToolStripMenuItem("动画图鉴（查找动画）(&S)…", null, delegate { FindAnimation(); })
+                { Name = "findAnimation", ToolTipText = "查找、预览、收藏动画或查看最近播放。" });
             scenes.DropDownItems.Add(Command((config.actions.ContainsKey(action) ? "停止本次动画" : "回到站姿") + "(&T)", delegate {
-                PauseWalking(); StopAction("manual-rest"); scheduler.DeferAmbient(Now); StartIdle();
+                PauseWalking(); StopManualAnimation();
             }));
             scenes.DropDownItems.Add(new ToolStripMenuItem("右键动画可收藏") { Enabled = false });
         }
@@ -307,7 +321,7 @@ namespace RalseiPet
             PopulateFavorites((ToolStripMenuItem)menu.Items["favorites"]);
         }
 
-        static void RefreshFavoriteMarks(ToolStripItemCollection items, string id, bool starred)
+        void RefreshFavoriteMarks(ToolStripItemCollection items, string id, bool starred)
         {
             foreach (ToolStripItem entry in items)
             {
@@ -318,11 +332,14 @@ namespace RalseiPet
             }
         }
 
-        static void SetFavoriteMark(ToolStripMenuItem item, bool starred)
+        void SetFavoriteMark(ToolStripMenuItem item, bool starred)
         {
             item.ShortcutKeyDisplayString = starred ? "★" : "";
             string change = starred ? "取消收藏" : "收藏";
-            item.ToolTipText = (item.Enabled ? "左键播放" : "切换形态后可播放") + "，右键" + change + "（Ctrl+D）";
+            var entry = config.MenuAnimationFor((string)item.Tag);
+            string play = entry == null || entry.form == saved.form ? "左键播放" :
+                "左键临时切换为" + (entry.form == "white" ? "白羊" : "黑羊") + "播放，播完恢复";
+            item.ToolTipText = play + "，右键" + change + "（Ctrl+D）";
             item.AccessibleDescription = item.ToolTipText;
         }
 
@@ -332,9 +349,9 @@ namespace RalseiPet
             int index = group.DropDownItems.Count;
             string key = index < keys.Length ? "(&" + keys[index] + ")" : "";
             string label = (scene.form == "white" ? "白羊 · " : "黑羊 · ") + scene.label.Replace("&", "&&") + key;
-            ToolStripMenuItem item = Command(label, delegate { PlayAction(scene.action); });
+            ToolStripMenuItem item = Command(label, delegate { PlayManualAnimation(scene.action); });
             item.Tag = scene.action;
-            item.Enabled = config.CanPlay(scene.action, saved.form);
+            item.Enabled = config.CanPlay(scene.action, scene.form);
             SetFavoriteMark(item, SharedFavorites.Contains(scene.action));
             group.DropDownItems.Add(item);
         }

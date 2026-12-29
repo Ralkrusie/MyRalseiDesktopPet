@@ -116,6 +116,8 @@ namespace RalseiPet
                                     (int)Math.Floor((mouse.Y - Top) / (double)saved.scale));
             bool stroked;
             Gaze gaze = attention.Observe(local, Now, config.interaction.hoverDelaySeconds, out stroked);
+            if (config.desktopOnly && (stroked || gaze != Gaze.None) && !PetAboveHitWindow(mouse))
+            { attention.Reset(); return false; }
             if (stroked && Now >= petReadyAt)
             {
                 petReadyAt = Now + config.interaction.petCooldownSeconds;

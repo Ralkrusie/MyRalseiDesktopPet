@@ -343,8 +343,8 @@ internal static partial class MovementCheck
             EventMenu();
             var group = (ToolStripMenuItem)menu.Items["events"];
             group.ShowDropDown();
-            Check(!EventItem(name).Enabled,
-                name + " is unavailable to the other form");
+            Check(EventItem(name).Enabled && EventItem(name).ToolTipText.Contains("临时"),
+                name + " offers a temporary form change");
             menu.Close();
             Command("切换形态", form == "white" ? "白羊" : "黑羊");
             Until(() => Pose == idle, name + " can be previewed again after switching back", 6000);

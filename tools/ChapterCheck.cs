@@ -73,8 +73,8 @@ internal static partial class MovementCheck
             EventMenu();
             var items = ChapterGroup(chapter).DropDownItems.OfType<ToolStripMenuItem>().ToArray();
             Check(items.Select(i => (string)i.Tag).SequenceEqual(config.MenuAnimations(chapter).Select(s => s.action)) &&
-                items.All(i => i.Enabled == config.CanPlay((string)i.Tag, form)),
-                chapterNames[chapter] + " lists each scene in order and gates the " + form + " form");
+                items.All(i => i.Enabled),
+                chapterNames[chapter] + " allows manual playback of both forms from " + form);
             string keys = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
             for (int i = 0; i < Math.Min(items.Length, keys.Length); i++)
                 Check(Control.IsMnemonic(keys[i], items[i].Text) && items.Count(item => Control.IsMnemonic(keys[i], item.Text)) == 1,
@@ -214,7 +214,7 @@ internal static partial class MovementCheck
             Check(Math.Abs(observed - playback.totalSeconds) < .3, name + " ends on its scheduled clock");
             string[] cues = config.actions[name].Select(stage => config.animations[stage].sound).Where(sound => sound != null).ToArray();
             var played = EventTrace(name, "scene-sound").Skip(priorCues).ToArray();
-            Check(played.Select(entry => (string)entry.data["cue"]).SequenceEqual(config.sceneSoundsEnabled ? cues : new string[0]) &&
+            Check(played.Select(entry => (string)entry.data["cue"]).SequenceEqual(config.sceneSoundsEnabled && config.sceneVolumePercent != 0 ? cues : new string[0]) &&
                 played.All(entry => (bool)entry.data["playingSound"]) && !Read<bool>("playingSound"),
                 name + " plays exactly the configured cues and releases sound on completion");
             var traceFrames = EventTrace(name, "frame");

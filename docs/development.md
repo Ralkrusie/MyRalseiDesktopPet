@@ -11,7 +11,7 @@
 
 ## 制作 Windows 稳定版压缩包
 
-构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。脚本以当前配置为基础，在包内关闭 OBS 和对应菜单，为新桌宠开启窗口吸附和悬挂置顶，不带本地存档或原始导出目录。正式打包请使用发行版默认配置。
+构建后，在项目根目录运行 `python tools/package_windows.py`（Python 3）。脚本生成或替换 `Ralsei-DesktopPet-Windows.zip`，随包附上 `LICENSE`、`ASSETS_NOTICE.md` 和 `THIRD_PARTY_NOTICES.md`。发行包默认单桌宠、始终置顶、5 倍大小，开启窗口吸附和悬挂置顶，关闭 OBS、对应菜单和动画音效，音量预设为 100%。柔性围巾按长度渐变，默认每格 60 秒。包内不含本地存档或原始导出目录。其他参数沿用当前配置，正式发布请使用干净的源码目录。
 
 打包时会把配置中的快捷键填入[简明说明](quickstart.txt)，生成随包的 `使用说明.txt`。详细教程和排障步骤放在[完整手册](guide.md)中。
 
@@ -21,12 +21,28 @@
 
 运行 `.\Ralsei.exe --self-test` 可检查动画时序、像素对齐、交互手势和设置。结果写入本地的 `verification/self-test.json`。
 
-以下测试在隔离的 Windows 桌面运行，使用临时存档。依次验证窗口悬挂、视线与单击反应，伙伴问候与中断，以及白羊的六段动画和菜单快捷键。
+以下测试在隔离的 Windows 桌面运行，使用临时存档。`window` 覆盖悬挂、置顶和关窗落地。`scarf` 检查亮边与点击区域、回弹、倒计时、设置读写、到点演出及同窗多伙伴的独立提醒。
 
 ```powershell
 .\tools\verify_movement.ps1 -Suite window
+.\tools\verify_movement.ps1 -Suite scarf
+.\tools\verify_movement.ps1 -Suite recovery
+.\tools\verify_movement.ps1 -Suite performance
+.\tools\verify_movement.ps1 -Suite gallery
+.\tools\verify_movement.ps1 -Suite favorites
+.\tools\verify_movement.ps1 -Suite desktop
+.\tools\verify_movement.ps1 -Suite startup
+.\tools\verify_movement.ps1 -Suite volume
 .\tools\verify_movement.ps1 -Suite social
 .\tools\verify_movement.ps1 -Suite chapters -Actions e2Victory,e2HealingPrayer,e2Lullaby,dailyWhiteGiggle,e4Nuzzle,e5NuzzleIt
+```
+
+`startup` 通过内存读写测试设置窗口，不会注册真实启动项。还可以单独验证路径变化、系统禁用、冲突及读写失败。以下命令在项目根目录执行。
+
+```powershell
+New-Item -ItemType Directory -Force verification | Out-Null
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:verification\LoginStartupCheck.exe src\LoginStartup.cs tools\LoginStartupCheck.cs
+& .\verification\LoginStartupCheck.exe
 ```
 
 验证伙伴菜单时，`solo` 从单只开始连续邀请，`roster` 检查桌宠和托盘入口、独立伙伴送回与编队，`capacity` 覆盖 64 只上限和重启恢复。`favorites` 检查动画查找与收藏。
@@ -72,12 +88,25 @@
 | 白羊 / 黑羊跟随停稳 | `spr_plat_ralsei_idle` / `spr_ralseib_idle` | 0–5 / 0–4，向左时镜像，脚底固定 | `(10,16)` / `(4,0)` |
 | 白羊 / 黑羊悬浮 | `spr_plat_ralsei_run` / `spr_plat_ralsei_run_hat` | 0–3 / 0–5，跟随时每帧 4/30 秒 | `(15,23)` |
 | 窗口悬挂 | 第五章 `spr_plat_ralsei_hanging_*` 的 `back_loop`、`back`、`torso`、`head` | 围巾结挂在画布第 7 行。头部 0 向右、1 向左。单击时头部取 2，身体和围巾取单人踩踏帧 1，0.4 秒后恢复 | 头部 `(0,0)`，身体和围巾 `(25,32)` |
+| 悬挂向上看 | `spr_plat_ralsei_hanging_head` | 以右看帧 0 为底，只替换受压帧 2 的眼睛和镜框区域（左上角 12,12，宽 10、高 7）。头、身体和围巾位置不变 | `(0,0)` |
+| 横向变长 | 第五章 `spr_plat_ralsei_hanging_long_1` | 第 0 到 4 帧分层组合，伸展第 1、3 段，围巾结保持固定 | `(0,0)` |
+| 关窗坠落与摔趴 | 第五章 `spr_plat_ralsei_falling` / `spr_plat_ralsei_splat` | 各取第 0 帧。下落前停 2 tick，触地时播放 `snd_splat` 并摔趴 60 tick | `(25,32)` / `(23,-12)` |
 | 黑羊惊讶 / 脸红 | `spr_ralsei_hat_surprised_downright` / `spr_ralseid_blush` | 各 0 | `(0,0)` |
 | 风 | `spr_ralsei_idled_windl` | 0、1、2、3 | `(0,-3)` |
 | 推眼镜 | `spr_ralsei_glasses_adjust` | 0、1 | `(0,-3)` |
 | 摆弄耳朵 | `spr_ralsei_down_playwithears` | 0–12 | `(4,-3)` |
 | 抬手／放下手 | `spr_ralsei_wave_start` | 0、1、2 | `(0,-3)` |
 | 挥手循环 | `spr_ralsei_wave_down` | 0、1、2、3 | `(-2,-4)` |
+
+横向彩蛋采用用户提供的 DRReadOnly 快照 `steam-24484059/original/export/ch05` 中的 `sprites/05688_spr_plat_ralsei_hanging_long_1/0000.png` 到 `0004.png` 及 `sounds/group_0/00033_snd_your_long.wav`。五段图的校验值保存在随图的 `metadata.json`，语音 SHA-256 为 `3ba53b9ec9a2e6d326f97abce1ebf9ce8fd622e6e2273dcd71c6203a6d7c4d7d`。运行时只读取项目内的文件。
+
+同一快照的 `code/gml` 中，`13230_gml_Object_obj_plat_follower_Step_2.gml` 第 17–34 行按站在身上的人数选帧，`13234_gml_Object_obj_plat_follower_Draw_0.gml` 第 2–16、67–96 行依次画五层。桌宠无人踩踏时用 5688。两段绿色衣服以含透明边距的 36 像素为原宽，缩放倍率为 `0.85 × (1 + long)`。同章 8120 的三张 108×50 整图未在该绘制路径中引用。
+
+英文语音分支见 `10616_gml_Object_obj_plat_pumpkin_Step_0.gml` 第 43–92 行。按 30 Hz 等待 20 tick，再用 12 tick 把 `long` 从 0 增至 2。`02230_gml_GlobalScript_scr_ease_out.gml` 和 `02293_gml_GlobalScript_ease_out_back.gml` 对应的曲线在第 7 tick 左右略微越过目标。空间充足时两端各伸出约 35 像素，再稳定在 32 像素。靠近屏幕边缘时向有空间的一侧展开。停留 24 tick、收回 9 tick 是桌宠的收尾设计。
+
+关窗动作参考第五章 `obj_ralsei_hook` 与 `obj_plat_susieaxe_hbx` 的碰撞事件第 9–15 行，以及 `obj_plat_follower` 的 Create 第 594–650 行。这里对应 `ralsei_fall_down(60)`，下落和触地分别使用资源 8099 和 4440。两帧共用场景画布和贴边范围，避免落地时突然横移。第四章的 `e4Splat` 仍可单独点播。
+
+下落时，`WindowSupport.FindLanding` 沿脚底中心检查上一帧到当前帧之间的窗口上沿，以实际可见边框和遮挡关系判定，选纵向最近的一条。站立和悬挂共用窗口位置追踪。站立时脚底对齐上沿，保留普通动作，窗口不会被额外置顶。支撑消失后重新下落，只有到达工作区底部才执行原有的固定落点逻辑。
 
 原先的“看看书”取自书架场景中的侧身动作。该动作已从点播菜单和自动待机池移除，项目保留了历史原图和导出记录。
 

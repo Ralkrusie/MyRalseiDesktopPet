@@ -61,6 +61,15 @@ namespace RalseiPet
             }
         }
 
+        internal bool PreviewVolume(int percent)
+        {
+            var owner = companionRoster.SoundOwner;
+            if (owner != null) owner.StopSceneSound();
+            return assets.Sounds.Preview(percent);
+        }
+
+        internal void StopVolumePreview() { assets.Sounds.StopPreview(); }
+
         ConfigEditor settingsDialog;
         void EditConfig()
         {
@@ -124,6 +133,76 @@ namespace RalseiPet
         string initialObsDisplay;
         bool ObsDisplayChanged { get { return fleetSettingsOwner != null && (string)obsDraft["obsDisplayName"] != initialObsDisplay; } }
 
+        // Startup belongs to this Windows user, never to the portable JSON profile.
+        readonly LoginStartup login;
+        readonly Dictionary<string,object> loginDraft = new Dictionary<string,object>();
+        Action redrawLoginRow;
+        bool repairLoginPath;
+        // An old path is kept until the user explicitly chooses to migrate or remove it.
+        bool LoginSelection { get { return login.Enabled || login.OtherPath != null; } }
+        bool LoginChanged { get { return repairLoginPath || (bool)loginDraft["loginStartup"] != LoginSelection; } }
+        const string StartupBlocked = "自启仍被禁用。请在「启动应用」中启用 Ralsei。";
+
+        void RefreshLoginStartup()
+        {
+            // Keep unsaved choices. A pending retry can also be resolved in Windows.
+            bool enabled = login.Enabled, disabled = login.DisabledByWindows;
+            if (LoginChanged && !(disabled && login.OtherPath == null)) return;
+            string error = login.Error, otherPath = login.OtherPath;
+            login.Refresh();
+            if (enabled != login.Enabled || disabled != login.DisabledByWindows ||
+                error != login.Error || otherPath != login.OtherPath)
+            {
+                if (login.DisabledByWindows || feedback.Text == StartupBlocked) feedback.Text = "";
+                ShowLoginStatus();
+            }
+        }
+
+        void ShowLoginStatus()
+        {
+            loginDraft["loginStartup"] = LoginSelection;
+            // Other editors can still contain uncommitted text. Only replace this row.
+            if (redrawLoginRow != null) { redrawLoginRow(); Measure(); }
+        }
+
+        void OpenStartupApps()
+        {
+            try
+            {
+                using (Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true })) { }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(this, "请按 Ctrl+Shift+Esc 打开任务管理器，在「启动应用」中启用 Ralsei 桌宠（RalseiDesktopPet）。",
+                    "无法打开 Windows 设置", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        Control WithStartupHelp(Control input)
+        {
+            var open = FooterButton("打开启动应用", false);
+            open.Name = "openStartupApps";
+            open.Width = D(112);
+            open.Click += delegate { OpenStartupApps(); };
+            tips.SetToolTip(open, "在 Windows 中查找 Ralsei 桌宠或 RalseiDesktopPet。若再次被禁用，请检查电脑管家的自启动管理。");
+            var panel = new Panel { Width = open.Width + D(12) + input.Width,
+                Height = Math.Max(open.Height, input.Height), BackColor = Color.White };
+            input.Location = new Point(panel.Width - input.Width, (panel.Height - input.Height) / 2);
+            open.Top = (panel.Height - open.Height) / 2;
+            panel.Controls.AddRange(new Control[] { input, open });
+            return panel;
+        }
+
+        bool SaveLoginStartup()
+        {
+            try { return login.Save((bool)loginDraft["loginStartup"]); }
+            finally
+            {
+                repairLoginPath = false;
+                ShowLoginStatus();
+            }
+        }
+
         internal void BindPetSettings(PetWindow owner)
         {
             fleetSettingsOwner = owner;
@@ -164,7 +243,14 @@ namespace RalseiPet
 
         internal ConfigEditor(string path, string original, Action<string> saveChanges, PetConfig appliedConfig,
             bool windEnabled, Action<bool> saveWind, bool defaultFavoritePlayback)
+            : this(path, original, saveChanges, appliedConfig, windEnabled, saveWind, defaultFavoritePlayback, new LoginStartup()) { }
+
+        internal ConfigEditor(string path, string original, Action<string> saveChanges, PetConfig appliedConfig,
+            bool windEnabled, Action<bool> saveWind, bool defaultFavoritePlayback, LoginStartup startup)
         {
+            login = startup;
+            loginDraft["loginStartup"] = LoginSelection;
+            Activated += delegate { RefreshLoginStartup(); };
             this.saveWind = saveWind;
             windDraft["windEnabled"] = lastSavedWind = windEnabled;
             configPath = Path.GetFullPath(path);
@@ -229,7 +315,7 @@ namespace RalseiPet
             reload.FlatAppearance.BorderColor = openFile.FlatAppearance.BorderColor;
             reload.Click += delegate {
                 if (!Commit()) return;
-                if ((Json.Encode(data) != lastSaved || FleetSettingsChanged || ObsDisplayChanged || (bool)windDraft["windEnabled"] != lastSavedWind) &&
+                if ((Json.Encode(data) != lastSaved || LoginChanged || FleetSettingsChanged || ObsDisplayChanged || (bool)windDraft["windEnabled"] != lastSavedWind) &&
                     MessageBox.Show(this, "放弃此窗口中未保存的修改并重新读取配置？", "重新读取配置",
                         MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
                 DialogResult = DialogResult.Retry;
@@ -298,11 +384,16 @@ namespace RalseiPet
             AddMissing(data, "menuHotkeyAllModes", defaults.menuHotkeyAllModes);
             AddMissing(data, "fleetHotkey", animationCatalog.fleetHotkey);
             AddMissing(data, "multiplayerEnabled", animationCatalog.multiplayerEnabled);
+            AddMissing(data, "desktopOnly", defaults.desktopOnly);
+            AddMissing(data, "defaultScale", defaults.defaultScale);
             AddMissing(data, "defaultWindowSnapEnabled", defaults.defaultWindowSnapEnabled);
             AddMissing(data, "defaultWindowPinEnabled", defaults.defaultWindowPinEnabled);
+            AddMissing(data, "scarfGradient", defaults.scarfGradient);
+            AddMissing(data, "scarfSecondsPerStep", defaults.scarfSecondsPerStep);
             AddMissing(data, "obsEnabled", defaults.obsEnabled);
             AddMissing(data, "showObsMenu", defaults.showObsMenu);
             AddMissing(data, "sceneSoundsEnabled", defaults.sceneSoundsEnabled);
+            AddMissing(data, "sceneVolumePercent", defaults.sceneVolumePercent);
             AddMissing(data, "muteGhostSounds", defaults.muteGhostSounds);
             AddMissing(data, "opacityPercent", defaults.opacityPercent);
             AddMissing(data, "finalFrameHoldEnabled", defaults.finalFrameHoldEnabled);
@@ -356,7 +447,7 @@ namespace RalseiPet
                 bool wind = (bool)windDraft["windEnabled"];
                 bool windChanged = saveWind != null && wind != lastSavedWind;
                 feedback.ForeColor = Accent;
-                if (!configChanged && !windChanged && !FleetSettingsChanged && !ObsDisplayChanged) { feedback.Text = "没有待保存的修改"; return; }
+                if (!configChanged && !windChanged && !LoginChanged && !FleetSettingsChanged && !ObsDisplayChanged) { feedback.Text = "没有待保存的修改"; return; }
                 if (configChanged)
                 {
                     save(Format(data,0) + Environment.NewLine);
@@ -375,6 +466,12 @@ namespace RalseiPet
                     string display = (string)obsDraft["obsDisplayName"];
                     fleetSettingsOwner.SaveObsDisplay(display);
                     initialObsDisplay = display;
+                }
+                if (LoginChanged && !SaveLoginStartup())
+                {
+                    feedback.ForeColor = Color.Maroon;
+                    feedback.Text = StartupBlocked;
+                    return;
                 }
                 feedback.Text = "已保存并应用  " + DateTime.Now.ToString("HH:mm:ss");
             }
@@ -399,12 +496,18 @@ namespace RalseiPet
             page = name;
             feedback.Text = "";
             heading.Text = name;
+            RebuildPage();
+        }
+
+        void RebuildPage()
+        {
+            redrawLoginRow = null;
             edits.Clear(); measureRows.Clear(); list = null;
             body.SuspendLayout();
             try
             {
                 while (body.Controls.Count != 0) body.Controls[0].Dispose();
-                BuildForm(name);
+                BuildForm(page);
             }
             finally { body.ResumeLayout(true); }
             Measure();
@@ -438,13 +541,18 @@ namespace RalseiPet
                     Group("菜单", data, "showObsMenu");
                     break;
                 case "外观与声音":
+                    var desktop = GroupCard("桌面与启动");
+                    AddRow(desktop, data, "desktopOnly");
+                    AddRow(desktop, loginDraft, "loginStartup");
+                    FitCardToRows(desktop);
                     Group("伙伴", data, "multiplayerEnabled defaultWindowSnapEnabled defaultWindowPinEnabled");
+                    Group("悬挂围巾", data, "scarfGradient scarfSecondsPerStep");
                     var appearance = GroupCard("桌宠外观");
                     AddRow(appearance, data, "defaultScale");
                     AddRow(appearance, data, "opacityPercent");
                     FitCardToRows(appearance);
                     Group("淡化与幽魂", i, "dimWhileSyncFollowing followHoverOpacityPercent followHoverFadeSeconds");
-                    Group("声音", data, "sceneSoundsEnabled muteGhostSounds");
+                    Group("声音", data, "sceneSoundsEnabled sceneVolumePercent muteGhostSounds");
                     break;
                 case "鼠标与移动":
                     Group("跟随鼠标", i, "followGap followFinishIdleAnimation");
@@ -660,6 +768,7 @@ namespace RalseiPet
             if (key.EndsWith("Seconds", StringComparison.Ordinal)) return "秒";
             switch (key)
             {
+                case "scarfSecondsPerStep": return "秒";
                 case "intervalSecondsMin": case "intervalSecondsMax": case "edgePause":
                 case "nearbyPauseMin": case "nearbyPauseMax": return "秒";
                 case "opacityPercent": case "followHoverOpacityPercent": case "windCalmProbability": return "%";
@@ -722,10 +831,33 @@ namespace RalseiPet
                 if (Object.ReferenceEquals(entry.Value, source)) { path = entry.Key + "." + key; break; }
             var note = new Label { Text = info[1], ForeColor = Muted, UseMnemonic = false };
             var input = MakeInput(source,key,info[0]);
-            input.Name = key; input.AccessibleName = info[0]; input.AccessibleDescription = info[1];
             string unit = UnitFor(key);
             var suffix = new Label { Text = unit, AutoSize = true, ForeColor = Muted, Visible = unit.Length > 0 };
-            tips.SetToolTip(name,path); tips.SetToolTip(input,path);
+            Action describeInput = delegate {
+                if (source == loginDraft)
+                {
+                    note.Text = login.Error ?? (login.OtherPath == null ? info[1] :
+                        "当前自启指向另一份桌宠。选择「改用当前路径」后保存即可迁移。");
+                    if (login.DisabledByWindows) note.Text = login.OtherPath == null
+                        ? "Windows 已禁用自启。打开开关并保存可重试。"
+                        : "自启指向另一份桌宠，且已被 Windows 禁用。请先确认启动路径。";
+                    input.Enabled = login.Error == null;
+                    path = login.OtherPath ?? "此设置仅保存在当前 Windows 用户的启动项中。";
+                    tips.SetToolTip(note, path);
+                }
+                input.Name = key == "sceneVolumePercent" ? "volumeControls" : key;
+                input.AccessibleName = info[0];
+                input.AccessibleDescription = note.Text;
+                tips.SetToolTip(name,path); tips.SetToolTip(input,path);
+                if (source == loginDraft && login.DisabledByWindows) input = WithStartupHelp(input);
+            };
+            describeInput();
+            if (source == loginDraft) redrawLoginRow = delegate {
+                input.Dispose();
+                input = MakeInput(source,key,info[0]);
+                describeInput();
+                row.Controls.Add(input);
+            };
             row.Controls.AddRange(new Control[] { name, note, input, suffix });
             int index = host.Controls.Count; host.Controls.Add(row);
             row.Paint += delegate(object s, PaintEventArgs e) {
@@ -750,11 +882,143 @@ namespace RalseiPet
                 suffix.Location = new Point(input.Right+D(4),input.Top+(input.Height-suffix.Height)/2);
             });
             if (page == "跟随参数") ShowFollowCalculation(key, input, note);
+            if (key == "scarfSecondsPerStep")
+            {
+                EventHandler update = delegate {
+                    decimal seconds;
+                    bool valid = TryScarfSeconds(input.Text, out seconds);
+                    decimal total = valid ? 10 * seconds : 0;
+                    string time = (total >= 60 ? (int)(total / 60) + " 分钟" : "") +
+                        (total % 60 != 0 ? (total % 60).ToString("0.##", CultureInfo.InvariantCulture) + " 秒" : "");
+                    note.ForeColor = valid ? Muted : Color.Maroon;
+                    input.AccessibleDescription = note.Text = valid ?
+                        "拉 10 格（5 倍时约 100 像素）计时 " + time + "。" + info[1] :
+                        PetConfig.ScarfStepError;
+                    Measure();
+                };
+                input.TextChanged += update;
+                update(input, EventArgs.Empty);
+            }
+        }
+
+        static bool TryScarfSeconds(string text, out decimal seconds)
+        {
+            return Decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out seconds)
+                && PetConfig.ValidScarfStep(seconds);
+        }
+
+        void StopVolumePreview()
+        {
+            if (fleetSettingsOwner != null) fleetSettingsOwner.StopVolumePreview();
+        }
+
+        void PreviewVolume(int percent)
+        {
+            StopVolumePreview();
+            feedback.ForeColor = Color.Maroon;
+            if (!(bool)data["sceneSoundsEnabled"])
+                feedback.Text = "请先打开「播放动画音效」。";
+            else if (percent == 0)
+                feedback.Text = "当前音量为 0%，调高后可试听。";
+            else
+            {
+                try
+                {
+                    if (fleetSettingsOwner != null && fleetSettingsOwner.PreviewVolume(percent))
+                    {
+                        feedback.ForeColor = Accent;
+                        feedback.Text = "试听音量 " + percent + "%";
+                    }
+                    else feedback.Text = "无法播放试听音效，请检查音频输出设备。";
+                }
+                catch (Exception ex) { feedback.Text = "无法试听。" + ex.Message; }
+            }
         }
 
         Control MakeInput(Dictionary<string,object> source,string key,string label)
         {
             object v = source[key];
+            if (key == "scarfGradient")
+            {
+                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(142) };
+                box.Items.AddRange(new string[] { "按拉伸长度", "按剩余比例" });
+                box.SelectedIndex = (v as string) == "ratio" ? 1 : (v as string) == "length" ? 0 : -1;
+                box.SelectedIndexChanged += delegate { source[key] = box.SelectedIndex == 1 ? "ratio" : "length"; };
+                return box;
+            }
+            if (key == "scarfSecondsPerStep")
+            {
+                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Width = D(105) };
+                box.Items.AddRange(new string[] { "0.01", "0.05", "0.1", "0.25", "0.5", "1", "5", "15", "30", "60", "120" });
+                box.MaxDropDownItems = box.Items.Count;
+                box.Text = Convert.ToString(v, CultureInfo.InvariantCulture);
+                edits.Add(delegate {
+                    decimal seconds;
+                    if (!TryScarfSeconds(box.Text, out seconds))
+                    {
+                        feedback.ForeColor = Color.Maroon;
+                        feedback.Text = PetConfig.ScarfStepError;
+                        box.Focus();
+                        box.SelectAll();
+                        return false;
+                    }
+                    source[key] = seconds;
+                    return true;
+                });
+                return box;
+            }
+            if (key == "sceneVolumePercent")
+            {
+                int initial = Convert.ToInt32(v);
+                var number = new NumericUpDown { Name = "sceneVolumeValue", AccessibleName = "桌宠音量百分比",
+                    Width = D(63), Minimum = 0, Maximum = 100, Value = initial, TextAlign = HorizontalAlignment.Center };
+                var slider = new TrackBar { Name = key, AccessibleName = label, Minimum = 0, Maximum = 100,
+                    SmallChange = 1, LargeChange = 10, TickStyle = TickStyle.None, AutoSize = false,
+                    Size = new Size(D(146), D(26)), BackColor = Color.White, Value = initial };
+                var unit = new Label { Text = "%", Font = Font, ForeColor = Muted, AutoSize = true };
+                var preview = FooterButton("试听", false);
+                preview.Name = "previewVolume";
+                preview.Size = new Size(D(60), D(30));
+                tips.SetToolTip(preview, "按当前音量播放一声铃音，无需保存。");
+                var panel = new Panel { Height = Math.Max(preview.Height, number.Height), BackColor = Color.White };
+                panel.Controls.AddRange(new Control[] { slider, number, unit, preview });
+                slider.Top = (panel.Height - slider.Height) / 2;
+                number.Location = new Point(slider.Right + D(8), (panel.Height - number.Height) / 2);
+                unit.Location = new Point(number.Right + D(4), (panel.Height - unit.Height) / 2);
+                preview.Location = new Point(unit.Right + D(8), (panel.Height - preview.Height) / 2);
+                panel.Width = preview.Right;
+                preview.Click += delegate { PreviewVolume((int)number.Value); };
+                // The page is disposed on navigation and when the editor closes.
+                preview.Disposed += delegate { StopVolumePreview(); };
+                slider.ValueChanged += delegate {
+                    number.Value = slider.Value;
+                    source[key] = slider.Value;
+                    StopVolumePreview();
+                    feedback.Text = "";
+                };
+                number.ValueChanged += delegate { slider.Value = (int)number.Value; };
+                edits.Add(delegate { source[key] = (int)number.Value; return true; });
+                return panel;
+            }
+            if (key == "desktopOnly")
+            {
+                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(142) };
+                box.Items.AddRange(new string[] { "始终置顶", "仅在桌面显示" });
+                box.SelectedIndex = (bool)v ? 1 : 0;
+                box.SelectedIndexChanged += delegate { source[key] = box.SelectedIndex == 1; };
+                return box;
+            }
+            if (source == loginDraft && login.OtherPath != null)
+            {
+                var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(142) };
+                box.Items.AddRange(new string[] { "保留原路径", "改用当前路径", "关闭自启" });
+                box.SelectedIndex = !(bool)v ? 2 : repairLoginPath ? 1 : 0;
+                box.SelectedIndexChanged += delegate {
+                    repairLoginPath = box.SelectedIndex == 1;
+                    source[key] = box.SelectedIndex != 2;
+                };
+                return box;
+            }
             if (key == "obsDisplayName")
             {
                 var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = D(230),
@@ -777,6 +1041,8 @@ namespace RalseiPet
             {
                 var b = new SettingsSwitch { Checked = Convert.ToBoolean(v), Size = new Size(D(50),D(28)), ForeColor = Accent };
                 b.CheckedChanged += delegate { source[key] = b.Checked; };
+                if (key == "sceneSoundsEnabled")
+                    b.CheckedChanged += delegate { StopVolumePreview(); feedback.Text = ""; };
                 return b;
             }
             if (key == "defaultScale")

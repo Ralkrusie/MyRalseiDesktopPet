@@ -9,17 +9,22 @@ namespace RalseiPet
     {
         // Only the preference is saved. A window handle belongs to this session.
         WindowSupport windowSupport;
+        bool StandingOnWindow { get { return windowSupport != null && windowSupport.Standing; } }
+        bool HangingFromWindow { get { return windowSupport != null && !windowSupport.Standing; } }
         bool windowSuspended;
+        bool windowLookingUp, skipWindowSingle;
         double nextExposureCheck, windowPressedUntil, confirmHiddenAt;
         double nextWindowOrderCheck;
         int HangingHeight { get { return (AssetBank.Ground - 7) * saved.scale; } }
         static readonly Predicate<IntPtr> IgnorePetWindow = delegate(IntPtr handle) {
             Control control = Control.FromHandle(handle);
-            return control is PetWindow || control is FlyingHat || control is ToolStripDropDown || control is ConfigEditor;
+            return control is PetWindow || control is ClickThroughSprite || control is ToolStripDropDown ||
+                control is ConfigEditor || control is AnimationFinder;
         };
 
         void ToggleWindowOption(bool pin)
         {
+            if (config.desktopOnly) return;
             bool previous = pin ? saved.windowPinEnabled : saved.windowSnapEnabled;
             if (pin) saved.windowPinEnabled = !previous;
             else saved.windowSnapEnabled = !previous;
@@ -43,7 +48,7 @@ namespace RalseiPet
 
         void SetWindowPin(bool enabled)
         {
-            if (windowSupport == null || windowSupport.PinsWindow == enabled) return;
+            if (!HangingFromWindow || windowSupport.PinsWindow == enabled) return;
             // The open companions are the source of truth, including suspended ones.
             WindowSupport otherPin = null;
             foreach (PetWindow member in Companions)
@@ -61,6 +66,7 @@ namespace RalseiPet
         {
             if (closing || (!immediate && Now < nextWindowOrderCheck)) return;
             nextWindowOrderCheck = Now + .1;
+            if (config.desktopOnly) { UpdateDesktopOrder(); return; }
             if (trayMenu != null && trayMenu.Visible) return;
             HashSet<IntPtr> hosts = null;
             foreach (PetWindow member in Companions)
@@ -89,6 +95,13 @@ namespace RalseiPet
 
         void DetachFromWindow()
         {
+            if (windowSupport != null)
+            {
+                if (HangingFromWindow) ResetScarfBinding();
+                EndWindowLong();
+                if (!clicks.Pressed) clicks.Clear();
+                windowLookingUp = skipWindowSingle = false;
+            }
             StopWatchingHost();
             SetWindowPin(false);
             windowSupport = null;
@@ -102,26 +115,41 @@ namespace RalseiPet
         {
             // A mouse-up can cross the drag threshold without a preceding move.
             if (windowSupport != null) DetachFromWindow();
-            if (!saved.windowSnapEnabled || FollowingMouse || SwitchingForm || clickThrough) return;
+            if (config.desktopOnly || !saved.windowSnapEnabled || FollowingMouse || SwitchingForm || clickThrough) return;
             var target = WindowSupport.Find(Feet, release, saved.scale, HangingHeight, IgnorePetWindow);
             Point position;
             if (target == null || target.GetAnchor(saved.scale, HangingHeight, false, IgnorePetWindow, out position)
                 != WindowSupport.AnchorState.Visible) return;
+            PlaceFeet(position);
+            BindWindow(target);
+        }
+
+        void BindWindow(WindowSupport target)
+        {
             windowSupport = target;
+            if (!target.Standing) scarfAnchor = Feet;
             windowPressedUntil = 0;
             nextExposureCheck = Now + .2;
-            PlaceFeet(position);
             WatchHost();
-            if (saved.windowPinEnabled) SetWindowPin(true);
+            if (saved.windowPinEnabled && !target.Standing) SetWindowPin(true);
         }
 
         void PresentHangingPet(bool force)
         {
-            // The chapter 5 head has independent left, right and stepped-on frames.
-            // The torso and knot never flip when the cursor crosses the anchor.
-            string clip = Now < windowPressedUntil ? "windowHangPressed" :
-                pointerPosition().X < Feet.X ? "windowHangLeft" : "windowHangRight";
-            PresentFrame(clip, config.animations[clip].frames[0], force);
+            string label = PositionScarf();
+            if (PlayingWindowLong && PresentWindowLong(force, label)) return;
+            Point pointer = pointerPosition();
+            int eye = LogicalLocation.Y + 32 * saved.scale;
+            if (pointer.Y < eye - saved.scale) windowLookingUp = true;
+            else if (pointer.Y > eye + saved.scale) windowLookingUp = false;
+            string clip = PullingScarf || Now < windowPressedUntil ? "windowHangPressed" :
+                windowLookingUp ? "windowHangUp" :
+                pointer.X < Feet.X ? "windowHangLeft" : "windowHangRight";
+            // At the lowest grip, keep the pressed eyes without lowering
+            // the body if the last outline row would touch the taskbar.
+            if (clip == "windowHangPressed" && ScarfExtension == 0 && Feet.Y > ScarfPressLimit)
+                clip = "windowHangUp";
+            PresentScarfFrame(clip, 0, 0, label, force);
         }
 
         bool TickWindowSupport()
@@ -133,12 +161,11 @@ namespace RalseiPet
                 DetachFromWindow();
                 return false;
             }
-            if (clicks.Pressed) return true;
+            // An ordinary hold takes priority over the host. A scarf pull,
+            // however, still needs the real grip and must fall if it vanishes.
+            if (clicks.Pressed && !PullingScarf) return true;
             double now = Now;
             if (windowSuspended && !notified && now < nextExposureCheck) return true;
-            // The press already drew on mouse-up. Keep the ordinary double-click
-            // window for changing form, without replaying a normal idle greeting.
-            if (clicks.Pending) clicks.TakeSingle(now, SystemInformation.DoubleClickTime);
             Point target;
             bool checkExposure = windowSuspended || confirmHiddenAt != 0 || (now >= nextExposureCheck && !MenuVisible);
             var state = windowSupport.GetAnchor(saved.scale, HangingHeight, checkExposure, IgnorePetWindow, out target);
@@ -151,10 +178,20 @@ namespace RalseiPet
                 if (now < confirmHiddenAt) return true;
             }
             confirmHiddenAt = 0;
+            // A ledge supports the feet only while it is exposed. A hanging
+            // scarf, by contrast, waits for a hidden host to reappear.
+            if (state == WindowSupport.AnchorState.Closed || (StandingOnWindow && state != WindowSupport.AnchorState.Visible))
+            {
+                StartWindowFall();
+                return true;
+            }
             if (state == WindowSupport.AnchorState.Hidden || state == WindowSupport.AnchorState.Unavailable)
             {
                 if (!windowSuspended)
                 {
+                    CancelScarfPull();
+                    springRows = 0;
+                    EndWindowLong();
                     windowSuspended = true;
                     windowPressedUntil = 0;
                     clicks.Clear();
@@ -162,22 +199,25 @@ namespace RalseiPet
                 }
                 return true;
             }
-            if (state == WindowSupport.AnchorState.Closed)
-            {
-                DetachFromWindow();
-                clicks.Clear();
-                StopAction("window-lost");
-                StartIdle();
-                Rectangle work = WorkArea;
-                FlyToLanding(saved.hasHome ? HomeLanding() : Walking.Fit(new Point(Feet.X, work.Bottom), work, saved.scale));
-                return true;
-            }
             if (windowSupport.PinnedOrderChanged()) companionRoster.PrimaryCompanion.QueueHostChange(true);
-            if (target != Feet)
+            if (HangingFromWindow) scarfAnchor = target;
+            else if (target != Feet)
             {
                 PlaceFeet(target);
                 SetCenter(target);
+                if (StandingOnWindow)
+                {
+                    PrepareEventLayout(action);
+                    if (pendingLogicalOrigin.HasValue) Present(true);
+                }
             }
+            // Let the ordinary timeline finish the impact and handle idle
+            // gestures, with no hanging gaze, press or Easter egg.
+            if (StandingOnWindow) return false;
+            // Roll only for a confirmed single while the grip is still valid.
+            if (clicks.TakeSingle(now, SystemInformation.DoubleClickTime) && !skipWindowSingle &&
+                !PlayingWindowLong && !clickThrough && !EffectiveGhostMode && random.Next(10) == 0)
+                StartWindowLong();
             // Position and redraw before revealing the pet, even if the host was
             // moved to another display or resized while it was obscured.
             PresentHangingPet(windowSuspended);

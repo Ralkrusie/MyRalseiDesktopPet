@@ -247,9 +247,11 @@ internal static partial class MovementCheck
     {
         int top = Math.Max(work.Top, anchor.Y - 7 * scale);
         if (!pet.Visible || !OnWindow || Math.Abs(Feet.X - anchor.X) > 2 || Feet.Y != top + 45 * scale) return false;
-        if (Pose != "windowHangLeft:1" && Pose != "windowHangRight:0" && Pose != "windowHangPressed:2") return false;
-        // The scarf crosses the visible top edge at column 16, row 7 of all three frames.
-        return pet.Top == top && new InkFrame(pet).HasInk(new Point(Feet.X, anchor.Y));
+        if (Pose != "windowHangLeft:1" && Pose != "windowHangRight:0" &&
+            Pose != "windowHangUp:0" && Pose != "windowHangPressed:2") return false;
+        // The scarf crosses the visible top edge at column 16, row 7.
+        int outline = Preference<bool>(pet, "ScarfOutlined") ? scale : 0;
+        return pet.Top == top - outline && new InkFrame(pet).HasInk(new Point(Feet.X, anchor.Y));
     }
 
     static void DragFeetTo(Point point)
@@ -320,31 +322,352 @@ internal static partial class MovementCheck
         Until(() => menu.Visible, "The tray exposes the single pet menu without clicking the pet");
     }
 
-    static void CheckHomeAfterLoss(Point home, string reason)
+    static void CheckWindowDrop(Point start, string reason)
     {
-        Until(() => pet.Visible && !OnWindow && Read<object>("landingFlight") != null,
-            reason + " detaches the pet and starts a return flight", 800);
+        Until(() => pet.Visible && !OnWindow && Pose.StartsWith("windowFalling:0"),
+            reason + " starts the PLAT fall", 900);
+        Rectangle falling = new InkFrame(pet).bounds;
+        Check(work.Contains(falling) && falling.Width == 38 * scale && falling.Height == 50 * scale,
+            reason + " keeps all falling pixels visible at " + scale + "x");
+        Check(Read<object>("landingFlight") == null &&
+            Math.Abs(Read<ActionPlayback>("animation").totalSeconds - 2d / 30) < .00001 && !Read<bool>("playingSound"),
+            reason + " pauses for two ticks without flying or playing a sound");
+        Until(() => Preference<Point>(pet, "Feet").Y > start.Y, reason + " starts moving down promptly", 300);
+        Point moving = Preference<Point>(pet, "Feet");
+        Check(moving.X == start.X && moving.Y <= work.Bottom && Read<object>("landingFlight") == null,
+            reason + " descends vertically");
+        Until(() => Pose.StartsWith("windowSplat:0"), reason + " reaches the ground", 12000);
+        Rectangle ink = new InkFrame(pet).bounds;
+        Check(Preference<Point>(pet, "Feet") == new Point(start.X, work.Bottom) &&
+            work.Contains(ink) && ink.Bottom == work.Bottom && ink.Width == 47 * scale && ink.Height == 15 * scale &&
+            Read<ActionPlayback>("animation").totalSeconds == 2 && Read<object>("landingFlight") == null,
+            reason + " holds the complete 60-tick PLAT splat above the taskbar");
+        Check(!Read<bool>("playingSound") && Double.IsNegativeInfinity(Read<double>("lastWindowSplatSound")),
+            reason + " respects sound settings");
+    }
+
+    static void CheckHomeAfterLoss(Point start, Point home, string reason)
+    {
+        CheckWindowDrop(start, reason);
+        Until(() => Read<object>("landingFlight") != null, reason + " flies back after the splat");
         Until(() => Read<object>("landingFlight") == null && Feet == home,
             reason + " takes the pet back to its pin at " + home, 10000);
         Check(State.windowSnapEnabled && State.hasHome && new Point(State.homeX, State.homeY) == home,
             reason + " preserves the snap preference and the original pin");
     }
 
+    static Form FallTarget()
+    {
+        var host = new Form { Text = "Window fall target", StartPosition = FormStartPosition.Manual,
+            FormBorderStyle = FormBorderStyle.None, Bounds = new Rectangle(work.Left + work.Width / 8,
+                work.Top + work.Height / 4, work.Width * 3 / 4, work.Height / 3) };
+        host.Show();
+        return host;
+    }
+
+    static void CheckUnpinnedFall()
+    {
+        using (Form target = FallTarget())
+        {
+            DropOnWindow(target);
+            Point start = Feet;
+            var config = Read<PetConfig>("config");
+            bool? playSolo = config.ambient.playSolo;
+            var favorites = Profile(pet).favoriteAnimations;
+            bool added = !favorites.Contains("wave");
+            if (added) favorites.Add("wave");
+            var scheduler = Read<IdleScheduler>("scheduler");
+            scheduler.SetFavorites(favorites);
+            config.ambient.playSolo = true;
+            scheduler.DeferAmbient(-100000);
+            FleetAction(pet, "StartWindowLong");
+            Until(() => Pose.StartsWith("windowLong:"), "An active long pose can lose its host");
+            target.Close();
+            CheckWindowDrop(start, "Closing a visible window without a home");
+            Check(Read<object>("windowLongAt") == null && Read<string>("longSurfaceKey") == null,
+                "Host loss discards the temporary pose and restores the original horizontal origin");
+            Pump(300);
+            Check(Pose.StartsWith("windowSplat:0") && scheduler.NextAmbientAt < 0,
+                "An overdue automatic favorite cannot interrupt the drop or splat");
+            config.ambient.playSolo = playSolo;
+            if (added) favorites.Remove("wave");
+            scheduler.SetFavorites(favorites);
+            Until(() => Read<string>("action") == "whiteIdle" && Feet == new Point(start.X, work.Bottom),
+                "Without a home the white pet resumes at the impact point");
+            Check(!State.hasHome && State.windowSnapEnabled && Read<object>("landingFlight") == null,
+                "A fall never invents a home or turns off attachment");
+        }
+    }
+
+    static void CheckInterruptedFall(Point home)
+    {
+        using (Form target = FallTarget())
+        {
+            DropOnWindow(target);
+            Mouse(0x201, 1, 18, 28);
+            target.Close();
+            Pump(250);
+            Check(OnWindow && Pose.StartsWith("windowHang"), "A held pet waits for the drag even if its host closes");
+            Mouse(0x200, 1, 48, 73);
+            Mouse(0x202, 0, 18, 28);
+            Point dropped = Feet;
+            Pump(700);
+            Check(!OnWindow && !Pose.StartsWith("window") && Feet == dropped,
+                "Dragging the held pet away avoids a delayed fall");
+        }
+        foreach (bool recall in new[] { false, true })
+        using (Form target = FallTarget())
+        {
+            DropOnWindow(target);
+            target.Close();
+            Until(() => Pose.StartsWith("windowFalling:0"), "The fall can be interrupted");
+            if (recall) Move("回到固定落点");
+            else DragBy(30, 45);
+            Point destination = recall ? home : Feet;
+            Until(() => Feet == destination && Read<object>("landingFlight") == null, "The interruption owns the landing", 10000);
+            Pump(750);
+            Check(!OnWindow && Feet == destination && !Pose.StartsWith("window") &&
+                State.hasHome && Double.IsNegativeInfinity(Read<double>("lastWindowSplatSound")),
+                (recall ? "Recall" : "Dragging") + " cancels the fall and its pending sound");
+        }
+    }
+
+    static void CheckWindowLandings(Point home)
+    {
+        // The rows are deliberately not in z-order. A late paint will cross
+        // the hidden, missed, near and far edges in the same update.
+        Command("调整大小", work.Height >= 660 ? "&5" : "&2");
+        scale = Profile(pet).scale;
+        ClickRow(WindowPinOption());
+        using (var near = FallTarget())
+        using (var far = FallTarget())
+        using (var hidden = FallTarget())
+        using (var cover = FallTarget())
+        using (var side = FallTarget())
+        using (var source = FallTarget())
+        {
+            int x = ScarfAnchor(source).X;
+            int start = VisibleFrame(source).Top + 38 * scale;
+            int gap = (work.Bottom - start) / 8;
+            near.Top = start + 4 * gap;
+            far.Top = start + 6 * gap;
+            hidden.Top = start + gap;
+            hidden.Height = gap;
+            cover.SetBounds(x - 60, start - 12, 120, 2 * gap + 12);
+            side.SetBounds(x + 1, start + 3 * gap, 180, 100);
+            DropOnWindow(source);
+            Point grip = Feet;
+            Check(grip.Y == start && HostPinned(source) && !HostPinned(near),
+                "Only the original hanging host is pinned");
+            source.Close();
+            Until(() => Read<string>("action") == "window-fall", "The hanging pet starts falling toward other windows");
+            var timer = Read<System.Windows.Forms.Timer>("timer");
+            timer.Stop();
+            try
+            {
+                Pump(750 + (work.Bottom - start) * 1000 / (450 * scale));
+                FleetAction(pet, "TickAnimation");
+            }
+            finally { timer.Start(); }
+            Point hit = new Point(grip.X, VisibleFrame(near).Top);
+            Check(Preference<bool>(pet, "StandingOnWindow") && Read<string>("action") == "window-splat" &&
+                Preference<Point>(pet, "Feet") == hit && new InkFrame(pet).bounds.Bottom == hit.Y,
+                "A late update catches the first exposed top at the feet, skipping covered and off-axis windows");
+            Check(!HostPinned(near) && State.windowPinEnabled && State.windowSnapEnabled &&
+                !Preference<bool>(pet, "HangingFromWindow"), "Landing does not pin the supporting window or change preferences");
+            side.Hide();
+            near.Location = new Point(near.Left + 24, near.Top - 7);
+            hit.Offset(24, -7);
+            Until(() => Preference<Point>(pet, "Feet") == hit && new InkFrame(pet).bounds.Bottom == hit.Y,
+                "A moving window carries the impact pose along its top");
+            Until(() => Read<string>("action") == "whiteIdle" && Feet == hit && new InkFrame(pet).bounds.Bottom == hit.Y,
+                "After the splat the pet stands with its feet on the window");
+            Pump(350);
+            Check(Preference<bool>(pet, "StandingOnWindow") && Feet == hit && Read<object>("landingFlight") == null &&
+                State.hasHome && new Point(State.homeX, State.homeY) == home,
+                "A saved home is preserved without pulling a standing pet away");
+            Check(WindowSnapOption().ShortcutKeyDisplayString == "站在窗沿", "The menu distinguishes a landing from hanging");
+            menu.Close();
+            near.Width -= 80;
+            Until(() => Feet.Y == VisibleFrame(near).Top && Math.Abs(Feet.X - ScarfAnchor(near).X) <= 1,
+                "Standing tracks the same horizontal fraction after a resize");
+            ClickBody();
+            Check(!Pose.StartsWith("windowHang"), "A standing pet does not show the stepped-on scarf pose");
+            Until(() => Read<string>("action") == "wave" && Preference<bool>(pet, "StandingOnWindow"),
+                "The ordinary standing interaction keeps the support");
+            int nextX = Feet.X;
+            near.WindowState = FormWindowState.Minimized;
+            Until(() => pet.Visible && !OnWindow && Read<string>("action") == "window-fall",
+                "Minimizing a supporting ledge releases the pet, even during a gesture");
+            Until(() => Read<string>("action") == "window-splat" && Preference<bool>(pet, "StandingOnWindow") &&
+                Preference<Point>(pet, "Feet") == new Point(nextX, VisibleFrame(far).Top),
+                "The next visible ledge stops the second fall", 6000);
+            Point second = Preference<Point>(pet, "Feet");
+            far.Close();
+            CheckHomeAfterLoss(second, home, "Closing the last ledge during impact");
+        }
+        using (var ledge = FallTarget())
+        using (var source = FallTarget())
+        {
+            source.Top = work.Top;
+            ledge.Top = work.Top + AssetBank.Ground * scale + 2;
+            DropOnWindow(source);
+            source.Close();
+            Until(() => Preference<bool>(pet, "StandingOnWindow") && Pose.StartsWith("windowSplat:") &&
+                new InkFrame(pet).bounds.Bottom == VisibleFrame(ledge).Top,
+                "An edge only two pixels below the feet catches a fall near the monitor top");
+            DragBy(25, 70 * scale);
+            Point release = Feet;
+            ledge.Close();
+            Pump(350);
+            Check(!OnWindow && Feet == release && Read<string>("action") == "whiteIdle",
+                "Dragging out of a window impact removes its host subscription");
+        }
+        ClickRow(WindowPinOption());
+        Command("调整大小", "&1");
+        scale = Profile(pet).scale;
+        DragFeetTo(home);
+    }
+
+    static void CheckSharedFall()
+    {
+        using (Form target = FallTarget())
+        {
+            PetWindow first = Member(0), second = Member(1);
+            SelectPet(first);
+            Command("调整大小", "&2");
+            scale = Profile(pet).scale;
+            DropOnWindow(target);
+            int firstX = Feet.X;
+            SelectPet(second);
+            Command("调整大小", "&2");
+            scale = Profile(pet).scale;
+            Rectangle frame = VisibleFrame(target);
+            Point anchor = new Point(frame.Left + frame.Width * 3 / 4, frame.Top);
+            DragFeetTo(anchor);
+            Until(() => HangingAt(anchor), "Both pets hang on the same window before it closes");
+            int secondX = Feet.X;
+            target.Close();
+            Until(() => Field<string>(first, "action") == "window-fall" && Field<string>(second, "action") == "window-fall",
+                "Both pets lose support together");
+            Until(() => Field<string>(first, "action") == "window-splat" && Field<string>(second, "action") == "window-splat",
+                "Both pets reach the ground", 12000);
+            Check(firstX != secondX && Preference<Point>(first, "Feet") == new Point(firstX, work.Bottom) &&
+                Preference<Point>(second, "Feet") == new Point(secondX, work.Bottom),
+                "Pets sharing a window keep their separate horizontal anchors");
+            // Exercise cue arbitration without playing audio on the user's speakers.
+            var claim = typeof(PetWindow).GetMethod("ClaimWindowSplatSound", BindingFlags.NonPublic | BindingFlags.Instance);
+            Check((bool)claim.Invoke(first, null) && !(bool)claim.Invoke(second, null),
+                "Simultaneous splats share one impact sound");
+        }
+    }
+
+    static void CheckLargeGhostFall(Point home)
+    {
+        Command("调整大小", "&8");
+        scale = Profile(pet).scale;
+        using (Form target = FallTarget())
+        {
+            Point edge = ScarfAnchor(target);
+            target.Left += work.Left + AssetBank.Center * scale - edge.X;
+            target.Top += work.Bottom - 40 * scale - edge.Y;
+            DropOnWindow(target);
+            NamedCommand("appearance", "ghostMode");
+            PetConfig config = Read<PetConfig>("config");
+            config.sceneSoundsEnabled = config.muteGhostSounds = true;
+            Point start = Feet;
+            target.Close();
+            CheckWindowDrop(start, "Closing a low, left-edge window with a muted ghost");
+            config.sceneSoundsEnabled = false;
+            OpenSoloTrayMenu();
+            NamedCommand("appearance", "ghostMode");
+            Until(() => Read<string>("action") == "blackIdle" && !Read<bool>("clickThrough"),
+                "Recovery restores the original black form", 10000);
+            Check(State.homeX == home.X && State.homeY == home.Y && State.form == "black",
+                "The black pet keeps its saved pin and form");
+        }
+        Command("调整大小", "&2");
+        scale = Profile(pet).scale;
+    }
+
+    [DllImport("user32.dll")] static extern bool GetKeyboardState([Out] byte[] state);
+    [DllImport("user32.dll")] static extern bool SetKeyboardState(byte[] state);
+    static void ShiftDrop(Form host)
+    {
+        byte[] keys = new byte[256];
+        if (!GetKeyboardState(keys)) throw new Exception("Cannot read modifier keys");
+        Point edge = ScarfAnchor(host);
+        Point target = new Point(edge.X, edge.Y + 2);
+        bool pin = State.windowPinEnabled;
+        Mouse(0x201, 1, 18, 28);
+        Mouse(0x200, 1, 18 + target.X - Feet.X, 28 + target.Y - Feet.Y);
+        try
+        {
+            byte[] shift = (byte[])keys.Clone();
+            shift[(int)Keys.ShiftKey] = 128;
+            if (!SetKeyboardState(shift)) throw new Exception("Cannot set modifier keys");
+            Mouse(0x202, 0, 18, 28);
+        }
+        finally { SetKeyboardState(keys); }
+        Check(!OnWindow && Feet == target && State.windowSnapEnabled && State.windowPinEnabled == pin,
+            "Shift at release skips a single attachment and preserves both preferences");
+        DragBy(0, 36);
+        DropOnWindow(host);
+    }
+
+    sealed class WindowDice : Random
+    {
+        internal int result = 9, rolls;
+        public override int Next(int maxValue)
+        {
+            if (maxValue != 10) return base.Next(maxValue);
+            rolls++;
+            return result;
+        }
+    }
+
     static void CheckScarfPoses(Form host, string form)
     {
         Point edge = ScarfAnchor(host);
+        var field = typeof(PetWindow).GetField("random", BindingFlags.Instance | BindingFlags.NonPublic);
+        Random original = (Random)field.GetValue(pet);
+        var dice = new WindowDice();
+        field.SetValue(pet, dice);
         Check(Profile(pet).form == form, "Testing the hanging poses in " + form);
-        pointer = new Point(edge.X + 80 * scale, edge.Y);
+        pointer = new Point(edge.X + 80 * scale, edge.Y + 40 * scale);
         Until(() => Pose == "windowHangRight:0" && HangingAt(edge), form + " looks right at the cursor", 350);
-        pointer = new Point(edge.X - 80 * scale, edge.Y);
+        pointer.Y = edge.Y;
+        Until(() => Pose == "windowHangUp:0" && HangingAt(edge), form + " looks up to the upper right", 350);
+        pointer.X = edge.X - 80 * scale;
+        Pump(60);
+        Check(Pose == "windowHangUp:0", form + " keeps the same upward head on the upper left");
+        pointer.Y = Preference<Point>(pet, "LogicalLocation").Y + 32 * scale;
+        Pump(60);
+        Check(Pose == "windowHangUp:0", form + " holds the previous head at eye level");
+        pointer.Y = edge.Y + 40 * scale;
         Until(() => Pose == "windowHangLeft:1" && HangingAt(edge), form + " looks left at the cursor", 350);
         ClickBody();
         Until(() => Pose == "windowHangPressed:2" && HangingAt(edge), form + " reacts immediately on release", 150);
-        pointer = new Point(edge.X + 80 * scale, edge.Y);
+        pointer = new Point(edge.X + 80 * scale, edge.Y + 40 * scale);
         Pump(250);
         Check(Pose == "windowHangPressed:2" && HangingAt(edge), form + " holds the pressed pose despite cursor motion");
         Until(() => Pose == "windowHangRight:0" && HangingAt(edge),
             form + " resumes looking at the cursor after the brief press", 350);
+        Until(() => dice.rolls == 1 && Read<object>("windowLongAt") == null, "A normal single rolls once and misses");
+        dice.result = 0;
+        Point grip = Feet;
+        ClickBody();
+        Check(dice.rolls == 1, "A possible double click never rolls early");
+        Until(() => Pose == "windowLong:32:32", "Roll zero starts the full horizontal pose", 3000);
+        Check(new InkFrame(pet).bounds.Width == 99 * scale, "Both ends extend 32 art pixels in the held pose");
+        Check(new InkFrame(pet).HasInk(edge) && Preference<Point>(pet, "Feet") == grip &&
+            !Read<bool>("playingSound"), "A stretched pet stays anchored and honors muted sound");
+        ClickBody();
+        pointer = work.Location;
+        Until(() => Pose == "windowHangUp:0" && HangingAt(edge), "The animation resumes the current gaze");
+        Check(dice.rolls == 2 && Read<string>("longSurfaceKey") == null,
+            "Clicks during the pose do not queue another draw and the transient frame is released");
+        field.SetValue(pet, original);
         pointer = work.Location;
     }
 
@@ -359,6 +682,9 @@ internal static partial class MovementCheck
         settings.Remove("defaultWindowSnapEnabled");
         settings.Remove("defaultWindowPinEnabled");
         settings.Remove("windowPinEnabled");
+        settings["desktopOnly"] = false;
+        settings["gameFramesPerSecond"] = 30;
+        settings["sceneSoundsEnabled"] = false;
         Json.WriteAtomic(path, settings);
         Json.WriteAtomic(Path.Combine(root, "data", "state.json"), new {
             form = "white", scale = 1, positioned = true, x = home.X - AssetBank.Center,
@@ -385,7 +711,7 @@ internal static partial class MovementCheck
 
             ClickRow(WindowSnapOption());
             Check(State.windowSnapEnabled, "The activity menu saves the per-pet preference");
-            DropOnWindow(host);
+            ShiftDrop(host);
             CheckSoloPinning(host, home);
             object binding = Read<object>("windowSupport");
             host.Hide();
@@ -403,8 +729,13 @@ internal static partial class MovementCheck
             Check(!OnWindow && pet.Visible && !State.hasHome, "A cancelled binding cannot resume when the target returns");
             ClickRow(WindowSnapOption());
 
+            host.Hide();
+            CheckUnpinnedFall();
             DragFeetTo(home);
             Move("把这里设为固定落点");
+            CheckInterruptedFall(home);
+            CheckWindowLandings(home);
+            host.Show();
             Move("附近散步");
             DropOnWindow(host);
             Check(State.movementMode == "nearby" && State.hasHome && new Point(State.homeX, State.homeY) == home,
@@ -460,10 +791,14 @@ internal static partial class MovementCheck
             Until(() => !OnWindow && Read<string>("action") == "e2Victory",
                 "Manual playback leaves the window and runs the selected scene");
             Until(() => Read<string>("action") == "whiteIdle" && !OnWindow, "Finishing the scene does not reattach", 6000);
-            Command("切换形态", "黑羊");
+            DropOnWindow(host);
+            ClickBody(); ClickBody();
+            Check(!OnWindow && Read<object>("windowLongAt") == null, "A hanging double click detaches without the Easter egg");
             Until(() => Read<string>("action") == "blackIdle", "Switching to the black form finishes", 6000);
             DropOnWindow(host);
             CheckScarfPoses(host, "black");
+            CheckLargeGhostFall(home);
+            DropOnWindow(host);
             ClickRow(WindowSnapOption());
             Until(() => !OnWindow && !State.windowSnapEnabled && !Pose.StartsWith("windowHang"),
                 "Turning snapping off clears the hanging pose");
@@ -589,7 +924,7 @@ internal static partial class MovementCheck
                 Rectangle moved = VisibleFrame(host);
                 Point otherEdge = new Point(moved.Left + moved.Width * 3 / 4, moved.Top);
                 Point anchor = ScarfAnchor(host);
-                Point primaryFeet = CompanionFeet(primary);
+                Point primaryFeet = Preference<Point>(primary, "Feet");
                 return otherEdge.Y != guestEdge.Y && HangingAt(otherEdge) && Read<object>("windowSupport") == guestBinding &&
                     Field<object>(primary, "windowSupport") == binding &&
                     Math.Abs(primaryFeet.X - anchor.X) <= 2 && primaryFeet.Y == anchor.Y + 38 * Profile(primary).scale;
@@ -601,9 +936,11 @@ internal static partial class MovementCheck
             Check(HangingAt(ScarfAnchor(host)) && State.windowSnapEnabled, "A guest changing its preference does not release the primary pet");
             host.Hide();
             CheckSuspended(binding, "Hiding the target before it closes");
+            Point lastGrip = Feet;
             host.Close();
-            CheckHomeAfterLoss(home, "Closing an already hidden target");
+            CheckHomeAfterLoss(lastGrip, home, "Closing an already hidden target");
             CheckWindowPinOrder();
+            CheckSharedFall();
             CloseTestCompanions();
         }
         Json.WriteAtomic(report, new { passed = true, checks });

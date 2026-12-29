@@ -49,6 +49,7 @@ namespace RalseiPet
         readonly int width, height;
         readonly int scale;
         readonly bool[] ink;
+        readonly Func<int, int, bool> customInk;
         internal string SharedKey;
         internal int CacheOwners;
         public readonly int inkLeft, inkRight; // Window pixels, right edge exclusive.
@@ -57,6 +58,30 @@ namespace RalseiPet
             width = frame.Width * scale; height = frame.Height * scale;
             this.scale = scale;
             ink = new bool[frame.Width * frame.Height];
+            byte[] pixels = AssetBank.ScalePixels(frame, scale);
+            inkLeft = width;
+            for (int y = 0; y < height; y += scale)
+                for (int x = 0; x < width; x += scale)
+                    if (pixels[(y * width + x) * 4 + 3] != 0)
+                    {
+                        ink[(y / scale) * frame.Width + x / scale] = true;
+                        inkLeft = Math.Min(inkLeft, x);
+                        inkRight = Math.Max(inkRight, x + scale);
+                    }
+            Upload(pixels, null);
+        }
+
+        // Dynamic frames can include non-interactive decoration and sub-tile
+        // offsets. The caller supplies premultiplied pixels and the body mask.
+        internal Surface(int width, int height, int[] pixels, int left, int right, Func<int, int, bool> hit)
+        {
+            this.width = width; this.height = height;
+            inkLeft = left; inkRight = right; customInk = hit;
+            Upload(null, pixels);
+        }
+
+        void Upload(byte[] bytes, int[] pixels)
+        {
             try
             {
                 dc = Native.CreateCompatibleDC(IntPtr.Zero);
@@ -64,24 +89,16 @@ namespace RalseiPet
                 Native.BitmapInfo info = new Native.BitmapInfo { size = 40, width = width, height = -height, planes = 1, bitCount = 32 };
                 bitmap = Native.CreateDIBSection(dc, ref info, 0, out bits, IntPtr.Zero, 0);
                 if (bitmap == IntPtr.Zero) throw new Win32Exception();
-                byte[] pixels = AssetBank.ScalePixels(frame, scale);
-                inkLeft = width;
-                for (int y = 0; y < height; y += scale)
-                    for (int x = 0; x < width; x += scale)
-                        if (pixels[(y * width + x) * 4 + 3] != 0)
-                        {
-                            ink[(y / scale) * frame.Width + x / scale] = true;
-                            inkLeft = Math.Min(inkLeft, x);
-                            inkRight = Math.Max(inkRight, x + scale);
-                        }
-                Marshal.Copy(pixels, 0, bits, pixels.Length);
+                if (bytes != null) Marshal.Copy(bytes, 0, bits, bytes.Length);
+                else Marshal.Copy(pixels, 0, bits, width * height);
                 previous = Native.SelectObject(dc, bitmap);
             }
             catch { Dispose(); throw; }
         }
         public bool ContainsInk(int x, int y)
         {
-            return x >= 0 && x < width && y >= 0 && y < height && ink[(y / scale) * (width / scale) + x / scale];
+            if (x < 0 || x >= width || y < 0 || y >= height) return false;
+            return customInk != null ? customInk(x, y) : ink[(y / scale) * (width / scale) + x / scale];
         }
         static int nextFrameId;
         internal readonly int FrameId = System.Threading.Interlocked.Increment(ref nextFrameId);

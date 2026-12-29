@@ -22,7 +22,9 @@ def guide_text(profile):
 def package():
     profile = json.loads((ROOT / "pet.config.json").read_text(encoding="utf-8-sig"))
     profile.pop("windowPinEnabled", None)
-    profile.update(obsEnabled=False, showObsMenu=False,
+    profile.update(obsEnabled=False, showObsMenu=False, desktopOnly=False, defaultScale=5,
+                   sceneVolumePercent=100, sceneSoundsEnabled=False, multiplayerEnabled=False,
+                   scarfSecondsPerStep=60, scarfGradient="length",
                    defaultWindowSnapEnabled=True, defaultWindowPinEnabled=True)
     with TemporaryDirectory(dir=ROOT) as stage:
         target = Path(stage) / ARCHIVE.name

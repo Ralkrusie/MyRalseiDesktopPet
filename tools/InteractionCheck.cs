@@ -151,7 +151,9 @@ internal static partial class MovementCheck
             Find(Find(menu.Items, "切换形态").DropDownItems, "黑羊").PerformClick(); menu.Close();
             Until(() => Read<Form>("flyingHat") != null, "Flying hat appears during a ghost form change");
             var hat = Read<Form>("flyingHat");
-            Check((byte)hat.GetType().GetField("shownAlpha", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(hat) == low,
+            // The non-activating overlay base now draws both hats and timer notifications.
+            var alpha = hat.GetType().BaseType.GetField("shownAlpha", BindingFlags.Instance | BindingFlags.NonPublic);
+            Check(alpha != null && (byte)alpha.GetValue(hat) == low,
                 "The independent flying hat shares the ghost opacity");
             Until(() => Pose == "blackIdle:0", "Black form finishes transforming in ghost mode");
             TrayClick(); Find(Find(menu.Items, "切换形态").DropDownItems, "白羊").PerformClick(); menu.Close();

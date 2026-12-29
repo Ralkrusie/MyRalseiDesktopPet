@@ -115,11 +115,12 @@ namespace RalseiPet
             ToolStripItem recall = group.DropDownItems.Add("回到固定落点(&C)", null, delegate { Recall(); });
             group.DropDownItems.Add(new ToolStripSeparator());
             var snap = new ToolStripMenuItem("吸附应用窗口(&W)", null, delegate { ToggleWindowOption(pin: false); }) {
-                Name = "windowSnap", ToolTipText = "停止跟随后，拖到窗口上沿附近松手。悬挂时会看向鼠标，单击让他弹一下，拖走即可离开。"
+                Name = "windowSnap", ToolTipText = "停止跟随后，拖到窗口上沿附近松手。按住 Shift 松手可跳过本次吸附。"
             };
             var pin = new ToolStripMenuItem("悬挂时置顶窗口(&T)", null, delegate { ToggleWindowOption(pin: true); }) {
-                Name = "windowPin", ToolTipText = "这只桌宠挂上去时，将应用窗口置顶。最后一只开启此项的桌宠离开后恢复原状。"
+                Name = "windowPin", ToolTipText = "挂上窗沿时将窗口置顶，成功时桌宠亮起一圈浅绿边。最后一只开启此项的桌宠离开后恢复原状。"
             };
+            group.DropDownItems.Add(BuildScarfMenu());
             group.DropDownItems.Add(snap);
             group.DropDownItems.Add(pin);
             group.DropDownOpening += delegate
@@ -135,11 +136,15 @@ namespace RalseiPet
                 recall.Text = config.multiplayerEnabled && FollowingMouse ? "这只离队并回到固定落点(&C)" : "回到固定落点(&C)";
                 recall.Enabled = saved.hasHome;
                 snap.Checked = saved.windowSnapEnabled;
-                snap.ShortcutKeyDisplayString = windowSuspended ? "等待窗口显示" : windowSupport != null ? "悬挂中" :
+                snap.Enabled = pin.Enabled = !config.desktopOnly;
+                snap.ShortcutKeyDisplayString = config.desktopOnly ? "仅在桌面显示" :
+                    windowSuspended ? "等待窗口显示" : StandingOnWindow ? "站在窗沿" : HangingFromWindow ? "悬挂中" :
                     !saved.windowSnapEnabled ? "" : FollowingMouse ? "请先停止跟随" : "拖到窗口上沿";
                 pin.Checked = saved.windowPinEnabled;
-                pin.ShortcutKeyDisplayString = !saved.windowPinEnabled ? "" : !saved.windowSnapEnabled ? "需开启吸附" :
-                    windowSupport == null ? "" : windowSupport.IsTopmost ? "已置顶" : "未能置顶";
+                pin.ShortcutKeyDisplayString = config.desktopOnly ? "仅在桌面显示" :
+                    !saved.windowPinEnabled ? "" : !saved.windowSnapEnabled ? "需开启吸附" :
+                    !HangingFromWindow ? "" : ScarfOutlined ? "已置顶" : "未能置顶";
+                UpdateScarfMenu();
             };
             return group;
         }
@@ -209,7 +214,11 @@ namespace RalseiPet
             if (saved.movementMode == Walking.Edge) saved.movementMode = Walking.Still;
             // Only an intentional mouse-up can attach. Hit-test before the ordinary
             // standing pose is clamped away from the top of the screen.
-            if (release.HasValue) TryAttachToWindow(release.Value);
+            if (release.HasValue)
+            {
+                if (!ScarfShiftDown()) TryAttachToWindow(release.Value);
+                else DetachFromWindow();
+            }
             if (windowSupport == null) ClampToScreen();
             SetCenter(Feet);
             RestoreMovement(); SaveState();

@@ -1,6 +1,6 @@
 ﻿param(
     [string]$Executable = 'Ralsei.exe',
-    [ValidateSet('movement','interaction','through','ghost','favorites','events','chapters','schedule','fleet','solo','window','social')][string]$Suite = 'movement',
+    [ValidateSet('movement','interaction','through','ghost','favorites','events','chapters','schedule','fleet','solo','window','scarf','desktop','startup','volume','social','gallery','recovery','performance')][string]$Suite = 'movement',
     [string]$ReportDirectory,
     [ValidatePattern('^[a-zA-Z0-9_]+$')][string[]]$Actions
 )
@@ -29,21 +29,43 @@ try {
     Copy-Item -LiteralPath (Join-Path $project 'pet.config.json') -Destination $testDir
     $testConfig = Join-Path $testDir 'pet.config.json'
     $settings = Get-Content -LiteralPath $testConfig -Raw -Encoding UTF8 | ConvertFrom-Json
-    $settings | Add-Member -Force -NotePropertyName multiplayerEnabled -NotePropertyValue ($Suite -notin 'solo','movement','window')
+    $settings | Add-Member -Force -NotePropertyName multiplayerEnabled -NotePropertyValue ($Suite -notin 'solo','movement','window','scarf','desktop','recovery','performance')
+    $settings | Add-Member -Force -NotePropertyName desktopOnly -NotePropertyValue $false
     $settings | Add-Member -Force -NotePropertyName obsEnabled -NotePropertyValue $false
     [IO.File]::WriteAllText($testConfig, ($settings | ConvertTo-Json -Depth 100), [Text.UTF8Encoding]::new($false))
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $runner = Join-Path $testDir 'MovementCheck.exe'
     $manifest = Join-Path $project 'src/app.manifest'
     $extra = @()
-    if ($Suite -in 'fleet','solo','interaction','through','favorites','ghost','window','movement','chapters','social') {
+    if ($Suite -in 'fleet','solo','interaction','through','favorites','ghost','window','scarf','desktop','startup','volume','movement','chapters','social','gallery','recovery','performance') {
         $extra = @('/main:FleetCheck', (Join-Path $PSScriptRoot 'FleetCheck.cs'), (Join-Path $PSScriptRoot 'FleetStateCheck.cs'))
     }
     if ($Suite -eq 'favorites') {
         $extra += @('/define:FAVORITES_CHECK', (Join-Path $PSScriptRoot 'FavoritesCheck.cs'))
     }
+    if ($Suite -eq 'gallery') {
+        $extra += @('/define:GALLERY_CHECK', (Join-Path $PSScriptRoot 'GalleryCheck.cs'))
+    }
+    if ($Suite -eq 'recovery') {
+        $extra += @('/define:RECOVERY_CHECK', (Join-Path $PSScriptRoot 'WindowSupportCheck.cs'), (Join-Path $PSScriptRoot 'RecoveryCheck.cs'))
+    }
+    if ($Suite -eq 'performance') {
+        $extra += @('/define:PERFORMANCE_CHECK', (Join-Path $PSScriptRoot 'PerformanceCheck.cs'))
+    }
     if ($Suite -eq 'window') {
         $extra += @('/define:WINDOW_CHECK', (Join-Path $PSScriptRoot 'WindowSupportCheck.cs'))
+    }
+    if ($Suite -eq 'scarf') {
+        $extra += @('/define:SCARF_CHECK', (Join-Path $PSScriptRoot 'WindowSupportCheck.cs'), (Join-Path $PSScriptRoot 'ScarfCheck.cs'))
+    }
+    if ($Suite -eq 'desktop') {
+        $extra += @('/define:DESKTOP_CHECK', (Join-Path $PSScriptRoot 'WindowSupportCheck.cs'), (Join-Path $PSScriptRoot 'DesktopLayerCheck.cs'))
+    }
+    if ($Suite -eq 'startup') {
+        $extra += @('/define:STARTUP_CHECK', (Join-Path $PSScriptRoot 'StartupSettingsCheck.cs'))
+    }
+    if ($Suite -eq 'volume') {
+        $extra += @('/define:VOLUME_CHECK', (Join-Path $PSScriptRoot 'VolumeCheck.cs'))
     }
     if ($Suite -eq 'social') {
         $extra += @('/define:SOCIAL_CHECK', (Join-Path $PSScriptRoot 'SocialCheck.cs'))

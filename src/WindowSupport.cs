@@ -37,14 +37,16 @@ namespace RalseiPet
         readonly uint thread, process;
         internal IntPtr Host { get { return window; } }
         internal uint HostThread { get { return thread; } }
+        internal readonly bool Standing;
         readonly double fraction;
         Point probe;
         bool? topmostBeforePin;
         IntPtr lastAbove;
 
-        WindowSupport(IntPtr window, int x, Rect frame)
+        WindowSupport(IntPtr window, int x, Rect frame, bool standing = false)
         {
             this.window = window;
+            Standing = standing;
             thread = GetWindowThreadProcessId(window, out process);
             fraction = (double)(x - frame.left) / (frame.right - frame.left);
         }
@@ -64,7 +66,7 @@ namespace RalseiPet
 
         internal void SetPinned(bool enabled, WindowSupport otherPin)
         {
-            if (enabled == PinsWindow) return;
+            if (Standing || enabled == PinsWindow) return;
             if (enabled)
             {
                 if (!IsCurrent()) return;
@@ -218,6 +220,36 @@ namespace RalseiPet
 
         internal enum AnchorState { Closed, Hidden, Unavailable, Visible }
 
+        // Sweep the feet from the last presented position to the next one.
+        // Native enumeration is in z-order, which need not be the order of
+        // contact. Unlike a deliberate drag, a fall has no snap margin.
+        internal static WindowSupport FindLanding(Point from, int nextY, int scale,
+            Predicate<IntPtr> ignore, out int landingY)
+        {
+            WindowSupport result = null;
+            int nearest = nextY;
+            Native.EnumWindows(delegate(IntPtr handle, IntPtr unused) {
+                Rect frame;
+                // Cheap rejection before asking DWM for the visible border.
+                if (!IsWindowVisible(handle) || IsIconic(handle) || !GetWindowRect(handle, out frame) ||
+                    frame.top > nearest || frame.bottom <= from.Y || from.X < frame.left || from.X >= frame.right ||
+                    (Native.GetWindowLong(handle, ExStyle) & (ToolWindow | NoActivate | Transparent)) != 0 ||
+                    (ignore != null && ignore(handle)) || !VisibleFrame(handle, out frame)) return true;
+                if (frame.top < from.Y || frame.top > nearest || (result != null && frame.top == nearest) ||
+                    from.X < frame.left || from.X >= frame.right || DesktopSurface(handle)) return true;
+
+                var candidate = new WindowSupport(handle, from.X, frame, standing: true);
+                Point contact;
+                if (candidate.thread == 0 || !candidate.Place(frame, scale, 0, out contact) ||
+                    !candidate.IsExposed(ignore)) return true;
+                nearest = contact.Y;
+                result = candidate;
+                return nearest > from.Y;
+            }, IntPtr.Zero);
+            landingY = nearest;
+            return result;
+        }
+
         // An unusable position is temporary. Only a destroyed or reused HWND
         // invalidates the binding and its relative position on the original host.
         internal AnchorState GetAnchor(int scale, int hangDrop, bool checkExposure, Predicate<IntPtr> ignore, out Point feet)
@@ -239,6 +271,15 @@ namespace RalseiPet
             int x = Math.Min(frame.right - 1, frame.left + (int)Math.Round((frame.right - frame.left) * fraction));
             var edge = new Point(x, frame.top);
             Rectangle work = Screen.FromPoint(edge).WorkingArea;
+            if (Standing)
+            {
+                // Align the soles with the frame, including near its corners.
+                // Never move the landing sideways to make a different edge fit.
+                if (!work.Contains(edge) || Walking.Fit(edge, work, scale) != edge) return false;
+                feet = edge;
+                probe = new Point(x, Math.Min(frame.bottom - 1, frame.top + 1));
+                return true;
+            }
             // The knot straddles the edge when there is space. At the monitor top
             // align its first row instead. A pressed foot is one pixel lower.
             int y = Math.Max(frame.top + hangDrop, work.Top + AssetBank.Ground * scale);

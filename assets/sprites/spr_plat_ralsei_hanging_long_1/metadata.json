@@ -1,0 +1,32 @@
+{
+  "name": "spr_plat_ralsei_hanging_long_1",
+  "width": 36,
+  "height": 26,
+  "origin": [
+    0,
+    0
+  ],
+  "source": "steam-24484059/original/export/ch05/sprites/05688_spr_plat_ralsei_hanging_long_1",
+  "frames": [
+    {
+      "frame": 0,
+      "sha256": "8586fe6f92af9fe121b90db2861fa408e9417c91d85801800bfe3c1ba908e17a"
+    },
+    {
+      "frame": 1,
+      "sha256": "d163f0d889ba2af84254bb6602df89faad2f257650ee2d6492a7d441d0b343e7"
+    },
+    {
+      "frame": 2,
+      "sha256": "1aacc85d1cff0e0c5476c891203d2a7cc5cd1ef3f2757086f229eb4f8a573d6d"
+    },
+    {
+      "frame": 3,
+      "sha256": "557f6d08488de54dcdfffd13cbb01c04eb3c0aaef5ab0deefecd4091aa66401e"
+    },
+    {
+      "frame": 4,
+      "sha256": "2f5585ef1efcc029492f8807995c78ccae6ad7fea6edef5e35d34936586af8a6"
+    }
+  ]
+}

@@ -152,15 +152,29 @@ namespace RalseiPet
             }
             HangingPose(clips, "windowHangRight", 0, 0);
             HangingPose(clips, "windowHangLeft", 1, 0);
+            HangingPose(clips, "windowHangUp", 0, 0);
             HangingPose(clips, "windowHangPressed", 2, 1);
+            // Keep the falling scarf at the hanging torso's X origin. The splat
+            // instead centers the spread-out body on the landing point.
+            clips["windowFalling"] = new Clip {
+                sprite = "spr_plat_ralsei_falling", sceneCanvas = true, offsetX = HangingOriginX - 6, offsetY = 25,
+                frames = new[] { 0 }, frameTicks = new[] { 2d }, minLoops = 1, maxLoops = 1,
+                speed = 1, holdFinalFrame = false
+            };
+            clips["windowSplat"] = new Clip {
+                sprite = "spr_plat_ralsei_splat", sceneCanvas = true, offsetX = 10, offsetY = 15,
+                frames = new[] { 0 }, frameTicks = new[] { 60d }, minLoops = 1, maxLoops = 1,
+                speed = 1, holdFinalFrame = false, sound = "snd_splat"
+            };
         }
 
+        const int HangingOriginX = AssetBank.Center + 11;
         static void HangingPose(Dictionary<string, Clip> clips, string key, int head, int weight)
         {
             // Chapter 5 draws the head independently. Keep the knot fixed and shorten
             // the straight length of scarf by three pixels to fit the 48-row pet canvas.
             const string sprite = "spr_plat_ralsei_hanging_";
-            const int x = AssetBank.Center + 11, y = 29;
+            const int x = HangingOriginX, y = 29;
             clips[key] = new Clip {
                 sprite = sprite + "head", offsetX = x - 11 - 6, offsetY = y - 11 + 2 * weight - 2,
                 frames = new[] { head }, frameTicks = new[] { 12.0 }, minLoops = 1, maxLoops = 1, speed = 1,

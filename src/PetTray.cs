@@ -11,6 +11,7 @@ namespace RalseiPet
         const string MenuFallback = "Ctrl+Alt+Shift+R";
         NotifyIcon trayIcon;
         PetMenu trayMenu;
+        ToolStripMenuItem trayTimers;
         Icon trayImage;
         string menuShortcut;
         string requestedShortcut;
@@ -46,24 +47,30 @@ namespace RalseiPet
             };
             var manage = new FleetManagementMenu(this);
             var exitGhost = new ToolStripMenuItem("退出幽魂") { Name = "exitGhost" };
+            trayTimers = new ToolStripMenuItem("围巾倒计时(&S)") { Name = "scarfTimers" };
             var obsDisplay = BuildObsDisplayMenu();
             var dismissMenu = new ToolStripMenuItem("什么也不做", null, delegate { trayMenu.Close(); })
                 { Name = "dismissMenu", ShortcutKeyDisplayString = "Esc" };
-            trayMenu.Items.AddRange(new ToolStripItem[] { dismissMenu, new ToolStripSeparator(), exitGhost, toggle, choose, manage, BuildCompanionManagementMenu(),
+            trayMenu.Items.AddRange(new ToolStripItem[] { dismissMenu, new ToolStripSeparator(), RecoveryCommand(), exitGhost, trayTimers, toggle, choose, manage, BuildCompanionManagementMenu(),
                 obsDisplay, new ToolStripMenuItem("全局设置…", null, delegate { EditConfig(); }),
                 new ToolStripSeparator(), new ToolStripMenuItem("退出桌宠程序", null, delegate { ExitApplication(); }) });
             trayMenu.Opening += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
-                if (!config.multiplayerEnabled)
+                recoveryMenuPoint = pointerPosition();
+                // A form change blocks the personal menu. Keep recovery reachable
+                // from the tray even while the hat is in flight.
+                if (!config.multiplayerEnabled && !SwitchingForm)
                 {
                     e.Cancel = true;
-                    BeginInvoke((Action)delegate { if (!closing) ShowPetMenu(Cursor.Position); });
+                    Point screen = recoveryMenuPoint;
+                    BeginInvoke((Action)delegate { if (!closing) OpenPetMenu(screen, true); });
                     return;
                 }
                 menuFollowPointer = pointerPosition();
                 obsDisplay.Available = config.showObsMenu;
                 FillGhostRecovery(exitGhost);
-                choose.Available = FleetMembers.Count == 0;
-                manage.Available = toggle.Available = FleetMembers.Count > 0;
+                FillTrayTimers();
+                choose.Available = config.multiplayerEnabled && FleetMembers.Count == 0;
+                manage.Available = toggle.Available = config.multiplayerEnabled && FleetMembers.Count > 0;
                 SetGatheringCaption(toggle, "");
             };
             trayMenu.Closed += delegate { if (!MenuVisible) menuFollowPointer = null; };
@@ -76,6 +83,30 @@ namespace RalseiPet
                     trayMenu.Show(this, PointToClient(Cursor.Position));
                 }
             };
+        }
+
+        void FillTrayTimers()
+        {
+            ClearMenu(trayTimers);
+            foreach (PetWindow member in Companions)
+            {
+                if (!member.ScarfTimerRunning && !member.ScarfTimerFinished) continue;
+                PetWindow target = member;
+                var row = new ToolStripMenuItem("", null, delegate {
+                    if (!target.IsDisposed && !target.closing) target.CancelScarfTimer();
+                }) { Tag = target };
+                RefreshTrayTimer(row);
+                trayTimers.DropDownItems.Add(row);
+            }
+            trayTimers.Available = trayTimers.DropDownItems.Count != 0;
+        }
+
+        static void RefreshTrayTimer(ToolStripMenuItem row)
+        {
+            var member = (PetWindow)row.Tag;
+            row.Enabled = !member.IsDisposed && !member.closing && (member.ScarfTimerRunning || member.ScarfTimerFinished);
+            row.Text = member.CompanionName + (member.ScarfTimerFinished ? " · 清除到点提醒" : " · 取消倒计时");
+            row.ShortcutKeyDisplayString = row.Enabled ? member.ScarfTimerStatus : "";
         }
 
         void FillGhostRecovery(ToolStripMenuItem group)
@@ -115,9 +146,17 @@ namespace RalseiPet
 
         void ShowPetMenu(Point screen)
         {
+            OpenPetMenu(screen, false);
+        }
+
+        void OpenPetMenu(Point screen, bool fromTray)
+        {
             if (!Enabled || !loaded || closing || SwitchingForm || clicks.Pressed || MenuVisible) return;
+            recoveryMenuPoint = fromTray ? screen : pointerPosition();
+            var popup = GetPetMenu();
+            popup.Items["recoverAll"].Available = fromTray;
             Native.SetForegroundWindow(Handle);
-            GetPetMenu().Show(this, PointToClient(screen));
+            popup.Show(this, PointToClient(screen));
         }
 
         void TogglePersonalGhost() { SetPersonalGhost(!saved.ghostMode); }
@@ -159,6 +198,7 @@ namespace RalseiPet
             if (EffectiveGhostMode)
             {
                 if (config.muteGhostSounds) StopSceneSound();
+                if (PullingScarf) CancelScarfPull();
                 if (clicks.Pressed || clicks.Pending)
                 {
                     bool dragged = clicks.Dragged;
@@ -260,6 +300,7 @@ namespace RalseiPet
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            if (config.desktopOnly) DesktopLayer.Place(Handle, DesktopLayer.Surface());
             if (loaded && !closing && trayIcon != null) UpdateMenuShortcut();
         }
 

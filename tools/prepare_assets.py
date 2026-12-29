@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = Path(r'D:\Tools\UTdrSpriteLibrary\UTdrSpriteLibrary-0.3.0\backend\utdr.exe')
 PACKAGE = '048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b'
 SPRITES = {
+    'spr_plat_ralsei_falling': 'f6647e6697997e11c7fcb8aeb56e3f4b8212cf957c9339f6843974088188da21',
+    'spr_plat_ralsei_splat': '2ab73ca3c7c6a4a6a57ab221238d7bc055fac24eca95dd3a81e65ec67b4affe9',
     'spr_plat_ralsei_hanging_head': '1bea97108cabd46cb5b7248ab7d5ea3a871f3d8d5365c8a92e527e5c72582517',
     'spr_plat_ralsei_hanging_torso': 'f50401efb5fa684398532a740603547f991949320eaa1e3c6f765099a51dd6c5',
     'spr_plat_ralsei_hanging_back': 'fdda07ae0bf543eadadc6c08bec5b1270e9bf162dcd50c8ddd8390efa237ed2d',

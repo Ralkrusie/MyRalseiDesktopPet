@@ -22,7 +22,17 @@ internal static partial class MovementCheck
     static ContextMenuStrip menu;
     static int scale;
     static Rectangle work;
-    static Point Feet { get { return new Point(pet.Left + AssetBank.Center * scale, pet.Top + AssetBank.Ground * scale); } }
+    static Point Feet
+    {
+        get
+        {
+#if WINDOW_CHECK || SCARF_CHECK || RECOVERY_CHECK || DESKTOP_CHECK
+            // While hanging, the surface can include a halo, ribbon or extra scarf rows.
+            if (Preference<bool>(pet, "HangingFromWindow")) return Preference<Point>(pet, "Feet");
+#endif
+            return new Point(pet.Left + AssetBank.Center * scale, pet.Top + AssetBank.Ground * scale);
+        }
+    }
     static Point HoverCenter(PetWindow target)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;

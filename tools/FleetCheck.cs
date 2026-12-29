@@ -58,8 +58,29 @@ internal static class FleetCheck
 #if FAVORITES_CHECK
                 else if (args[1] == "favorites") MovementCheck.TestFavorites(args[0]);
 #endif
+#if GALLERY_CHECK
+                else if (args[1] == "gallery") MovementCheck.TestGallery(args[0]);
+#endif
+#if RECOVERY_CHECK
+                else if (args[1] == "recovery") MovementCheck.TestRecovery(args[0]);
+#endif
+#if PERFORMANCE_CHECK
+                else if (args[1] == "performance") MovementCheck.TestPerformance(args[0]);
+#endif
+#if SCARF_CHECK
+                else if (args[1] == "scarf") MovementCheck.TestScarf(args[0]);
+#endif
 #if WINDOW_CHECK
                 else if (args[1] == "window") MovementCheck.TestWindowSupport(args[0]);
+#endif
+#if DESKTOP_CHECK
+                else if (args[1] == "desktop") MovementCheck.TestDesktopLayer(args[0]);
+#endif
+#if STARTUP_CHECK
+                else if (args[1] == "startup") MovementCheck.TestStartupSettings(args[0]);
+#endif
+#if VOLUME_CHECK
+                else if (args[1] == "volume") MovementCheck.TestVolume(args[0]);
 #endif
 #if SOCIAL_CHECK
                 else if (args[1] == "social") MovementCheck.TestSocial(args[0]);
@@ -327,10 +348,21 @@ internal static partial class MovementCheck
             object surface = surfaces[Field<string>(pet, "shownKey")];
             var t = surface.GetType();
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            zoom = Profile(pet).scale;
+            // Static frames use a sprite mask. Dynamic frames use a screen-pixel
+            // hit test so that decorations can be drawn without receiving clicks.
+            pixels = (bool[])t.GetField("ink", flags).GetValue(surface);
+            zoom = pixels == null ? 1 : (int)t.GetField("scale", flags).GetValue(surface);
             origin = pet.Location;
             columns = (int)t.GetField("width", flags).GetValue(surface) / zoom;
-            pixels = (bool[])t.GetField("ink", flags).GetValue(surface);
+            if (pixels == null)
+            {
+                int height = (int)t.GetField("height", flags).GetValue(surface);
+                var hasInk = (Func<int, int, bool>)Delegate.CreateDelegate(typeof(Func<int, int, bool>),
+                    surface, t.GetMethod("ContainsInk", flags | BindingFlags.Public));
+                pixels = new bool[columns * height];
+                for (int y = 0; y < height; y++)
+                    for (int x = 0; x < columns; x++) pixels[y * columns + x] = hasInk(x, y);
+            }
             int left = columns, right = 0, top = pixels.Length / columns, bottom = 0;
             for (int n = 0; n < pixels.Length; n++)
                 if (pixels[n])

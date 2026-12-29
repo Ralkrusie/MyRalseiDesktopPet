@@ -1,0 +1,49 @@
+{
+  "id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b:f6647e6697997e11c7fcb8aeb56e3f4b8212cf957c9339f6843974088188da21",
+  "kind": "sprite",
+  "name": "spr_plat_ralsei_falling",
+  "width": 38,
+  "height": 51,
+  "origin": [
+    25,
+    32
+  ],
+  "bbox": [
+    0,
+    0,
+    37,
+    49
+  ],
+  "speed": 1.0,
+  "speed_type": "FramesPerGameFrame",
+  "frames": [
+    {
+      "image": "images/01/0173fec6bc98c01c42032b7960351a2118d6f3899a2418757a9dda5ef9b1f9b6.png",
+      "pixel_sha256": "0173fec6bc98c01c42032b7960351a2118d6f3899a2418757a9dda5ef9b1f9b6",
+      "width": 38,
+      "height": 51,
+      "target": [
+        0,
+        0,
+        38,
+        51
+      ],
+      "source": [
+        133,
+        793,
+        38,
+        51
+      ],
+      "texture_page": 56
+    }
+  ],
+  "chapters": [
+    5
+  ],
+  "resource_indices": {
+    "5": 8099
+  },
+  "game": "DR",
+  "package_id": "048b59e1c83c00c9dfc3e0711e310d44f84e9ac4df0dcc115fbd7bec4c801c0b",
+  "favorite": false
+}

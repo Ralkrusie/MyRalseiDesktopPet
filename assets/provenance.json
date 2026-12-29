@@ -16416,6 +16416,44 @@
       ],
       "crop": null,
       "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_falling",
+      "variant": "f6647e6697997e11c7fcb8aeb56e3f4b8212cf957c9339f6843974088188da21",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_falling/00.png",
+      "sha256": "fe5e1e2f4d29736a110844b9a0798b6cd84b3a9c4a0440be209fdbef218671e5",
+      "origin": [
+        25,
+        32
+      ],
+      "alpha_bounds": [
+        0,
+        0,
+        38,
+        50
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
+    },
+    {
+      "sprite": "spr_plat_ralsei_splat",
+      "variant": "2ab73ca3c7c6a4a6a57ab221238d7bc055fac24eca95dd3a81e65ec67b4affe9",
+      "frame": 0,
+      "path": "assets/sprites/spr_plat_ralsei_splat/00.png",
+      "sha256": "c4b110e4b66647081a4c77b3482a6d7a762575b492d6cdf00cf01f9f794fed1f",
+      "origin": [
+        23,
+        -12
+      ],
+      "alpha_bounds": [
+        0,
+        1,
+        47,
+        16
+      ],
+      "crop": null,
+      "original_bytes_preserved": true
     }
   ]
 }

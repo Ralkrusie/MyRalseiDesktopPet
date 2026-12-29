@@ -16,7 +16,7 @@ namespace RalseiPet
             if (flyingHat == null || flyingHat.PixelScale != scale)
             {
                 CloseFlyingHat();
-                flyingHat = new FlyingHat(root, scale);
+                flyingHat = new FlyingHat(root, scale, config.desktopOnly);
             }
             double duration = config.animations[clip].CycleSeconds(config.gameFramesPerSecond);
             double t = Math.Min(1, Math.Max(0, (now - animation.startedAt) / duration));
@@ -46,25 +46,40 @@ namespace RalseiPet
 
     // The original hat is a separate scene object. Its non-activating, click-through
     // window lets it fly above the pet without changing the pet's saved bounds.
-    internal sealed class FlyingHat : Form
+    internal sealed class FlyingHat : ClickThroughSprite
     {
-        readonly Surface surface;
         public readonly int PixelScale;
-        public FlyingHat(string root, int scale)
+        public FlyingHat(string root, int scale, bool desktopOnly) : base(LoadHat(root, scale), desktopOnly)
         {
             PixelScale = scale;
+        }
+        static Surface LoadHat(string root, int scale)
+        {
+            using (Bitmap hat = new Bitmap(Path.Combine(root, "assets", "sprites", "spr_ralsei_hat", "00.png")))
+                return new Surface(hat, scale);
+        }
+    }
+
+    internal class ClickThroughSprite : Form
+    {
+        readonly Surface surface;
+        readonly bool desktopOnly;
+        internal ClickThroughSprite(Surface surface, bool desktopOnly)
+        {
+            this.desktopOnly = desktopOnly;
+            this.surface = surface;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
-            TopMost = true;
+            TopMost = !desktopOnly;
             StartPosition = FormStartPosition.Manual;
             AutoScaleMode = AutoScaleMode.None;
-            using (Bitmap hat = new Bitmap(Path.Combine(root, "assets", "sprites", "spr_ralsei_hat", "00.png")))
-            {
-                ClientSize = new Size(hat.Width * scale, hat.Height * scale);
-                surface = new Surface(hat, scale);
-            }
+            ClientSize = surface.PixelSize;
         }
         protected override bool ShowWithoutActivation { get { return true; } }
+        protected override void WndProc(ref Message m)
+        {
+            if (!desktopOnly || !DesktopLayer.HandleMessage(ref m)) base.WndProc(ref m);
+        }
         protected override CreateParams CreateParams
         {
             get { CreateParams cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x20 | 0x08000000 | 0x80; return cp; }
@@ -84,7 +99,11 @@ namespace RalseiPet
             Location = position;
             surface.Present(Handle, position, alpha);
             shownAlpha = alpha;
-            if (!Visible) Show(owner);
+            if (!Visible)
+            {
+                if (desktopOnly) DesktopLayer.Place(Handle, owner.Handle);
+                Show(owner);
+            }
         }
         protected override void Dispose(bool disposing)
         {

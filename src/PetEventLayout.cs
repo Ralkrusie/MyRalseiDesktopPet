@@ -32,9 +32,12 @@ namespace RalseiPet
             Point logical = LogicalLocation;
             bool mirror = false;
             Point offset = Point.Empty;
-            if (name != null && config.EventFor(name) != null)
+            bool falling = name == "window-fall" || name == "window-splat";
+            if (falling || (name != null && config.EventFor(name) != null))
             {
-                string[] stages = config.actions[name];
+                // Fit the whole fall once horizontally so a wider impact frame
+                // cannot make the pet jump sideways against the work-area edge.
+                string[] stages = falling ? WindowFallClips : config.actions[name];
                 Clip first = config.animations[stages[0]];
                 int pad = first.sceneCanvas ? AssetBank.SceneLeft : 0;
                 int top = first.sceneCanvas ? AssetBank.SceneTop - first.sceneBelow : 0;
@@ -47,7 +50,7 @@ namespace RalseiPet
                     if (!r.IsEmpty) ink = ink.IsEmpty ? r : Rectangle.Union(ink, r);
                 }
                 // A transition can also show the original standing pose.
-                Rectangle idle = assets.BoundsOf(saved.form + "Idle");
+                Rectangle idle = assets.BoundsOf(DisplayForm + "Idle");
                 idle.Offset(pad, top);
                 ink = ink.IsEmpty ? idle : Rectangle.Union(ink, idle);
                 Rectangle work = WorkArea;
@@ -59,7 +62,10 @@ namespace RalseiPet
                 mirror = Math.Abs(mirrorFit) < Math.Abs(normalFit);
                 offset.X = mirror ? (AssetBank.BodyWidth + pad - width) * scale + mirrorFit : -pad * scale + normalFit;
                 int upper = logical.Y + (ink.Top - top) * scale, lower = logical.Y + (ink.Bottom - top) * scale;
-                offset.Y = -top * scale + FitOffset(upper, lower, work.Top, work.Bottom);
+                // Near the monitor top the taller airborne pose may have been
+                // shifted down. The shorter impact must touch the actual ledge.
+                int verticalFit = name == "window-splat" && StandingOnWindow ? 0 : FitOffset(upper, lower, work.Top, work.Bottom);
+                offset.Y = -top * scale + verticalFit;
             }
             if (mirror == eventMirrored && offset == eventOffset) return;
             eventMirrored = mirror;
