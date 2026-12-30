@@ -85,16 +85,5 @@ namespace RalseiPet
                 default: return (rising << 16) | 0x3fff;
             }
         }
-
-        // Coordinates are on the unscaled composited canvas, before event mirroring.
-        // Preserve isolated scarf pixels in the hat-change and walking poses.
-        internal static bool IsScarf(string clip, int frame, int x, int y, int rgb)
-        {
-            if (rgb == 0xff3eb7) return true;
-            if (rgb != 0xf60e97) return false;
-            // The two cheeks in the blush pose share the dark form's scarf ink.
-            return !(clip == "blackBlush" && frame == 0 && y == 21 &&
-                (x == 10 || x == 11 || x == 21 || x == 22));
-        }
     }
 }

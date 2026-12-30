@@ -107,7 +107,7 @@ internal static partial class MovementCheck
     {
         string path = Path.Combine(root, "data", "legacy-scarf.json");
         var replacements = new Dictionary<string, string> {
-            { "#64B5FF", "#5060EB" }, { "#BC91FF", "#A349A4" }, { "#FF647D", "#FF8A90" },
+            { "#64B5FF", "#5060EB" }, { "#BC91FF", "#BA47AE" }, { "#FF647D", "#FF8A90" },
             { "#FFAD58", "#F9784D" }, { "#4BE4C1", "#55FFFF" }, { "length", "length" }
         };
         foreach (var pair in replacements)
@@ -117,13 +117,17 @@ internal static partial class MovementCheck
             Check(loaded.scarfMode == "spring" && loaded.scarfColor == pair.Value,
                 "Legacy spring color " + pair.Key + " loads as " + pair.Value);
         }
+        Json.WriteAtomic(path, new { scarfMode = "timer", scarfColor = "#a349a4" });
+        var purple = PetState.Load(path, scale);
+        Check(purple.scarfColor == "#BA47AE" && purple.scarfMode == "timer",
+            "Existing Purple profiles use Seth's bright coat color without changing mode");
         foreach (string blue in new[] { "#64B5FF", "#5060EB" })
         {
             Json.WriteAtomic(path, new { scarfMode = "plain", scarfElasticColor = blue });
             Check(PetState.Load(path, scale).scarfColor == "auto", "An unused legacy blue keeps the plain scarf automatic");
         }
         Json.WriteAtomic(path, new { scarfMode = "timer", scarfElasticColor = "#BC91FF" });
-        Check(PetState.Load(path, scale).scarfColor == "#A349A4", "An explicit legacy color survives outside spring mode");
+        Check(PetState.Load(path, scale).scarfColor == "#BA47AE", "An explicit legacy color survives outside spring mode");
         Json.WriteAtomic(path, new { scarfMode = "plain", scarfElasticColor = "length" });
         Check(PetState.Load(path, scale).scarfColor == "length", "A stored length gradient survives outside spring mode");
         Json.WriteAtomic(path, new { scarfMode = "spring", scarfElasticColor = "length", rainbowScarf = true });
@@ -148,7 +152,7 @@ internal static partial class MovementCheck
         palette.ShowDropDown();
         var choices = palette.DropDownItems.OfType<ToolStripMenuItem>().ToArray();
         string[] names = { "Blue", "Aqua", "Purple", "Green", "Orange", "Yellow", "Pink", "Gold" };
-        string[] colors = { "auto", "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44",
+        string[] colors = { "auto", "#5060EB", "#55FFFF", "#BA47AE", "#A4F85F", "#F9784D", "#FFFF44",
             "#FF8A90", "#FEE502", "length", "rainbow", "omega" };
         Check(choices.Select(row => (string)row.Tag).SequenceEqual(colors) &&
             choices.All(row => row.Available && row.Enabled && !row.HasDropDownItems && row.Checked == ((string)row.Tag == selected)) &&
@@ -238,15 +242,116 @@ internal static partial class MovementCheck
         for (int i = 0; i < 24; i++) FleetAction(pet, "PresentIdleFrame", "blackBlush", 0, true);
         Check(output == Read<object>("displayedSurface") && cache.Count == frames,
             "Repeated poses do not add color variants to the shared cache");
-        var scene = Read<PetConfig>("config").events.First(e => e.form == "white");
-        FleetAction(pet, "PlayAction", scene.action);
-        Check(Read<string>("action") == scene.action && Read<int>("shownRainbowColor") == -1 &&
-            Read<object>("displayedSurface") == cache[Pose], "Scene playback bypasses the tint layer");
-        FleetAction(pet, "StopManualAnimation");
-        Check(Read<int>("shownRainbowColor") >= 0, "The pet returns to rainbow after a scene");
+        CheckSceneScarves(art);
         ChooseScarfColor("auto");
         Until(() => Read<object>("rainbowLayer") == null && Read<object>("displayedSurface") == cache[Pose],
             "Choosing automatic releases the private frame and restores the shared pose");
+    }
+
+    // Compare the OBS image of the actual layered window with the untouched
+    // source. A mirrored scene must use the same source pixels in reverse.
+    static void CheckSceneInk(AssetBank art, string clip, int frame, int expected, int preserved, bool mirror = false)
+    {
+        var original = art.Get(clip, frame);
+        FleetAction(pet, "PresentFrame", clip, frame, true, 16);
+        int changed = 0, pink = 0;
+        bool exact = true;
+        using (Bitmap painted = ScarfImage())
+        for (int y = 0; y < original.Height; y++)
+        for (int x = 0; x < original.Width; x++)
+        {
+            Color before = original.GetPixel(x, y);
+            Color after = painted.GetPixel((mirror ? original.Width - 1 - x : x) * scale, y * scale);
+            int originalRgb = before.ToArgb() & 0xffffff;
+            if (before.A == 0 && after.A == 0) continue;
+            if (after.ToArgb() == before.ToArgb())
+            {
+                if (originalRgb == 0xff3eb7 || originalRgb == 0xf60e97) pink++;
+                continue;
+            }
+            changed++;
+            int dye = originalRgb == 0xca3eb7 ? 0x43caca : 0x55ffff;
+            exact &= before.A == after.A && (after.ToArgb() & 0xffffff) == dye &&
+                (originalRgb == 0xff3eb7 || originalRgb == 0xf60e97 || originalRgb == 0xff3e8e || originalRgb == 0xca3eb7);
+        }
+        Check(exact && changed == expected && pink == preserved,
+            clip + ":" + frame + (mirror ? " mirrored" : "") + " paints " + expected + " cloth pixels and preserves " +
+            preserved + " unrelated pink pixels (saw " + changed + " and " + pink + ")");
+    }
+
+    static void CheckSceneScarves(AssetBank art)
+    {
+        var cache = Read<IDictionary>("surfaces");
+        FleetAction(pet, "PlayAction", "pourTea");
+        Until(() => Read<string>("action") == "pourTea" && !Pose.Contains(":mix"), "The tea scene reaches a full pose");
+        int phase = Read<int>("shownRainbowColor");
+        Until(() => Read<int>("shownRainbowColor") != phase && Read<string>("action") == "pourTea",
+            "A running scene continues the pet's rainbow clock", 1000);
+        Check(Read<int>("shownRainbowColor") >= 0 && Read<object>("displayedSurface") != cache[Pose],
+            "Scene playback uses private cloth colors on the shared base frame");
+        FleetAction(pet, "StopManualAnimation");
+        ChooseScarfColor("#55FFFF");
+        CheckSceneInk(art, "lullabyNotes", 0, 58, 19);
+        CheckSceneInk(art, "lullabyNotes", 1, 60, 19);
+        CheckSceneInk(art, "lullabyNotes", 2, 58, 19);
+        CheckSceneInk(art, "e1PracticeHugHug", 2, 24, 2);
+        CheckSceneInk(art, "e4GroupHugNuzzle", 0, 13, 0);
+        CheckSceneInk(art, "e3PanStep", 0, 29, 0);
+        CheckSceneInk(art, "e3CoolChat", 0, 20, 6);
+        CheckSceneInk(art, "e3Channel1", 0, 20, 6);
+        CheckSceneInk(art, "e3Channel2", 0, 31, 0);
+        CheckSceneInk(art, "e5FlowerbedWakeSleep", 0, 29, 14);
+        CheckSceneInk(art, "e5DressSpinSpin", 0, 0, 0);
+        foreach (string id in new[] { "e5LovelyBoyAt25", "e5LovelyBoyAt85" })
+        {
+            FleetAction(pet, "PresentFrame", id, 0, true, 16);
+            Bitmap source = art.Get(id, 0);
+            using (Bitmap output = ScarfImage())
+            {
+                bool alpha = true;
+                var shades = new HashSet<int>();
+                for (int y = 0; y < source.Height; ++y)
+                for (int x = 0; x < source.Width; ++x)
+                {
+                    Color a = source.GetPixel(x, y), b = output.GetPixel(x * scale, y * scale);
+                    alpha &= a.A == b.A;
+                    if (a.A == 255 && a.R > a.G && b.G > b.R) shades.Add(b.ToArgb());
+                }
+                Check(alpha && shades.Count > 12, id + " keeps the plush shading and composited spotlight alpha");
+            }
+        }
+        var mirrored = typeof(PetWindow).GetField("eventMirrored", BindingFlags.Instance | BindingFlags.NonPublic);
+        mirrored.SetValue(pet, true);
+        try { CheckSceneInk(art, "lullabyNotes", 1, 60, 19, true); }
+        finally { mirrored.SetValue(pet, false); }
+
+        var clip = Read<PetConfig>("config").animations["teaReachCup"];
+        using (var idle = (Bitmap)art.Get("whiteIdle", 0).Clone())
+        using (var tea = (Bitmap)art.Get("teaReachCup", 0).Clone())
+        {
+            foreach (var image in new[] { idle, tea })
+            for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+                if (image.GetPixel(x, y).ToArgb() == unchecked((int)0xffff3eb7))
+                    image.SetPixel(x, y, Color.FromArgb(85, 255, 255));
+            foreach (int mix in new[] { 0, 8, 15 })
+            {
+                FleetAction(pet, "PresentFrame", "teaReachCup", 0, true, mix);
+                using (Bitmap reference = AssetBank.BlendScene(idle, tea, mix, clip.sceneBelow))
+                {
+                    // Compare the actual premultiplied DIB before a PNG decoder
+                    // unpremultiplies and rounds translucent edge colors.
+                    byte[] expected = AssetBank.ScalePixels(reference, scale);
+                    byte[] pixels = new byte[expected.Length];
+                    object surface = Read<object>("displayedSurface");
+                    var bits = surface.GetType().GetField("bits", BindingFlags.Instance | BindingFlags.NonPublic);
+                    System.Runtime.InteropServices.Marshal.Copy((IntPtr)bits.GetValue(surface), pixels, 0, pixels.Length);
+                    Check(expected.SequenceEqual(pixels) && cache.Keys.Cast<string>().Count(key => key.Contains(":mix")) == 1,
+                        "The transition at " + mix + "/16 blends both colored poses in a single cache slot");
+                }
+            }
+        }
+        FleetAction(pet, "PresentIdleFrame", "whiteIdle", 0, true);
     }
 
     static Point? ScarfDecoration(bool rim)
@@ -419,8 +524,8 @@ internal static partial class MovementCheck
         CheckRainbowMotion("A rainbow spring");
         CheckOmegaStretch(host);
         CheckSpringGradient(host);
-        ChooseScarfColor("#A349A4");
-        CheckScarfInk(0xa349a4, "Selecting Purple replaces the spring length gradient");
+        ChooseScarfColor("#BA47AE");
+        CheckScarfInk(0xba47ae, "Selecting Purple replaces the spring length gradient");
         ClickRow(WindowPinOption());
         Until(() => !HostPinned(host) && !Outlined && OnWindow, "Removing a pin clears only the highlight");
     }
@@ -482,14 +587,16 @@ internal static partial class MovementCheck
             pet.Capture = false;
             host.Top = top;
         }
-        Until(() => ScarfFeet.Y == top + 38 * scale && Extension == 0, "Omega can return to its folded length");
+        // Extension also crosses zero between bounces. The next check needs
+        // the settled state, regardless of the machine's timer granularity.
+        Until(() => ScarfFeet.Y == top + 38 * scale && Extension == 0 && Read<double>("springRows") == 0,
+            "Omega can return to its folded length");
     }
 
     static void CheckSpringGradient(Form host)
     {
         ChooseScarfColor("length");
         Check(State.scarfColor == "length", "Selecting the length gradient replaces rainbow");
-        Pump(230);
         CheckScarfInk(0xff3eb7, "A folded gradient spring stays pink");
         int top = host.Top;
         host.Top = work.Bottom - 120 * scale;
@@ -560,7 +667,7 @@ internal static partial class MovementCheck
             bool lightInk = lightGray == area && light > 0 && gray == 0;
             bool darkInk = gray == area && dark > 0 && lightGray == 0;
             string color = Profile(pet).scarfColor;
-            Check((color == "#A349A4" ? lightInk : color == "rainbow" ? lightInk || darkInk : darkInk) &&
+            Check((color == "#BA47AE" ? lightInk : color == "rainbow" ? lightInk || darkInk : darkInk) &&
                 ribbon == 0, reason);
         }
     }
@@ -678,10 +785,10 @@ internal static partial class MovementCheck
     static void CheckScarfCountdown(Form host)
     {
         ClickRow(ScarfRow("scarfTimer"));
-        Check(State.scarfMode == "timer" && State.scarfColor == "#A349A4" && !Counting,
+        Check(State.scarfMode == "timer" && State.scarfColor == "#BA47AE" && !Counting,
             "Selecting a timer scarf preserves Purple without starting a timer");
-        CheckScarfPalette("#A349A4");
-        CheckScarfInk(0xa349a4, "The previously selected spring color carries over to an idle timer scarf");
+        CheckScarfPalette("#BA47AE");
+        CheckScarfInk(0xba47ae, "The previously selected spring color carries over to an idle timer scarf");
         ChooseScarfColor("rainbow");
         CheckRainbowMotion("An idle timer scarf");
         Point preview = BeginPull(0, 20 * scale);
@@ -702,7 +809,7 @@ internal static partial class MovementCheck
         CheckWovenTime("Omega keeps the digits and colon intact");
         using (var image = ScarfImage())
             image.Save(Path.ChangeExtension(scarfReport, ".omega-timer.png"), System.Drawing.Imaging.ImageFormat.Png);
-        ChooseScarfColor("#A349A4");
+        ChooseScarfColor("#BA47AE");
         CheckWovenTime("Purple uses light lettering on the dark cloth");
         Until(() => Counting && Deadline == originalDeadline &&
             Read<string>("shownScarfLabel") == Preference<string>(pet, "ScarfTimerStatus"),

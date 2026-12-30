@@ -61,7 +61,7 @@
 
 每次抽选使用当前形态可播放的收藏，默认避开最近播放的一项。有多个候选时等概率抽选。修改收藏后下一次抽选即生效。收藏、每只桌宠的围巾偏好（模式 `scarfMode` 和颜色 `scarfColor`）及窗口开关保存在用户目录的 `state.json` 和 `companions.json` 中。开机自启读取当前系统的注册状态，不随配置文件复制。部分选项按[平台支持情况](cross-platform.md#平台差异)显示。
 
-`scarfColor` 默认使用 `auto`，保留日常原色、弹性 Blue 和柔性计时渐变。`length` 让弹性围巾随长度变色。八种固定色为 Blue `#5060EB`、Aqua `#55FFFF`、Purple `#A349A4`、Green `#A4F85F`、Orange `#F9784D`、Yellow `#FFFF44`、Pink `#FF8A90` 和 Gold `#FEE502`。`rainbow` 表示炫彩，`omega` 表示 Omega 炫彩，悬挂时，斜向色带随围巾拉长而展开，同一种颜色最多出现两段。固定色和两种炫彩适用于所有非场景动画，也会覆盖拉伸和计时渐变。
+`scarfColor` 默认使用 `auto`，保留日常原色、弹性 Blue 和柔性计时渐变。`length` 让弹性围巾随长度变色。八种固定色为 Blue `#5060EB`、Aqua `#55FFFF`、Purple `#BA47AE`、Green `#A4F85F`、Orange `#F9784D`、Yellow `#FFFF44`、Pink `#FF8A90` 和 Gold `#FEE502`。`rainbow` 表示炫彩，`omega` 表示 Omega 炫彩，悬挂时，斜向色带随围巾拉长而展开，同一种颜色最多出现两段。固定色和两种炫彩适用于日常动作、场景动画和图鉴预览，也会覆盖拉伸和计时渐变。
 
 旧存档若没有 `scarfColor`，先检查 `rainbowScarf` 是否开启，再沿用 `scarfElasticColor`。非弹性模式下的旧默认蓝色按 `auto` 处理。保存时只写新颜色字段。
 

@@ -35,7 +35,7 @@ internal sealed partial class PetView
     {
         if (gallery == null)
         {
-            gallery = new AnimationGallery(config, sprites, State.favoriteAnimations, History, RequestScene, ToggleFavorite);
+            gallery = new AnimationGallery(config, sprites, State, History, RequestScene, ToggleFavorite, () => Now);
             gallery.Closed += (_, _) => gallery = null;
             gallery.Show();
         }

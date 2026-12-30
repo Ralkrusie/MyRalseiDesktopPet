@@ -67,7 +67,7 @@ internal sealed partial class PetView
             choice.Icon = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Background = ScarfSwatch(color) };
             return choice;
         }).ToArray();
-        return Shortcut(Group("围巾颜色", choices), Key.C, "只改变这只桌宠的围巾。固定色和炫彩也会覆盖计时配色，场景动画保留原色。");
+        return Shortcut(Group("围巾颜色", choices), Key.C, "固定色和炫彩也会用在这只桌宠的场景动画和图鉴预览中，并覆盖计时配色。");
     }
 
     string ScarfCaption => SettingsWindow.ScarfPage + "  ·  " + (TimerText.Length != 0 ? TimerText :

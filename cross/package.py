@@ -19,6 +19,7 @@ PROJECT = HERE / "Desktop" / "Ralsei.Desktop.csproj"
 OUTPUT = HERE / "out"
 RUNTIMES = ("win-x64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64")
 APPHOST = "Ralsei.Desktop"
+UPDATES = HERE.parent / "docs" / "updates.txt"
 NOTICES = ("LICENSE", "ASSETS_NOTICE.md", "THIRD_PARTY_NOTICES.md")
 
 
@@ -47,6 +48,8 @@ def zip_windows(app: Path, archive: Path) -> None:
     # Keep notices outside the single-file executable so they are readable offline.
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as bundle:
         bundle.write(app / (APPHOST + ".exe"), "Ralsei/Ralsei.exe")
+        notes = UPDATES.read_text(encoding="utf-8-sig")
+        bundle.writestr("Ralsei/更新说明.txt", notes.replace("\n", "\r\n").encode("utf-8-sig"))
         for name in ("pet.config.json", *NOTICES):
             bundle.write(app / name, f"Ralsei/{name}")
         for folder in ("assets", "licenses"):
@@ -120,6 +123,8 @@ def file_mode(name: str) -> int:
 def zip_mac(app: Path, archive: Path) -> None:
     # Explicit Unix metadata preserves executable bits even on a Windows host.
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+        # Keep the notes beside the app, outside its code signature.
+        bundle.write(UPDATES, "更新说明.txt")
         for path in sorted(app.rglob("*")):
             if path.is_file():
                 entry = zipfile.ZipInfo.from_file(path, path.relative_to(app.parent).as_posix(),
@@ -138,6 +143,7 @@ def tar_linux(app: Path, archive: Path) -> None:
 
     with tarfile.open(archive, "w:gz", compresslevel=6) as bundle:
         bundle.add(app, arcname=app.name, filter=metadata)
+        bundle.add(UPDATES, arcname=f"{app.name}/更新说明.txt", filter=metadata)
 
 
 def package(runtime: str, no_restore: bool) -> None:

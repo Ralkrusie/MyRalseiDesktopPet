@@ -11,6 +11,7 @@
     <Compile Include="../../src/Interaction.cs" Link="Interaction.cs" />
     <Compile Include="../../src/MenuKey.cs" Link="MenuKey.cs" />
     <Compile Include="../../src/Model.cs" Link="Model.cs" />
+    <Compile Include="../../src/ScarfPixel.cs" Link="ScarfPixel.cs" />
     <Compile Include="../../src/ScarfMotion.cs" Link="ScarfMotion.cs" />
     <Compile Include="../../src/RainbowScarf.cs" Link="RainbowScarf.cs" />
     <Compile Include="../../src/RecoveryLayout.cs" Link="RecoveryLayout.cs" />

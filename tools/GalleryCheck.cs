@@ -26,7 +26,9 @@ internal static partial class MovementCheck
             return true;
         };
         var type = typeof(PetWindow).Assembly.GetType("RalseiPet.AnimationFinder", true);
-        var settings = new object[] { config, "white", favorites, toggle, assets, recent, "伙伴7" };
+        int paint = 0x55ffff;
+        Func<int> scarfPaint = () => paint;
+        var settings = new object[] { config, "white", favorites, toggle, assets, recent, "伙伴7", scarfPaint };
         string statePath = Path.Combine(root, "data", "state.json");
         string original = File.ReadAllText(statePath);
         Point feet = Feet;
@@ -63,6 +65,29 @@ internal static partial class MovementCheck
             var entries = (System.Collections.IDictionary)type.GetField("entries", flags).GetValue(form);
             int posters = entries.Values.Cast<object>().Count(e => e.GetType().GetField("poster", flags).GetValue(e) != null);
             Check(posters > 0 && posters < entries.Count, "Only visible rows request thumbnails");
+            var noScarf = new HashSet<string>();
+            foreach (PetEvent scene in list.Items.Cast<ListViewItem>().Select(row => (PetEvent)row.Tag))
+            {
+                object entry = entries[scene.action];
+                var render = entry.GetType().GetMethod("Frame", flags);
+                bool dyed = false;
+                foreach (string clip in config.actions[scene.action].Distinct())
+                {
+                    var segment = config.animations[clip];
+                    for (int i = 0; i < segment.frames.Length; i++)
+                    {
+                        var sample = new AnimationSample { clip = clip, sequenceIndex = i };
+                        var args = new object[] { sample, 16, paint, false };
+                        Bitmap image = (Bitmap)render.Invoke(entry, args);
+                        bool borrowed = image == assets.Get(clip, segment.ImageIndex(i));
+                        if (borrowed == (bool)args[3]) throw new Exception("Incorrect preview ownership for " + clip);
+                        if (!borrowed) { image.Dispose(); dyed = true; }
+                    }
+                }
+                if (!dyed) noScarf.Add(scene.action);
+            }
+            Check(noScarf.SetEquals(new[] { "e3RockEncore", "e3Vocal", "e3WestRide", "e5DressSpin", "e5CourtPsychic" }),
+                "Every gallery entry with visible cloth gets a private preview, and all five other costumes stay unchanged");
             filter.SelectedIndex = 2;
             Check(ids().Length == 11 && ids().All(id => config.MenuAnimationFor(id).form == "black"),
                 "Black form filter includes all hat scenes");
@@ -85,12 +110,28 @@ internal static partial class MovementCheck
             query.Text = "蹭鼻子";
             Check(ids().Length == 2, "Search keeps existing aliases");
             query.Text = "b9";
+            Func<int, int> pixels = color => {
+                Bitmap image = (Bitmap)field("frame");
+                int count = 0;
+                for (int y = 0; y < image.Height; y++)
+                for (int x = 0; x < image.Width; x++)
+                    if (image.GetPixel(x, y).ToArgb() == (unchecked((int)0xff000000) | color)) count++;
+                return count;
+            };
+            Check(pixels(paint) > 0 && pixels(0xff3eb7) == 0, "The preview uses the selected pet's scarf");
+            paint = 0x5060eb;
+            preview.GetType().GetMethod("Sample", flags).Invoke(preview, null);
+            Check(pixels(paint) > 0 && pixels(0x55ffff) == 0, "A new color refreshes the same animation pose");
+            paint = -1;
+            preview.GetType().GetMethod("OnClick", flags).Invoke(preview, new object[] { EventArgs.Empty });
+            Check(pixels(0xff3eb7) > 0 && pixels(0x5060eb) == 0, "Original shared preview frames are intact");
             Check(ids().Single() == "wave" && clock.IsRunning && timer.Enabled, "Menu codes start only the selected preview");
             var first = field("frame");
             Pump(310);
             Check(field("frame") != first && clock.ElapsedMilliseconds >= 300, "The preview advances through actual frames");
             preview.GetType().GetMethod("OnClick", flags).Invoke(preview, new object[] { EventArgs.Empty });
             Check(clock.ElapsedMilliseconds < 150 && field("frame") == first, "Clicking the preview restarts from the first pose");
+            paint = 0x55ffff;
             query.Text = "黑羊 摇篮曲";
             var timeline = new ActionPlayback(config, config.actions["lullaby"], new Random(0), 0, actionId: "lullaby");
             Check(ids().Single() == "lullaby" && play.Enabled && control("transition").Text.Contains("恢复白羊") &&

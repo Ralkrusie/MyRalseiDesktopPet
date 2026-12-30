@@ -427,7 +427,7 @@ namespace RalseiPet
             "默认", "Blue", "Aqua", "Purple", "Green", "Orange", "Yellow", "Pink", "Gold", "按长度渐变", "炫彩", "Omega 炫彩"
         };
         internal static readonly string[] ScarfColors = {
-            AutoColor, "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502",
+            AutoColor, "#5060EB", "#55FFFF", "#BA47AE", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502",
             LengthGradient, RainbowColor, OmegaColor
         };
         static string NormalizeScarfColor(string value)
@@ -436,7 +436,8 @@ namespace RalseiPet
             switch ((value ?? "").ToUpperInvariant())
             {
                 case "#64B5FF": return "#5060EB";
-                case "#BC91FF": return "#A349A4";
+                case "#BC91FF":
+                case "#A349A4": return "#BA47AE";
                 case "#FF647D": return "#FF8A90";
                 case "#FFAD58": return "#F9784D";
                 case "#4BE4C1": return "#55FFFF";
@@ -576,6 +577,16 @@ namespace RalseiPet
         public const int SceneWidth = 160, SceneHeight = 104, SceneLeft = 48, SceneTop = 56;
         public static string Key(string action, int frame) { return action + ":" + frame; }
 
+        internal static Color Over(Color color, Color back)
+        {
+            if (color.A == 255 || back.A == 0) return color;
+            int frontWeight = color.A * 255, backWeight = back.A * (255 - color.A), total = frontWeight + backWeight;
+            return Color.FromArgb((total + 127) / 255,
+                (color.R * frontWeight + back.R * backWeight + total / 2) / total,
+                (color.G * frontWeight + back.G * backWeight + total / 2) / total,
+                (color.B * frontWeight + back.B * backWeight + total / 2) / total);
+        }
+
 #if !NET
         static int WallOffset(Bitmap source, bool mirror, bool leftWall)
         {
@@ -618,6 +629,7 @@ namespace RalseiPet
             try
             {
                 LoadLongPose(root, config.animations["windowHangRight"]);
+                var scarf = new ScarfPixel.Builder();
                 foreach (KeyValuePair<string, Clip> pair in config.animations)
                 {
                     Clip clip = pair.Value;
@@ -644,7 +656,8 @@ namespace RalseiPet
                             int dy = top + 2 - meta.origin[1] + clip.offsetY;
                             try
                             {
-                                DrawProps(canvas, root, key, clip, sequence, true, left, top);
+                                scarf.Begin(left, top);
+                                DrawProps(canvas, root, key, clip, sequence, true, left, top, scarf);
                                 for (int y = 0; y < source.Height; y++)
                                     for (int x = 0; x < source.Width; x++)
                                     {
@@ -653,9 +666,10 @@ namespace RalseiPet
                                         int tx = dx + (clip.mirrorX ? source.Width - 1 - x : x);
                                         if (tx < 0 || dy + y < 0 || tx >= canvas.Width || dy + y >= canvas.Height)
                                             throw new InvalidDataException("素材超出画布：" + key);
-                                        CompositePixel(canvas, tx, dy + y, pixel);
+                                        CompositePixel(canvas, tx, dy + y, pixel, scarf, clip.sprite, x, y);
                                     }
-                                DrawProps(canvas, root, key, clip, sequence, false, left, top);
+                                DrawProps(canvas, root, key, clip, sequence, false, left, top, scarf);
+                                scarfMasks.Add(canvas, scarf.Finish());
                                 Rectangle ink = InkBounds(canvas);
                                 if (!ink.IsEmpty) bounds = bounds.IsEmpty ? ink : Rectangle.Union(bounds, ink);
                                 bitmaps.Add(key, canvas);
@@ -682,25 +696,23 @@ namespace RalseiPet
                 return head;
             }
         }
-        static void CompositePixel(Bitmap canvas, int x, int y, Color color)
+        static void CompositePixel(Bitmap canvas, int x, int y, Color color,
+            ScarfPixel.Builder scarf = null, string sprite = null, int sourceX = 0, int sourceY = 0)
         {
-            if (color.A != 255)
-            {
-                Color back = canvas.GetPixel(x, y);
-                int frontWeight = color.A * 255, backWeight = back.A * (255 - color.A), total = frontWeight + backWeight;
-                color = Color.FromArgb((total + 127) / 255,
-                    (color.R * frontWeight + back.R * backWeight + total / 2) / total,
-                    (color.G * frontWeight + back.G * backWeight + total / 2) / total,
-                    (color.B * frontWeight + back.B * backWeight + total / 2) / total);
-            }
-            canvas.SetPixel(x, y, color);
+            Color back = color.A == 255 ? Color.Empty : canvas.GetPixel(x, y);
+            if (scarf != null) scarf.Draw(sprite, sourceX, sourceY, color, x, y, back);
+            canvas.SetPixel(x, y, Over(color, back));
         }
-        static void DrawProps(Bitmap canvas, string root, string key, Clip clip, int sequence, bool behind, int left, int top)
+        static void DrawProps(Bitmap canvas, string root, string key, Clip clip, int sequence, bool behind, int left, int top,
+            ScarfPixel.Builder scarf = null)
         {
             if (clip.props == null) return;
             foreach (Prop prop in clip.props)
             {
                 if (prop.behind != behind) continue;
+                // Group hugs and hanging poses draw Ralsei's body in separate layers.
+                string cloth = prop.sprite == "spr_ralsei_nuzzle" ||
+                    prop.sprite.StartsWith("spr_plat_ralsei_hanging_", StringComparison.Ordinal) ? prop.sprite : null;
                 string dir = Path.Combine(root, "assets", "sprites", prop.sprite);
                 SpriteMetadata meta = Json.Read<SpriteMetadata>(Path.Combine(dir, "metadata.json"));
                 PetConfig.Require(meta.origin != null && meta.origin.Length == 2, "道具缺少原点。");
@@ -721,7 +733,7 @@ namespace RalseiPet
                         for (int row = ty; row < ty + prop.repeatRows; row++)
                         {
                             PetConfig.Require(behind || clip.sceneCanvas || canvas.GetPixel(tx, row).A == 0, "道具遮挡角色：" + key);
-                            CompositePixel(canvas, tx, row, color);
+                            CompositePixel(canvas, tx, row, color, scarf, cloth, x, y);
                         }
                     }
                 }
@@ -777,6 +789,7 @@ namespace RalseiPet
             if (longKnot != null) longKnot.Dispose();
             foreach (Bitmap b in bitmaps.Values) b.Dispose();
             bitmaps.Clear();
+            scarfMasks.Clear();
         }
 #endif
     }

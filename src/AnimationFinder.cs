@@ -30,7 +30,8 @@ namespace RalseiPet
         readonly CheckBox soundOnly = FilterBox("soundOnly", "有音效");
         readonly CheckBox recentOnly = FilterBox("recentOnly", "最近播放");
         readonly GalleryList results = new GalleryList();
-        readonly GalleryPreview preview = new GalleryPreview();
+        readonly GalleryPreview preview;
+        readonly int posterPaint;
         readonly Label hint = new Label { Name = "hint", ForeColor = Muted, AutoSize = true, Anchor = AnchorStyles.Left };
         readonly Label title = InfoLabel("sceneName", Ink);
         readonly Label details = InfoLabel("sceneDetails", Accent);
@@ -49,8 +50,11 @@ namespace RalseiPet
         internal string ActionId { get; private set; }
 
         internal AnimationFinder(PetConfig config, string form, List<string> favorites, Func<string, bool> toggleFavorite,
-            AssetBank assets, IList<string> recent, string companionName)
+            AssetBank assets, IList<string> recent, string companionName, Func<int> scarfPaint)
         {
+            // Thumbnails share a snapshot. Only the live preview needs a clock.
+            posterPaint = scarfPaint();
+            preview = new GalleryPreview(scarfPaint);
             this.form = form;
             this.favorites = favorites;
             this.recent = recent;
@@ -250,7 +254,7 @@ namespace RalseiPet
                 e.Graphics.FillRectangle(brush, r);
             if (e.Item.Selected)
                 using (var brush = new SolidBrush(Accent)) e.Graphics.FillRectangle(brush, r.Left, r.Top, D(3), r.Height);
-            entries[scene.action].DrawPoster(e.Graphics, new Rectangle(r.Left + D(8), r.Top + D(6), D(64), r.Height - D(12)));
+            entries[scene.action].DrawPoster(e.Graphics, new Rectangle(r.Left + D(8), r.Top + D(6), D(64), r.Height - D(12)), posterPaint);
             int left = r.Left + D(80), star = favorites.Contains(scene.action) ? D(32) : 0;
             int width = Math.Max(1, r.Right - left - star - D(6));
             const TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter;

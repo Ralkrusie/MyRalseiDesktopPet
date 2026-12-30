@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -16,7 +15,8 @@ internal sealed class SpriteFrame : IDisposable
 {
     readonly SKColor[] pixels;
     WriteableBitmap bitmap;
-    int[] scarfPixels;
+    internal readonly record struct ScarfSample(int Index, ScarfPixel Scene, ScarfPixel Idle = default, int Mix = 16);
+    internal readonly ScarfSample[] Scarf;
     int sourceId, tint;
     readonly Func<int, int, bool> hit;
     static int nextId;
@@ -36,12 +36,14 @@ internal sealed class SpriteFrame : IDisposable
         return png = Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length);
     }
 
-    internal SpriteFrame(int width, int height, SKColor[] pixels, Func<int, int, bool> hit = null)
+    internal SpriteFrame(int width, int height, SKColor[] pixels, Func<int, int, bool> hit = null,
+        ScarfSample[] scarf = null)
     {
         Width = width;
         Height = height;
         this.hit = hit;
         this.pixels = pixels;
+        Scarf = scarf;
         Ink = Bounds(pixels, width);
     }
 
@@ -68,28 +70,18 @@ internal sealed class SpriteFrame : IDisposable
 
     internal int[] Argb() => Array.ConvertAll(pixels, c => unchecked((int)(uint)c));
 
-    // The fall and impact use scene-sized padding around the logical canvas.
     internal SpriteFrame TintScarf(int paint)
     {
         SpriteFrame result = null;
-        PaintScarf(default, paint, ref result, Width == AssetBank.SceneWidth ? -AssetBank.SceneLeft : 0,
-            Height == AssetBank.SceneHeight ? -AssetBank.SceneTop : 0);
+        PaintScarf(paint, ref result);
         return result ?? new SpriteFrame(Width, Height, (SKColor[])pixels.Clone());
     }
 
-    // The shared frame only remembers the matching source pixels. Each pet
-    // reuses one private output, even when cycling through all hues or poses.
-    internal SpriteFrame PaintScarf(Pose pose, int paint, ref SpriteFrame output, int offsetX = 0, int offsetY = 0, bool hanging = false)
+    // Only source frames store the sparse mask. A pet or gallery owns one
+    // reusable output regardless of the number of colors and phases shown.
+    internal SpriteFrame PaintScarf(int paint, ref SpriteFrame output, bool knot = false)
     {
-        if (scarfPixels == null)
-        {
-            var indices = new List<int>();
-            for (int i = 0; i < pixels.Length; i++)
-                if (pixels[i].Alpha != 0 && RainbowScarf.IsScarf(pose.Clip, pose.Image, i % Width, i / Width,
-                    (int)((uint)pixels[i] & 0xffffff))) indices.Add(i);
-            scarfPixels = indices.ToArray();
-        }
-        if (scarfPixels.Length == 0) return this;
+        if (paint < 0 || Scarf == null || Scarf.Length == 0) return this;
         if (output?.sourceId == Id && output.tint == paint) return output;
         if (output == null || output.Width != Width || output.Height != Height)
         {
@@ -107,11 +99,14 @@ internal sealed class SpriteFrame : IDisposable
             output.Id = System.Threading.Interlocked.Increment(ref nextId);
             output.png = null;
         }
-        foreach (int i in scarfPixels)
+        foreach (var dot in Scarf)
         {
-            int x = i % Width + offsetX, y = i / Width + offsetY;
-            int rgb = hanging ? RainbowScarf.HangingPigment(paint, x, y, 1, 0) : RainbowScarf.Pigment(paint, x, y);
-            output.pixels[i] = new SKColor(((uint)pixels[i] & 0xff000000) | (uint)rgb);
+            int ink = knot ? RainbowScarf.HangingPigment(paint, dot.Scene.X, dot.Scene.Y, 1, 0) : paint;
+            var color = new SKColor((uint)dot.Scene.Dye(ink).ToArgb());
+            if (knot) color = color.WithAlpha(pixels[dot.Index].Alpha);
+            if (dot.Mix != 16)
+                color = SpriteBank.Fade(new SKColor((uint)dot.Idle.Dye(paint).ToArgb()), color, dot.Mix);
+            output.pixels[dot.Index] = color;
         }
         output.sourceId = Id;
         output.tint = paint;

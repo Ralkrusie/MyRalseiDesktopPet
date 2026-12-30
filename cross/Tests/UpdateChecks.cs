@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -10,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SkiaSharp;
 using static RalseiPet.WindowSupport;
 
 namespace RalseiPet;
@@ -131,9 +133,10 @@ internal static class UpdateChecks
         Check(extra != null, "Frame cache stalled under simultaneous gallery and pet previews");
         foreach (var frame in held) --frame.Viewers;
         string played = null;
-        var favorite = new List<string>();
-        var gallery = new AnimationGallery(config, bank, favorite, history, id => played = id,
-            id => { if (!favorite.Remove(id)) favorite.Add(id); });
+        var favorite = state.favoriteAnimations;
+        state.scarfColor = "#55FFFF";
+        var gallery = new AnimationGallery(config, bank, state, history, id => played = id,
+            id => { if (!favorite.Remove(id)) favorite.Add(id); }, () => 0);
         try
         {
             gallery.Show();
@@ -141,6 +144,24 @@ internal static class UpdateChecks
             T Field<T>(string key) where T : Control => gallery.GetVisualDescendants().OfType<T>().Single(c => c.Name == key);
             var results = Field<ListBox>("results");
             Check(results.ItemCount == 68 && Field<Image>("preview").Source != null, "Gallery preview");
+            static bool HasDye(Image image, int rgb)
+            {
+                using var pixels = ((Avalonia.Media.Imaging.WriteableBitmap)image.Source).Lock();
+                for (int y = 0; y < pixels.Size.Height; y++)
+                    for (int x = 0; x < pixels.Size.Width; x++)
+                        if (Marshal.ReadInt32(pixels.Address, y * pixels.RowBytes + 4 * x) == (rgb | (255 << 24))) return true;
+                return false;
+            }
+            Field<TextBox>("query").Text = "pourTea";
+            Dispatcher.UIThread.RunJobs();
+            var row = (ListBoxItem)results.SelectedItem;
+            var poster = ((Grid)row.Content).Children.OfType<Image>().Single();
+            Check(HasDye(Field<Image>("preview"), 0x55ffff) && HasDye(poster, 0x55ffff),
+                "Gallery preview and poster should use their pet's scarf");
+            state.scarfColor = "#BA47AE";
+            Field<TextBox>("query").Text = "B9";
+            Dispatcher.UIThread.RunJobs();
+            Check(HasDye(Field<Image>("preview"), 0xba47ae), "The open gallery ignored the new scarf color");
             Field<TextBox>("query").Text = "蹭鼻子";
             Dispatcher.UIThread.RunJobs();
             Check(results.ItemCount == 2, "Gallery aliases");
@@ -164,13 +185,20 @@ internal static class UpdateChecks
     static void Rainbow(string root, PetConfig config)
     {
         Check(new PetState().scarfColor == PetState.AutoColor && PetState.ScarfColors.SequenceEqual(new[] {
-            "auto", "#5060EB", "#55FFFF", "#A349A4", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502", "length", "rainbow", "omega" }) &&
+            "auto", "#5060EB", "#55FFFF", "#BA47AE", "#A4F85F", "#F9784D", "#FFFF44", "#FF8A90", "#FEE502", "length", "rainbow", "omega" }) &&
             PetState.ScarfColorNames[3] == "Purple" && PetState.ScarfColorNames[8] == "Gold", "Palette or default changed");
         foreach (var (old, index) in new[] { ("#64b5ff", 1), ("#BC91FF", 3), ("#FF647D", 7), ("#FFAD58", 5), ("#4BE4C1", 2) })
         {
             var saved = Json.Decode<PetState>($$"""{"scarfMode":"spring","scarfElasticColor":"{{old}}"}""");
             saved.Normalize(5);
             Check(saved.scarfColor == PetState.ScarfColors[index], "Legacy spring swatch migration " + old);
+        }
+        foreach (var old in new[] { "#a349a4", "#BC91FF" })
+        {
+            var saved = Json.Decode<PetState>($$"""{"scarfMode":"timer","scarfColor":"{{old}}"}""");
+            saved.Normalize(5);
+            Check(saved.scarfMode == "timer" && saved.scarfColor == "#BA47AE" &&
+                JsonSerializer.Serialize(saved).Contains("#BA47AE"), "Saved Purple migration " + old);
         }
         var legacy = Json.Decode<PetState>("""{"rainbowScarf":true,"scarfElasticColor":"#BC91FF"}""");
         legacy.Normalize(5);
@@ -199,9 +227,7 @@ internal static class UpdateChecks
                 "Reuse the texture but invalidate the OBS image and desktop paint on a hue change");
             var cycle = bank.ForPet(blush, "black", false, RainbowScarf.Color(12), ref output);
             Check(cycle.ObsPng() == firstPng, "Twelve-second cycle did not return to its starting hue");
-            var scene = blush with { Action = config.events[0].action };
-            Check(bank.ForPet(scene, "black", false, RainbowScarf.Color(4), ref output) == source &&
-                bank.ForPet(blush, "black", false, -1, ref output) == source, "Scene or disabled tint changed original art");
+            Check(bank.ForPet(blush, "black", false, -1, ref output) == source, "Disabled tint changed original art");
             var state = new PetState { scarfColor = PetState.OmegaColor };
             int omega = RainbowScarf.Paint(state, 0);
             var patterned = bank.ForPet(blush, "black", false, omega, ref output);
@@ -214,15 +240,20 @@ internal static class UpdateChecks
             var later = bank.ForPet(blush, "black", false, RainbowScarf.Paint(state, .5), ref output);
             Check(later.Bitmap == texture && later.Id != patternId && later.ObsPng() != patternPng,
                 "Omega should advance on a static pose without allocating another texture");
+            var scene = new Pose("lullabyNotes", 0, Action: "lullaby");
+            var original = bank.Get(scene.Clip, scene.Image);
             foreach (var color in PetState.ScarfColors)
             {
                 state.scarfColor = color;
                 int paint = RainbowScarf.Paint(state, 0);
-                Check(bank.ForPet(scene, "black", false, paint, ref output) == source, "Recolored a scene " + color);
+                var song = bank.ForPet(scene, "black", false, paint, ref output);
+                Check(paint < 0 ? song == original : song.Argb().Zip(original.Argb()).Count(p => p.First != p.Second) == 58,
+                    "Wrong scarf pixels on the singing pose for " + color);
                 if (!color.StartsWith('#')) continue;
                 var solid = bank.ForPet(blush, "black", false, paint, ref output);
                 Check(Rgb(solid, 10, 29) == Convert.ToInt32(color[1..], 16), "Wrong solid color " + color);
             }
+            SceneScarves(bank, config);
             HangingPattern(bank);
             foreach (var clip in new[] { "windowFalling", "windowSplat" })
             {
@@ -249,6 +280,118 @@ internal static class UpdateChecks
             using var effects = new PetEffects(root);
             var flight = effects.Update(config, pose, 7, false, body, Point.Empty, new Point(200, 240), new Rectangle(0, 0, 1280, 720), 4);
             Check(flight.Frame.Argb().Any(c => (c & 0xffffff) == RainbowScarf.Color(7)), "Hat composition lost the body tint");
+        }
+        finally { output?.Dispose(); second?.Dispose(); }
+    }
+
+    static void SceneScarves(SpriteBank bank, PetConfig config)
+    {
+        SpriteFrame output = null, second = null;
+        const int aqua = 0x55ffff, omega = RainbowScarf.Omega + 73;
+        static int Rgb(SKColor c) => (int)((uint)c & 0xffffff);
+        try
+        {
+            var uncolored = new HashSet<string>();
+            foreach (var entry in AnimationGallery.Catalog(config))
+            {
+                var scene = entry.Scene;
+                bool changed = false;
+                foreach (string name in config.actions[scene.action].Distinct())
+                {
+                    var clip = config.animations[name];
+                    for (int i = 0; i < clip.frames.Length; i++)
+                    {
+                        var pose = new Pose(name, clip.ImageIndex(i), Action: scene.action);
+                        var source = bank.Get(name, pose.Image);
+                        var dyed = bank.ForPet(pose, scene.form, false, aqua, ref output);
+                        if (source != dyed && !source.Argb().SequenceEqual(dyed.Argb())) changed = true;
+                    }
+                }
+                if (!changed) uncolored.Add(scene.action);
+            }
+            Check(uncolored.SetEquals(["e3RockEncore", "e3Vocal", "e3WestRide", "e5DressSpin", "e5CourtPsychic"]),
+                "Only the five costumes without scarves should keep every frame unchanged: " + string.Join(", ", uncolored));
+
+            // The song notes, blush, waist trim and sleeping toy share the scarf palette.
+            foreach (var (clip, image, changed, pink) in new[] {
+                ("lullabyNotes", 1, 60, 19), ("e1PracticeHugHug", 2, 24, 2), ("e4GroupHugNuzzle", 0, 13, 0),
+                ("e3PanStep", 0, 29, 0), ("e3CoolChat", 0, 20, 6), ("e3Channel1", 0, 20, 6),
+                ("e3Channel2", 0, 31, 0), ("e5FlowerbedWakeSleep", 0, 29, 14) })
+            {
+                var source = bank.Get(clip, image);
+                var dyed = bank.ForPet(new Pose(clip, image), "white", false, aqua, ref output);
+                int actual = 0, preserved = 0;
+                bool exact = true;
+                for (int y = 0; y < source.Height; y++)
+                for (int x = 0; x < source.Width; x++)
+                {
+                    var a = source.At(x, y);
+                    var b = dyed.At(x, y);
+                    if (a == b)
+                    {
+                        if (Rgb(a) is 0xff3eb7 or 0xf60e97) preserved++;
+                        continue;
+                    }
+                    actual++;
+                    exact &= a.Alpha == b.Alpha && Rgb(a) is 0xff3eb7 or 0xf60e97 or 0xff3e8e or 0xca3eb7 &&
+                        Rgb(b) == (Rgb(a) == 0xca3eb7 ? 0x43caca : aqua);
+                }
+                Check(exact && actual == changed && preserved == pink, $"{clip} dyed {actual}, preserved {preserved}");
+            }
+            foreach (string clip in new[] { "e5LovelyBoyAt25", "e5LovelyBoyAt85" })
+            {
+                var source = bank.Get(clip, 0);
+                var dyed = bank.ForPet(new Pose(clip, 0), "white", false, aqua, ref output);
+                var shades = new HashSet<SKColor>();
+                bool alpha = true;
+                for (int y = 0; y < source.Height; y++)
+                for (int x = 0; x < source.Width; x++)
+                {
+                    var a = source.At(x, y);
+                    var b = dyed.At(x, y);
+                    alpha &= a.Alpha == b.Alpha;
+                    if (a.Alpha == 255 && a.Red > a.Green && b.Green > b.Red) shades.Add(b);
+                }
+                Check(alpha && shades.Count > 12, "Spotlight transparency or shaded scarf flattened in " + clip);
+            }
+
+            var lift = new Pose("e5HelpSethThanks", 0, Action: "e5HelpSeth");
+            var original = bank.Get(lift.Clip, 0).Argb();
+            var first = bank.ForPet(lift, "white", false, aqua, ref output);
+            var saved = first.Argb();
+            var purple = bank.ForPet(lift, "white", false, 0xba47ae, ref second);
+            Check(first != purple && saved.SequenceEqual(first.Argb()) && original.SequenceEqual(bank.Get(lift.Clip, 0).Argb()) &&
+                original.Zip(purple.Argb()).Count(p => (p.First & 0xffffff) == 0xff3eb7 && (p.Second & 0xffffff) == 0xba47ae) > 0 &&
+                original.Zip(purple.Argb()).All(p => (p.First & 0xffffff) == 0xff3eb7 || p.First == p.Second),
+                "Seth's own colors or a second pet's scarf changed");
+
+            // Construct the fade independently from the two original images. Omega
+            // must use body coordinates before mirroring, including the tea table's extra rows.
+            var idle = bank.Get("whiteIdle", 0);
+            var tea = bank.Get("teaReachCup", 0);
+            int top = AssetBank.SceneTop - config.animations["teaReachCup"].sceneBelow;
+            foreach (int mix in new[] { 0, 8, 15, 16 })
+            foreach (bool mirror in new[] { false, true })
+            {
+                var pose = new Pose("teaReachCup", 0, mix, "pourTea");
+                var painted = bank.ForPet(pose, "white", mirror, omega, ref output);
+                bool exact = true;
+                for (int y = 0; y < tea.Height; y++)
+                for (int x = 0; x < tea.Width; x++)
+                {
+                    int xx = x - AssetBank.SceneLeft, yy = y - top;
+                    SKColor Dye(SKColor c) => Rgb(c) == 0xff3eb7 ?
+                        new SKColor(0xff000000u | (uint)RainbowScarf.Pigment(omega, xx, yy)) : c;
+                    var a = Dye(idle.At(xx, yy));
+                    var b = Dye(tea.At(x, y));
+                    int wa = (16 - mix) * a.Alpha, wb = mix * b.Alpha, total = wa + wb;
+                    byte Blend(int u, int v) => (byte)((u * wa + v * wb) / total);
+                    SKColor expected = total == 0 ? default : new SKColor(Blend(a.Red, b.Red), Blend(a.Green, b.Green),
+                        Blend(a.Blue, b.Blue), (byte)((total + 8) / 16));
+                    exact &= painted.At(mirror ? tea.Width - 1 - x : x, y) == expected;
+                }
+                Check(exact, $"Scarf must be dyed before scene blending and mirroring, mix={mix}, mirror={mirror}");
+            }
         }
         finally { output?.Dispose(); second?.Dispose(); }
     }
@@ -797,9 +940,9 @@ internal static class UpdateChecks
             view.AdvanceWindow(1.3, release);
             Check(HasOmega(1.3) && view.Scarf.Extension == 80 && view.TimerText == "00:01" &&
                 view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0x555555), "Omega hid the clock or lost its pattern");
-            view.State.scarfColor = "#A349A4";
+            view.State.scarfColor = "#BA47AE";
             view.AdvanceWindow(1.4, release);
-            Check(view.Scarf.Color == 0xA349A4 && view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0xe2e2ef),
+            Check(view.Scarf.Color == 0xBA47AE && view.DisplayedFrame.Argb().Any(v => (v & 0xffffff) == 0xe2e2ef),
                 "Dark fixed cloth should keep a light clock");
             view.State.scarfColor = PetState.OmegaColor;
             view.AdvanceWindow(2.11, release);

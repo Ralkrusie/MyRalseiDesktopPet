@@ -17,6 +17,7 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
     readonly Dictionary<string, Rectangle> bounds = new();
     readonly Dictionary<FrameKey, SpriteFrame> frames = new();
     readonly Queue<FrameKey> order = new();
+    readonly ScarfPixel.Builder scarf = new();
 
     internal int Validate()
     {
@@ -82,9 +83,7 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
     internal SpriteFrame ForPet(Pose pose, string form, bool mirrored, int paint, ref SpriteFrame output)
     {
         var frame = Get(pose.Clip, pose.Image, pose.Mix, form, mirrored);
-        // A scene may reuse an ordinary pose or canvas, including an idle fade.
-        if (paint < 0 || pose.Mix != 16 || (pose.Action != null && config.EventFor(pose.Action) != null)) return frame;
-        return frame.PaintScarf(pose, paint, ref output);
+        return frame.PaintScarf(paint, ref output);
     }
 
     SpriteFrame Compose(Clip clip, int sequence, FrameKey key)
@@ -109,25 +108,31 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
             left = key.Clip == "whiteClimbSideLeft" ? -ink.Left : BodyWidth - ink.Right;
         }
 
+        scarf.Begin(pad, top);
         DrawProps(true);
         Draw(body, left, top + 2 - body.Meta.origin[1] + clip.offsetY, clip.mirrorX);
         DrawProps(false);
+        // Finish before looking up idle, which can recursively compose another frame.
+        var cloth = scarf.Finish();
+        SpriteFrame idle = null;
         if (key.Mix != 16)
         {
             string name = key.Form + "Idle";
-            var idle = Get(name, config.animations[name].ImageIndex(0));
+            idle = Get(name, config.animations[name].ImageIndex(0));
+        }
+        var mask = ScarfMask(cloth, canvas, width, pad, top, key, idle);
+        if (idle != null)
+        {
             for (int y = 0; y < height; ++y)
                 for (int x = 0; x < width; ++x)
                 {
                     int i = y * width + x;
-                    SKColor a = idle.At(x - pad, y - top), b = canvas[i];
-                    int wa = a.Alpha * (16 - key.Mix), wb = b.Alpha * key.Mix;
-                    canvas[i] = Combine(a, wa, b, wb, (wa + wb + 8) / 16, 0);
+                    canvas[i] = Fade(idle.At(x - pad, y - top), canvas[i], key.Mix);
                 }
         }
         if (key.Mirror)
             for (int y = 0; y < height; ++y) Array.Reverse(canvas, y * width, width);
-        return new SpriteFrame(width, height, canvas);
+        return new SpriteFrame(width, height, canvas, scarf: mask);
 
         void DrawProps(bool behind)
         {
@@ -143,6 +148,9 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
         void Draw(Sprite sprite, int dx, int dy, bool mirror, Prop prop = null)
         {
             int w = sprite.Meta.width;
+            string actor = prop == null ? clip.sprite :
+                prop.sprite == "spr_ralsei_nuzzle" || prop.sprite.StartsWith("spr_plat_ralsei_hanging_", StringComparison.Ordinal)
+                    ? prop.sprite : null;
             for (int i = 0; i < sprite.Pixels.Length; ++i)
             {
                 var c = sprite.Pixels[i];
@@ -164,11 +172,18 @@ internal sealed partial class SpriteBank(string root, PetConfig config) : IDispo
                     var back = canvas[pos];
                     if (prop is { behind: false } && !clip.sceneCanvas && back.Alpha != 0)
                         throw new InvalidDataException("道具遮挡角色：" + key.Clip);
+                    scarf.Draw(actor, i % w, i / w, DrawingColor(c), x, row, c.Alpha == 255 ? default : DrawingColor(back));
                     int wa = back.Alpha * (255 - c.Alpha), wb = c.Alpha * 255;
                     canvas[pos] = wa == 0 ? c : Combine(back, wa, c, wb, (wa + wb + 127) / 255, (wa + wb) / 2);
                 }
             }
         }
+    }
+
+    internal static SKColor Fade(SKColor idle, SKColor scene, int mix)
+    {
+        int wa = idle.Alpha * (16 - mix), wb = scene.Alpha * mix;
+        return Combine(idle, wa, scene, wb, (wa + wb + 8) / 16, 0);
     }
 
     // Match the original compositor: source-over rounds RGB, the idle/scene fade truncates it.

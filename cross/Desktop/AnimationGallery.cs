@@ -51,7 +51,9 @@ internal sealed class AnimationGallery : Window
 
     readonly PetConfig config;
     readonly SpriteBank sprites;
-    readonly List<string> favorites, history;
+    readonly PetState state;
+    readonly Func<double> now;
+    readonly List<string> history;
     readonly Entry[] all;
     readonly Action<string> request, toggle;
     readonly Dictionary<string, SpriteFrame> posters = new();
@@ -68,7 +70,9 @@ internal sealed class AnimationGallery : Window
     readonly Image preview = new() { Name = "preview", Stretch = Stretch.Uniform };
     readonly TextBlock caption = Text("", 18, true), details = Text("", 13), count = Text("", 12);
     Entry selected;
-    SpriteFrame displayed;
+    SpriteFrame displayed, previewBuffer, posterBuffer;
+    int displayedId, posterPaint;
+    string posterChoice;
 
     static TextBlock Text(string value, int size, bool bold = false) => new()
     {
@@ -76,12 +80,13 @@ internal sealed class AnimationGallery : Window
         Foreground = Brush.Parse(bold ? "#193E32" : "#52695E"), TextWrapping = TextWrapping.Wrap
     };
 
-    internal AnimationGallery(PetConfig config, SpriteBank sprites, List<string> favorites, List<string> history,
-        Action<string> request, Action<string> toggle)
+    internal AnimationGallery(PetConfig config, SpriteBank sprites, PetState state, List<string> history,
+        Action<string> request, Action<string> toggle, Func<double> now)
     {
         this.config = config;
         this.sprites = sprites;
-        this.favorites = favorites;
+        this.state = state;
+        this.now = now;
         this.history = history;
         this.request = request;
         this.toggle = toggle;
@@ -158,8 +163,9 @@ internal sealed class AnimationGallery : Window
         {
             timer.Stop();
             ShowFrame(null);
-            foreach (var poster in posters.Values) poster.Dispose();
-            posters.Clear();
+            previewBuffer?.Dispose();
+            posterBuffer?.Dispose();
+            ClearPosters();
         };
     }
 
@@ -177,14 +183,29 @@ internal sealed class AnimationGallery : Window
         Filter();
     }
 
+    void ClearPosters()
+    {
+        results.ItemsSource = null;
+        foreach (var poster in posters.Values) poster.Dispose();
+        posters.Clear();
+    }
+
     void Filter()
     {
         if (!IsVisible) return;
         var old = selected;
+        // Take one color snapshot for all thumbnails. Rebuild only when a user
+        // changes the choice while the modeless gallery is open.
+        if (posterChoice != state.scarfColor)
+        {
+            ClearPosters();
+            posterChoice = state.scarfColor;
+            posterPaint = RainbowScarf.Paint(state, now());
+        }
         var words = (query.Text ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
         var matches = all.Where(e =>
             (forms.SelectedIndex <= 0 || (forms.SelectedIndex == 1) == (e.Scene.form == "white")) &&
-            (stars.IsChecked != true || favorites.Contains(e.Scene.action)) &&
+            (stars.IsChecked != true || state.favoriteAnimations.Contains(e.Scene.action)) &&
             (sound.IsChecked != true || e.Sound) &&
             words.All(word => e.Search.Contains(word, StringComparison.OrdinalIgnoreCase)));
         if (recent.IsChecked == true) matches = matches.Where(e => history.Contains(e.Scene.action)).OrderBy(e => history.IndexOf(e.Scene.action));
@@ -202,7 +223,7 @@ internal sealed class AnimationGallery : Window
         string id = entry.Scene.action;
         if (!posters.TryGetValue(id, out var poster))
         {
-            var source = Frame(entry, entry.Timeline.totalSeconds * .35);
+            var source = Frame(entry, entry.Timeline.totalSeconds * .35, posterPaint, ref posterBuffer);
             var bounds = source.Ink;
             int w = Math.Max(1, bounds.Width), h = Math.Max(1, bounds.Height);
             var pixels = new SKColor[w * h];
@@ -212,7 +233,7 @@ internal sealed class AnimationGallery : Window
         var thumb = new Image { Source = poster.Bitmap, Width = 48, Height = 48, Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapInterpolationMode(thumb, Avalonia.Media.Imaging.BitmapInterpolationMode.None);
         var label = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center, Children =
-            { Text((favorites.Contains(id) ? "★  " : "") + entry.Title, 14, true), Text(entry.Details, 12) } };
+            { Text((state.favoriteAnimations.Contains(id) ? "★  " : "") + entry.Title, 14, true), Text(entry.Details, 12) } };
         Grid.SetColumn(label, 1);
         var row = new ListBoxItem { Tag = entry, Content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             ColumnSpacing = 14, Children = { thumb, label } } };
@@ -228,31 +249,39 @@ internal sealed class AnimationGallery : Window
     {
         selected = entry;
         play.IsEnabled = favorite.IsEnabled = entry != null;
-        favorite.Content = entry != null && favorites.Contains(entry.Scene.action) ? "★ 取消收藏" : "☆ 收藏";
+        favorite.Content = entry != null && state.favoriteAnimations.Contains(entry.Scene.action) ? "★ 取消收藏" : "☆ 收藏";
         caption.Text = entry?.Scene.label ?? "动画图鉴";
         details.Text = entry?.Details ?? "选择一个动作即可静音预览。";
         clock.Restart();
-        ShowFrame(entry == null ? null : Frame(entry, 0));
+        ShowFrame(entry == null ? null : Frame(entry, 0, RainbowScarf.Paint(state, now()), ref previewBuffer));
     }
 
-    SpriteFrame Frame(Entry entry, double seconds)
+    SpriteFrame Frame(Entry entry, double seconds, int paint, ref SpriteFrame buffer)
     {
         var sample = entry.Timeline.Sample(seconds);
         if (sample.complete) sample = entry.Timeline.Sample(0);
         var clip = config.animations[sample.clip];
-        return sprites.Get(sample.clip, clip.ImageIndex(sample.sequenceIndex),
-            entry.Timeline.SceneMix(config, sample, seconds), entry.Scene.form);
+        var pose = new Pose(sample.clip, clip.ImageIndex(sample.sequenceIndex),
+            entry.Timeline.SceneMix(config, sample, seconds), entry.Scene.action, sample.stage);
+        return sprites.ForPet(pose, entry.Scene.form, false, paint, ref buffer);
     }
 
     void Animate()
     {
-        if (selected == null || WindowState == WindowState.Minimized) return;
-        ShowFrame(Frame(selected, clock.Elapsed.TotalSeconds % selected.Timeline.totalSeconds));
+        if (WindowState == WindowState.Minimized) return;
+        if (posterChoice != state.scarfColor) Filter();
+        if (selected == null) return;
+        ShowFrame(Frame(selected, clock.Elapsed.TotalSeconds % selected.Timeline.totalSeconds,
+            RainbowScarf.Paint(state, now()), ref previewBuffer));
     }
 
     void ShowFrame(SpriteFrame next)
     {
-        if (displayed == next) return;
+        int id = next?.Id ?? 0;
+        if (displayedId == id) return;
+        displayedId = id;
+        // Animated colors can update a WriteableBitmap in place.
+        if (displayed == next) { preview.InvalidateVisual(); return; }
         if (displayed != null) displayed.Viewers--;
         if (next != null) next.Viewers++;
         displayed = next;

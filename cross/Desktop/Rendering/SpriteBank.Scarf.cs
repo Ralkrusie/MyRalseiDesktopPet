@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
+using ScarfSample = RalseiPet.SpriteFrame.ScarfSample;
 using System.IO;
 using SkiaSharp;
 using static RalseiPet.AssetBank;
@@ -8,12 +11,42 @@ namespace RalseiPet;
 
 internal sealed partial class SpriteBank
 {
+    static Color DrawingColor(SKColor c) => Color.FromArgb(unchecked((int)(uint)c));
+
+    // Keep coordinates for Omega in the original pose. Only the output index
+    // flips, after dyeing both layers of a fade in their own coordinate spaces.
+    static ScarfSample[] ScarfMask(ScarfPixel[] cloth, SKColor[] canvas, int width, int pad, int top,
+        FrameKey key, SpriteFrame idle)
+    {
+        int Index(int x, int y) => y * width + (key.Mirror ? width - 1 - x : x);
+        if (idle == null)
+            return Array.ConvertAll(cloth, dot => new ScarfSample(Index(dot.X, dot.Y), dot));
+
+        // A fade only needs a pair of samples where at least one layer is cloth.
+        var pairs = new Dictionary<int, ScarfSample>();
+        foreach (var sample in idle.Scarf)
+        {
+            var dot = sample.Scene;
+            int x = dot.X + pad, y = dot.Y + top, i = Index(x, y);
+            var original = ScarfPixel.Plain(DrawingColor(canvas[y * width + x]));
+            pairs[i] = new ScarfSample(i, original, dot, key.Mix);
+        }
+        foreach (var dot in cloth)
+        {
+            int i = Index(dot.X, dot.Y);
+            var other = pairs.TryGetValue(i, out var pair) ? pair.Idle :
+                ScarfPixel.Plain(DrawingColor(idle.At(dot.X - pad, dot.Y - top)));
+            pairs[i] = new ScarfSample(i, dot, other, key.Mix);
+        }
+        return pairs.Values.ToArray();
+    }
+
     SpriteFrame knotSource;
 
     internal SpriteFrame KnotPreview(int paint, ref SpriteFrame output)
     {
         knotSource ??= CropKnot();
-        return knotSource.PaintScarf(new Pose("windowHangRight", 0), paint, ref output, offsetX: 9, hanging: true);
+        return knotSource.PaintScarf(paint, ref output, knot: true);
     }
 
     SpriteFrame CropKnot()
@@ -28,7 +61,9 @@ internal sealed partial class SpriteBank
                 var rgb = (uint)c & 0xffffff;
                 pixels[y * 17 + x] = new SKColor((uint)(c.Alpha * 3 / 5) << 24 | rgb);
             }
-        return new SpriteFrame(17, 15, pixels);
+        var mask = pose.Scarf.Where(s => s.Scene.X is >= 9 and < 26 && s.Scene.Y < 15)
+            .Select(s => s with { Index = s.Scene.Y * 17 + s.Scene.X - 9 }).ToArray();
+        return new SpriteFrame(17, 15, pixels, scarf: mask);
     }
 
     // Both connectors retain their original transparent margins. These are
