@@ -51,11 +51,14 @@ namespace RalseiPet
             }
         }
 
-        internal Bitmap Frame(AnimationSample sample, int mix)
+        internal Bitmap Frame(AnimationSample sample, int mix, int paint, out bool owned)
         {
             Clip clip = config.animations[sample.clip];
             Bitmap frame = assets.Get(sample.clip, clip.ImageIndex(sample.sequenceIndex));
-            return mix == 16 ? frame : AssetBank.BlendScene(idle, frame, mix, clip.sceneBelow);
+            Bitmap copy = mix == 16 ? assets.DyedCopy(frame, paint) :
+                assets.BlendDyedScene(idle, frame, mix, clip.sceneBelow, paint);
+            owned = copy != null;
+            return copy ?? frame;
         }
 
         internal int Mix(AnimationSample sample, double time) { return Timeline.SceneMix(config, sample, time); }
@@ -98,9 +101,11 @@ namespace RalseiPet
             }
         }
 
-        internal void DrawPoster(Graphics graphics, Rectangle box)
+        internal void DrawPoster(Graphics graphics, Rectangle box, int paint, bool preview = false)
         {
-            DrawPixels(graphics, Poster, posterBounds, box);
+            Bitmap original = Poster;
+            using (Bitmap copy = assets.DyedCopy(original, paint))
+                DrawPixels(graphics, copy ?? original, preview ? Bounds : posterBounds, box);
         }
 
         internal static void DrawPixels(Graphics graphics, Bitmap image, Rectangle ink, Rectangle box)
@@ -125,10 +130,13 @@ namespace RalseiPet
         GalleryAnimation current;
         Bitmap frame;
         AnimationSample previous;
-        int previousMix;
+        int previousMix, previousPaint;
+        readonly Func<int> scarfPaint;
+        bool ownsFrame;
 
-        internal GalleryPreview()
+        internal GalleryPreview(Func<int> scarfPaint)
         {
+            this.scarfPaint = scarfPaint;
             Name = "preview";
             DoubleBuffered = true;
             ResizeRedraw = true;
@@ -149,8 +157,9 @@ namespace RalseiPet
 
         void ReleaseFrame()
         {
-            // Only a blended intermediate is owned by this control.
-            if (frame != null && previousMix != 16) frame.Dispose();
+            // Never dispose a borrowed frame from the shared asset bank.
+            if (ownsFrame) frame.Dispose();
+            ownsFrame = false;
             frame = null;
         }
 
@@ -181,11 +190,12 @@ namespace RalseiPet
                 Invalidate();
                 return;
             }
-            int mix = current.Mix(sample, time);
+            int mix = current.Mix(sample, time), paint = scarfPaint();
             if (frame != null && previous.clip == sample.clip && previous.sequenceIndex == sample.sequenceIndex &&
-                previousMix == mix) return;
+                previousMix == mix && previousPaint == paint) return;
             ReleaseFrame();
-            frame = current.Frame(sample, mix);
+            frame = current.Frame(sample, mix, paint, out ownsFrame);
+            previousPaint = paint;
             previous = sample;
             previousMix = mix;
             Invalidate();
@@ -208,7 +218,8 @@ namespace RalseiPet
             }
             int line = Font.Height;
             var box = new Rectangle(line, line / 2, Width - line * 2, Height - line * 2 - line / 2);
-            GalleryAnimation.DrawPixels(e.Graphics, frame ?? current.Poster, current.Bounds, box);
+            if (frame == null) current.DrawPoster(e.Graphics, box, scarfPaint(), true);
+            else GalleryAnimation.DrawPixels(e.Graphics, frame, current.Bounds, box);
             TextRenderer.DrawText(e.Graphics, "静音预览  ·  点击重播", Font,
                 new Rectangle(0, Height - line * 2, Width, line * 2), ForeColor, alignment);
             if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(ClientRectangle, -3, -3));

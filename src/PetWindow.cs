@@ -406,17 +406,16 @@ namespace RalseiPet
         Surface.RainbowLayer rainbowLayer;
         int shownRainbowColor = -1;
 
-        void PresentFrame(string clip, int frame, bool force, int? sceneMix = null)
+        void PresentFrame(string clip, int frame, bool force, int mix = 16)
         {
-            // Event playback supplies a mix even at full opacity. Canvas size
-            // alone cannot distinguish a scene from a fall or ordinary gesture.
-            int mix = sceneMix ?? 16;
             string key = EventSurfaceKey(clip, frame);
             bool fall = clip == "windowFalling" || clip == "windowSplat";
-            int rgb = sceneMix.HasValue ? -1 : RainbowScarf.Paint(saved, Now);
+            int rgb = RainbowScarf.Paint(saved, Now);
             bool tintFall = fall && rgb < 0 && fallScarfRgb != OriginalPink;
             if (tintFall) key += ":scarf" + fallScarfRgb;
-            if (mix < 16) key += ":mix" + mix;
+            // Only the private, single-slot transition surface is precolored.
+            // Full poses remain shared by every pet, regardless of its palette.
+            if (mix < 16) key += ":mix" + mix + ":" + DisplayForm + ":" + rgb;
             Surface surface;
             if (blendSurfaceKey != null && blendSurfaceKey != key)
             {
@@ -451,18 +450,21 @@ namespace RalseiPet
                 else
                 {
                     string idle = DisplayForm + "Idle";
-                    using (Bitmap blended = AssetBank.BlendScene(assets.Get(idle, config.animations[idle].frames[0]), image, mix, config.animations[clip].sceneBelow))
+                    using (Bitmap blended = assets.BlendDyedScene(assets.Get(idle, config.animations[idle].frames[0]),
+                        image, mix, config.animations[clip].sceneBelow, rgb))
                         surface = MakeEventSurface(blended);
                     blendSurfaceKey = key;
                 }
                 surfaces.Add(key, surface);
             }
             byte alpha = CurrentOpacity;
+            ScarfPixel[] mask = rgb >= 0 && mix == 16 ? assets.ScarfOf(assets.Get(clip, frame)) : null;
+            if (mask != null && mask.Length == 0) rgb = -1; // no redraw for a costume without a scarf
             if (!force && key == shownKey && alpha == shownAlpha && rgb == shownRainbowColor) return;
-            if (rgb >= 0)
+            if (rgb >= 0 && mask != null)
             {
                 if (rainbowLayer == null) rainbowLayer = new Surface.RainbowLayer();
-                surface = rainbowLayer.Render(surface, clip, frame, eventMirrored, rgb);
+                surface = rainbowLayer.Render(surface, mask, eventMirrored, rgb);
             }
             PresentSurface(surface, alpha);
             shownRainbowColor = rgb;

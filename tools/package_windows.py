@@ -33,6 +33,8 @@ def package():
                          "ASSETS_NOTICE.md", "THIRD_PARTY_NOTICES.md"):
                 bundle.write(ROOT / name, f"{FOLDER}/{name}")
             bundle.writestr(f"{FOLDER}/使用说明.txt", guide_text(profile))
+            notes = (ROOT / "docs/updates.txt").read_text(encoding="utf-8-sig")
+            bundle.writestr(f"{FOLDER}/更新说明.txt", notes.replace("\n", "\r\n").encode("utf-8-sig"))
             bundle.writestr(f"{FOLDER}/pet.config.json",
                             json.dumps(profile, ensure_ascii=False, indent=2) + "\n")
             for pattern in ("scenes/*.json", "sounds/*.wav", "sprites/**/*.png",

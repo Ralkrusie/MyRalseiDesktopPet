@@ -17,7 +17,7 @@ namespace RalseiPet
         {
             menu.Close();
             using (var finder = new AnimationFinder(config, saved.form, SharedFavorites, ToggleSharedFavorite,
-                assets, SharedRecent, config.multiplayerEnabled ? CompanionName : "Ralsei"))
+                assets, SharedRecent, config.multiplayerEnabled ? CompanionName : "Ralsei", () => RainbowScarf.Paint(saved, Now)))
             {
                 finder.Text = "动画图鉴 · " + (config.multiplayerEnabled ? CompanionName + " · " : "") + FormName(this);
                 if (finder.ShowDialog(this) != DialogResult.OK || closing || IsDisposed) return;

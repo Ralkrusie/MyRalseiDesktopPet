@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Drawing;
 using System.Runtime.InteropServices;
 
 namespace RalseiPet
@@ -12,37 +12,32 @@ namespace RalseiPet
         {
             Surface source, output;
             int[] pixels;
-            readonly List<int> scarf = new List<int>();
 
-            public Surface Render(Surface frame, string clip, int index, bool mirror, int rgb)
+            public Surface Render(Surface frame, ScarfPixel[] scarf, bool mirror, int rgb)
             {
                 int w = frame.width, h = frame.height, zoom = frame.scale;
-                if (zoom < 1) return frame;
-                if (source != frame)
+                if (zoom < 1 || scarf.Length == 0) return frame;
+                bool changedPose = source != frame;
+                if (changedPose)
                 {
                     if (source != null && (w != source.width || h != source.height)) Dispose();
                     if (pixels == null) pixels = new int[w * h];
                     Marshal.Copy(frame.bits, pixels, 0, pixels.Length);
                     source = frame;
-                    scarf.Clear();
-                    // The DIB has nearest-neighbour blocks. Inspect one opaque
-                    // sample per art pixel and keep only the scarf block offsets.
-                    for (int y = 0; y < h; y += zoom)
-                    for (int x = 0; x < w; x += zoom)
-                    {
-                        int offset = y * w + x, pixel = pixels[offset];
-                        if ((pixel >> 24) != -1) continue;
-                        int column = (mirror ? w - 1 - x : x) / zoom;
-                        if (RainbowScarf.IsScarf(clip, index, column, y / zoom, pixel & 0xffffff))
-                            scarf.Add(offset);
-                    }
                 }
-                if (scarf.Count == 0) return frame;
-                int left = (w / zoom - AssetBank.Width) / 2, top = h / zoom - AssetBank.Height;
-                foreach (int offset in scarf)
+                // A stationary large scene can hold for seconds. Re-upload only
+                // the band touched by the scarf when just its color advances.
+                int first = changedPose ? 0 : pixels.Length, end = changedPose ? pixels.Length : 0;
+                foreach (var pixel in scarf)
                 {
-                    int px = offset % w / zoom - left, py = offset / w / zoom - top;
-                    int ink = unchecked((int)0xff000000) | RainbowScarf.Pigment(rgb, px, py);
+                    int x0 = mirror ? w - (pixel.X + 1) * zoom : pixel.X * zoom;
+                    int offset = pixel.Y * zoom * w + x0;
+                    first = Math.Min(first, offset);
+                    end = Math.Max(end, offset + (zoom - 1) * w + zoom);
+                    Color color = pixel.Dye(rgb);
+                    int a = color.A;
+                    int ink = a == 255 ? color.ToArgb() : (a << 24) | (color.R * a / 255 << 16) |
+                        (color.G * a / 255 << 8) | color.B * a / 255;
                     for (int y = 0; y < zoom; y++)
                         for (int x = 0; x < zoom; x++) pixels[offset + y * w + x] = ink;
                 }
@@ -50,7 +45,7 @@ namespace RalseiPet
                     output = new Surface(w, h, pixels, frame.inkLeft, frame.inkRight, (x, y) => source.ContainsInk(x, y));
                 else
                 {
-                    Marshal.Copy(pixels, 0, output.bits, pixels.Length);
+                    Marshal.Copy(pixels, first, IntPtr.Add(output.bits, first * sizeof(int)), end - first);
                     output.obsPng = null;
                     output.FrameId = System.Threading.Interlocked.Increment(ref nextFrameId);
                 }
@@ -62,7 +57,6 @@ namespace RalseiPet
                 if (output != null) output.Dispose();
                 source = output = null;
                 pixels = null;
-                scarf.Clear();
             }
         }
     }

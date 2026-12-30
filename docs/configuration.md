@@ -66,10 +66,10 @@
 `scarfColor` 可选以下值。
 
 - `auto`（默认）保留日常原色、弹性 Blue 和柔性计时渐变。`length` 只将弹性围巾改为按长度渐变。
-- 固定色有 Blue `#5060EB`、Aqua `#55FFFF`、Purple `#A349A4`、Green `#A4F85F`、Orange `#F9784D`、Yellow `#FFFF44`、Pink `#FF8A90`、Gold `#FEE502`。
+- 固定色有 Blue `#5060EB`、Aqua `#55FFFF`、Purple `#BA47AE`、Green `#A4F85F`、Orange `#F9784D`、Yellow `#FFFF44`、Pink `#FF8A90`、Gold `#FEE502`。
 - `rainbow`（炫彩）每 12 秒整条循环变色。`omega`（Omega 炫彩）让斜向色带和亮光反向流动。悬挂时，色带随围巾拉长而展开，同一种颜色最多出现两段。
 
-固定色和两种炫彩适用于所有非场景动画，也会覆盖拉伸和计时渐变。切换颜色保留计时进度。
+固定色和两种炫彩适用于日常动作、场景动画和图鉴预览，也会覆盖拉伸和计时渐变。切换颜色保留计时进度。
 
 读取旧存档时，若没有 `scarfColor`，先检查 `rainbowScarf` 是否开启，再沿用 `scarfElasticColor`。非弹性模式下的旧默认蓝色按 `auto` 处理。保存时只写新颜色字段。
 

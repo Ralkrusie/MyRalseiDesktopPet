@@ -52,7 +52,7 @@ namespace RalseiPet
                 Name = "scarfTimer", ShortcutKeyDisplayString = "右键下拉计时"
             });
             var palette = new ToolStripMenuItem("围巾颜色(&C)") {
-                Name = "scarfColor", ToolTipText = "只改变这只桌宠的围巾。固定色和炫彩也会覆盖计时配色，场景动画保留原色。"
+                Name = "scarfColor", ToolTipText = "固定色和炫彩也会用在这只桌宠的场景动画和图鉴预览中，并覆盖计时配色。"
             };
             const string colorKeys = "D12345678LRO";
             for (int i = 0; i < PetState.ScarfColors.Length; i++)
